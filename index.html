@@ -78,6 +78,8 @@ button{font:inherit;color:inherit}
 .hint{position:absolute;left:12px;top:10px;font-size:13px;color:var(--mute);background:color-mix(in srgb,var(--panel) 85%,transparent);padding:4px 10px;border-radius:8px;pointer-events:none}
 .toast{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:8px 14px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none}
 .toast.on{opacity:1}
+.verbar{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:#ffb020;color:#1a1200;padding:8px 10px 8px 14px;border-radius:10px;font-size:13px;font-weight:600;max-width:calc(100% - 24px);z-index:3}
+.verbar[hidden]{display:none}.verbar button{border:0;border-radius:8px;padding:6px 10px;font-weight:800;cursor:pointer;background:#1a1200;color:#fff}.verbar #verX{background:transparent;color:#1a1200;font-size:18px;padding:0 6px}
 @media(max-width:600px){
   .stage{grid-template-columns:1fr;grid-template-rows:1fr auto}
   .ccol{order:1}
@@ -113,6 +115,7 @@ button{font:inherit;color:inherit}
     <canvas id="cv"></canvas>
     <div class="hint" id="hint">Erstelle einen Raum und lade Freunde ein.</div>
     <div class="toast" id="toast"></div>
+    <div class="verbar" id="verBar" hidden><span id="verTxt"></span><button type="button" id="verBtn">Neu laden</button><button type="button" id="verX" aria-label="Schliessen">×</button></div>
   </div>
   </div>
 </main>
@@ -186,6 +189,7 @@ const SYMNAME={AAPL:'Apple (AAPL)',TSLA:'Tesla (TSLA)',NVDA:'Nvidia (NVDA)',MSFT
 const TFS={'1m':{m:1,bn:'1m',td:'1min'},'5m':{m:5,bn:'5m',td:'5min'},'15m':{m:15,bn:'15m',td:'15min'},'1h':{m:60,bn:'1h',td:'1h'},'4h':{m:240,bn:'4h',td:'4h'},'1D':{m:1440,bn:'1d',td:'1day'}};
 const isCrypto=s=>/USDT$/.test(s);
 const PFX='lumsnap-chartroom/v1/';
+const VER=4,CID=Math.random().toString(36).slice(2,10);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 
 let me={n:store.get('cr.name')||'',col:store.get('cr.col')||COLS[Math.floor(Math.random()*COLS.length)]};
@@ -346,18 +350,19 @@ function draw(){
   ctx.save();ctx.beginPath();ctx.rect(0,0,PW+AX,PH);ctx.clip();
   for(const [id,o] of others){if(id===ID)continue;const col=colOf(o),list=o.ds&&Array.isArray(o.ds[sym])?o.ds[sym]:[];for(const d of list.slice(0,120))if(okD(d))shape(d,col,.95)}
   for(const d of M())shape(d,me.col,1);
-  for(const [id,u] of users)if(id!==ID&&u.s===sym&&okD(u.w))shape(u.w,colOf(u),.6);
+  for(const [id,u] of users)if(id!==ID&&(!u.s||u.s===sym)&&okD(u.w))shape(u.w,colOf(u),.6);
   if(wip)shape(wip,me.col,.7);
   if(cur&&!panning){ctx.strokeStyle=th.mute;ctx.globalAlpha=.55;ctx.setLineDash([2,4]);const x=XT(cur[0]),y=Y(cur[1]);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(PW,y);ctx.moveTo(x,0);ctx.lineTo(x,PH);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;tag(PW,y,fmt(cur[1]),th.ink,th.tag);
     ctx.restore();ctx.save();ctx.font="500 11px 'JetBrains Mono',monospace";const tl=tLabel(cur[0],true),tw=ctx.measureText(tl).width+12;ctx.fillStyle=th.ink;ctx.fillRect(Math.min(PW-tw,Math.max(0,x-tw/2)),PH+2,tw,TX-4);ctx.fillStyle=th.tag;ctx.textBaseline='middle';ctx.fillText(tl,Math.min(PW-tw,Math.max(0,x-tw/2))+6,PH+TX/2);ctx.restore();ctx.save();ctx.beginPath();ctx.rect(0,0,PW+AX,PH);ctx.clip()}
-  for(const [id,u] of users){if(id===ID||u.s!==sym)continue;const c=u.c;if(Array.isArray(c)&&Number.isFinite(c[0])&&Number.isFinite(c[1]))cursor(XT(c[0]),Y(c[1]),colOf(u),nameOf(u))}
+  for(const [id,u] of users){if(id===ID||(u.s&&u.s!==sym))continue;const c=u.c;if(Array.isArray(c)&&Number.isFinite(c[0])&&Number.isFinite(c[1]))cursor(XT(c[0]),Y(c[1]),colOf(u),nameOf(u))}
   ctx.restore();
 }
 
 /* ---------- network (public MQTT relay) ---------- */
 const T=()=>PFX+code+'/';
-function pub(topic,obj,retain){if(client&&client.connected)client.publish(topic,obj===null?'':JSON.stringify(obj),{qos:0,retain:!!retain})}
-function sendPresence(){pub(T()+'p/'+ID,{n:me.n,col:me.col,k:tdKey?1:0,s:sym,c:cur,w:wip&&JSON.stringify(wip).length<1600?wip:null})}
+let clients=[];
+function pub(topic,obj,retain){const p=obj===null?'':JSON.stringify(obj);for(const cl of clients)if(cl.connected)cl.publish(topic,p,{qos:0,retain:!!retain})}
+function sendPresence(){pub(T()+'p/'+ID,{v:VER,cid:CID,n:me.n,col:me.col,k:tdKey?1:0,s:sym,c:cur,w:wip&&JSON.stringify(wip).length<1600?wip:null})}
 function sendState(){
   for(const k of Object.keys(allMine))if(!allMine[k].length&&k!==sym)delete allMine[k];
   while(JSON.stringify(allMine).length>14000){let big=null;for(const k in allMine)if(!big||allMine[k].length>allMine[big].length)big=k;if(!big||!allMine[big].length)break;allMine[big].shift()}
@@ -376,7 +381,8 @@ function onMsg(topic,buf){
   if(rest==='candles'){if(m&&m.sym===sym&&m.tf===tf&&!isCrypto(sym)&&okRows(m.c)){live=true;lastCandlesAt=Date.now();srcNote='';setBars(fromRows(m.c))}return}
   const [kind,id]=rest.split('/');if(!id||!/^[a-z0-9]{8,20}$/.test(id))return;
   if(kind==='p'){
-    if(id===ID)return;
+    if(id===ID){if(m&&m.cid&&m.cid!==CID&&!m.left)newIdentity();return}
+    if(m&&!m.left&&Number(m.v||0)!==VER)verWarn(Number(m.v||0),m.n);
     if(!m||m.left)users.delete(id);else users.set(id,{n:typeof m.n==='string'?m.n:'',k:!!m.k,s:m.s,col:m.col,c:m.c,w:m.w,seen:Date.now()});
     renderPeople();dirty=true;
   }else if(kind==='s'){
@@ -394,26 +400,41 @@ function renderPeople(force){
 }
 function setStatus(on,txt){$('#status').classList.toggle('live',on);$('#statusT').textContent=txt}
 
-function connect(c,isNew,bi=0){
+function updStatus(){const n=clients.filter(c=>c.connected).length;setStatus(n>0,n?'Live':'Verbinde …');$('#status').title=n+' von '+clients.length+' Live-Servern verbunden'}
+function connect(c,isNew){
   if(!window.mqtt){setStatus(false,'Offline – Internet prüfen');return}
-  const cl=window.mqtt.connect(BROKERS[bi],{clientId:'cr_'+ID+'_'+Math.random().toString(36).slice(2,6),clean:true,keepalive:30,reconnectPeriod:3000,connectTimeout:7000,
-    will:{topic:PFX+c+'/p/'+ID,payload:'{"left":1}',qos:0,retain:false}});
-  client=cl;let ok=false;
-  const fail=setTimeout(()=>{if(!ok&&client===cl&&bi+1<BROKERS.length){cl.end(true);connect(c,isNew,bi+1)}},8000);
-  cl.on('connect',()=>{if(client!==cl)return;ok=true;clearTimeout(fail);setStatus(true,'Live');
-    cl.subscribe(PFX+c+'/#',{qos:0});
-    if(isNew){sendMeta();isNew=false}
-    setTimeout(()=>{if(client!==cl)return;stateLoaded=true;sendState();sendPresence()},900);
-    sendPresence();});
-  cl.on('message',(t,b)=>{if(client===cl)onMsg(t,b)});
-  cl.on('reconnect',()=>{if(client===cl)setStatus(false,'Verbinde …')});
-  cl.on('offline',()=>{if(client===cl)setStatus(false,'Offline – versuche neu …')});
-  cl.on('error',()=>{});
+  clients=BROKERS.slice(0,2).map(url=>{
+    const cl=window.mqtt.connect(url,{clientId:'cr_'+ID+'_'+Math.random().toString(36).slice(2,6),clean:true,keepalive:30,reconnectPeriod:3000,connectTimeout:8000,
+      will:{topic:PFX+c+'/p/'+ID,payload:'{"left":1}',qos:0,retain:false}});
+    cl.on('connect',()=>{if(!clients.includes(cl))return;updStatus();
+      cl.subscribe(PFX+c+'/#',{qos:0});
+      if(isNew){cl.publish(PFX+c+'/meta',JSON.stringify({sym,tf}),{qos:0,retain:true})}
+      setTimeout(()=>{if(!clients.includes(cl))return;stateLoaded=true;sendState();sendPresence()},900);
+      sendPresence()});
+    cl.on('message',(t,b)=>{if(clients.includes(cl))onMsg(t,b)});
+    cl.on('reconnect',()=>{if(clients.includes(cl))updStatus()});
+    cl.on('offline',()=>{if(clients.includes(cl))updStatus()});
+    cl.on('close',()=>{if(clients.includes(cl))updStatus()});
+    cl.on('error',()=>{});
+    return cl});
+  updStatus();
+  setTimeout(()=>{if(code===c&&!clients.some(x=>x.connected))setStatus(false,'Keine Verbindung – Netzwerk blockiert?')},12000);
 }
+function dropClients(){for(const cl of clients){try{cl.end(true)}catch(e){}}clients=[]}
+function newIdentity(){
+  // zwei Tabs mit derselben ID (z. B. duplizierter Tab) -> neue ID holen
+  const old=ID;ID=(Math.random().toString(36).slice(2,10)+Date.now().toString(36)).slice(0,14);try{sessionStorage.setItem('cr.id',ID)}catch(e){}
+  const c=code;if(!c)return;dropClients();stateLoaded=true;connect(c,false);
+}
+let verWarned=false;
+function verWarn(v,n){if(verWarned)return;verWarned=true;
+  const who=typeof n==='string'&&n.trim()?n.trim().slice(0,18):'Jemand';
+  if(v>VER){const b=$('#verBar');b.hidden=false;$('#verTxt').textContent='Es gibt eine neuere Version der Seite.'}
+  else{const b=$('#verBar');b.hidden=false;$('#verTxt').textContent=who+' hat eine alte Version offen und sieht dich darum nicht. Er/sie soll die Seite neu laden (Ctrl+F5).'}}
 function enter(c,s){
   $('#join').hidden=true;$('#share').hidden=true;
-  if(c===code&&client){sendState();sendPresence();renderPeople(true);return}
-  if(client){try{pub(T()+'p/'+ID,{left:1});client.end(true)}catch(e){}client=null}
+  if(c===code&&clients.length){sendState();sendPresence();renderPeople(true);return}
+  if(clients.length){try{pub(T()+'p/'+ID,{left:1})}catch(e){}dropClients()}
   code=c;users=new Map();others=new Map();allMine={};wip=null;stateLoaded=false;
   if(s&&SYMNAME[s]&&(s!==sym||tf!=='1m')){sym=s;tf='1m';reload()}
   try{if(location.hash.slice(1)!==c)history.replaceState(null,'','#'+c)}catch(e){}
@@ -533,6 +554,7 @@ $('#shareLink').addEventListener('focus',e=>e.target.select());
 $('#copyBtn').addEventListener('click',()=>{const txt=$('#shareLink').value;const fail=()=>{$('#shareLink').select();toast('Markiert – mit Ctrl+C kopieren')};
   try{navigator.clipboard.writeText(txt).then(()=>toast('Kopiert – schick es deinen Freunden'),fail)}catch(e){fail()}});
 addEventListener('hashchange',()=>{const h=hashCode();if(h&&h!==code)openJoin()});
+$('#verBtn').addEventListener('click',()=>location.reload());$('#verX').addEventListener('click',()=>$('#verBar').hidden=true);
 addEventListener('pagehide',()=>{try{pub(T()+'p/'+ID,{left:1})}catch(e){}});
 
 /* ---------- loop ---------- */
