@@ -117,7 +117,8 @@ button{font:inherit;color:inherit}
     <input id="nm" maxlength="18" autocomplete="nickname" required placeholder="z. B. Julian">
     <label style="margin-top:16px">Deine Farbe</label>
     <div class="sw" id="sw"></div>
-    <div id="mktRow"><label for="mkt">Markt für deinen Raum</label><select id="mkt"><option value="BTCUSDT">Bitcoin (BTC/USDT)</option><option value="ETHUSDT">Ethereum (ETH/USDT)</option><option value="SOLUSDT">Solana (SOL/USDT)</option></select></div>
+    <div id="mktRow"><label for="mkt">Markt für deinen Raum</label><select id="mkt"><optgroup label="Aktien (USA)"><option value="AAPL" selected>Apple (AAPL)</option><option value="TSLA">Tesla (TSLA)</option><option value="NVDA">Nvidia (NVDA)</option><option value="MSFT">Microsoft (MSFT)</option><option value="AMZN">Amazon (AMZN)</option><option value="META">Meta (META)</option><option value="GOOGL">Alphabet (GOOGL)</option><option value="SPY">S&amp;P 500 ETF (SPY)</option><option value="QQQ">Nasdaq-100 ETF (QQQ)</option></optgroup><optgroup label="Krypto"><option value="BTCUSDT">Bitcoin (BTC/USDT)</option><option value="ETHUSDT">Ethereum (ETH/USDT)</option><option value="SOLUSDT">Solana (SOL/USDT)</option></optgroup></select></div>
+    <details id="keyBox" class="kbox"><summary>Aktienkurse: Twelve-Data-Key</summary><p>Für Aktien braucht <b>eine Person im Raum</b> einen kostenlosen Key von <a href="https://twelvedata.com/register" target="_blank" rel="noopener">twelvedata.com</a>. Er bleibt nur in deinem Browser – die anderen bekommen die Kurse automatisch.</p><input id="tdkey" autocomplete="off" spellcheck="false" placeholder="API-Key einfügen" aria-label="Twelve-Data-API-Key"></details>
     <div id="invited" class="invited" hidden>Du wurdest in Raum <b id="invCode"></b> eingeladen.</div>
     <button class="go" type="submit" id="goBtn">Raum erstellen</button>
     <div class="or" id="orRow"><span>oder mit Code beitreten</span>
@@ -126,6 +127,7 @@ button{font:inherit;color:inherit}
   </form>
 </div>
 <style>
+.kbox{margin:-6px 0 18px;font-size:13px}.kbox summary{cursor:pointer;font-weight:600;padding:6px 0}.kbox p{margin:6px 0 8px;color:var(--mute)}.kbox a{color:var(--up)}.kbox input{font-family:'JetBrains Mono',monospace;font-size:14px}
 .invited{background:color-mix(in srgb,var(--up) 14%,transparent);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:14px}
 .invited b{font-family:'JetBrains Mono',monospace;letter-spacing:.12em}
 .or{margin-top:18px;font-size:13px;color:var(--mute)}
@@ -157,19 +159,22 @@ const COLS=['#ff5c8a','#3fa7ff','#ffb020','#2ec4a0','#a07cff','#ff7a45','#7bd34f
 const isCol=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let ID=null;try{ID=sessionStorage.getItem('cr.id')}catch(e){}if(!ID||!/^[a-z0-9]{8,20}$/.test(ID)){ID=(Math.random().toString(36).slice(2,10)+Date.now().toString(36)).slice(0,14);try{sessionStorage.setItem('cr.id',ID)}catch(e){}}
-const SYMNAME={BTCUSDT:'BTC / USDT',ETHUSDT:'ETH / USDT',SOLUSDT:'SOL / USDT'};
+const SYMNAME={AAPL:'Apple (AAPL)',TSLA:'Tesla (TSLA)',NVDA:'Nvidia (NVDA)',MSFT:'Microsoft (MSFT)',AMZN:'Amazon (AMZN)',META:'Meta (META)',GOOGL:'Alphabet (GOOGL)',SPY:'S&P 500 ETF (SPY)',QQQ:'Nasdaq-100 ETF (QQQ)',BTCUSDT:'BTC / USDT',ETHUSDT:'ETH / USDT',SOLUSDT:'SOL / USDT'};
+const isCrypto=s=>/USDT$/.test(s);
+let tdKey=store.get('cr.tdkey')||'',lastStockFetch=0,lastCandlesAt=0,srcNote='';
 const PFX='lumsnap-chartroom/v1/';
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 
 let me={n:store.get('cr.name')||'',col:store.get('cr.col')||COLS[Math.floor(Math.random()*COLS.length)]};
 if(!isCol(me.col))me.col=COLS[0];
 let wip=null,cur=null,tool='l',dirty=true;
-let client=null,code='',sym='BTCUSDT',users=new Map(),others=new Map(),mine=[],real=null;
+let client=null,code='',sym='AAPL',users=new Map(),others=new Map(),mine=[],real=null;
 
 /* ---------- prices: Binance direct, simulation as fallback ---------- */
 function h(i){i=Math.floor(i)|0;i=Math.imul(i^(i>>>16),0x45d9f3b);i=Math.imul(i^(i>>>16),0x45d9f3b);i^=i>>>16;return (i>>>0)/2147483647.5-1}
 function nz(x,o){x+=o*1000;const i=Math.floor(x),f=x-i,u=f*f*(3-2*f);return h(i)+(h(i+1)-h(i))*u}
-const P=s=>64000*Math.exp(.05*nz(s/7200,1)+.022*nz(s/1500,2)+.011*nz(s/320,3)+.004*nz(s/60,4)+.0016*nz(s/9,5));
+const simBase=()=>({BTCUSDT:64000,ETHUSDT:3200,SOLUSDT:150,NVDA:140,SPY:600,QQQ:520,MSFT:450,META:600,AMZN:210,GOOGL:180,TSLA:330,AAPL:230})[sym]||100;
+const P=s=>simBase()*Math.exp(.05*nz(s/7200,1)+.022*nz(s/1500,2)+.011*nz(s/320,3)+.004*nz(s/60,4)+.0016*nz(s/9,5));
 const N_C=70,N_F=10,N=N_C+N_F,SEC=60;
 let candles=[],kStart=0,lo=0,hi=1,lastSec=0;
 function compute(force){
@@ -182,18 +187,39 @@ function compute(force){
   const last=candles[candles.length-1].c,first=candles[0].o,d=(last-first)/first*100;
   $('#px').textContent=fmt(last);
   const ch=$('#chg');ch.textContent=(d>=0?'+':'')+d.toFixed(2)+' % (70 Min)';ch.style.color=d>=0?'var(--up)':'var(--down)';
-  $('#sym').textContent=real?(SYMNAME[sym]||sym)+' · 1 Min · Binance live':'Simulierter Kurs (Binance nicht erreichbar)';
+  $('#sym').textContent=srcLabel();
   return true;
 }
-async function poll(){
+function srcLabel(){const nm=SYMNAME[sym]||sym;
+  if(isCrypto(sym))return real?nm+' · 1 Min · Binance live':'Simulierter Kurs (Binance nicht erreichbar)';
+  if(!real)return nm+' · Demo-Kurs – '+(srcNote||(tdKey?'lade Kurse …':'für echte Kurse API-Key eintragen („Raum / Name“)'));
+  const age=Date.now()-real[real.length-1][0];return nm+' · 1 Min · '+(age<5*60000?'live (Twelve Data)':'Markt geschlossen – letzte Kurse');}
+function okRows(c){return Array.isArray(c)&&c.length>1&&c.length<=200&&c.every(r=>Array.isArray(r)&&r.length===5&&r.every(Number.isFinite))}
+async function pollCrypto(){
   let got=null;
   for(const host of ['https://api.binance.com','https://data-api.binance.vision']){
     try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),4000);const r=await fetch(host+'/api/v3/klines?symbol='+sym+'&interval=1m&limit=70',{signal:ac.signal,cache:'no-store'});clearTimeout(to);
       if(!r.ok)continue;const j=await r.json();if(Array.isArray(j)&&j.length){got=j.map(x=>[+x[0],+x[1],+x[2],+x[3],+x[4]]);break}}catch(e){}
   }
-  real=got;compute(true);dirty=true;
+  real=got;
 }
-
+function amLeader(){if(!tdKey)return false;const ids=[ID];for(const [id,u] of users)if(u.k)ids.push(id);ids.sort();return ids[0]===ID}
+async function pollStock(){
+  if(!tdKey)return;
+  const now=Date.now(),open=real&&now-real[real.length-1][0]<5*60000,every=open?30000:300000;
+  if(now-lastStockFetch<every)return;
+  if(code&&!amLeader()&&now-lastCandlesAt<every+45000)return;
+  lastStockFetch=now;const want=sym;
+  try{const r=await fetch('https://api.twelvedata.com/time_series?symbol='+encodeURIComponent(want)+'&interval=1min&outputsize=70&timezone=UTC&apikey='+encodeURIComponent(tdKey),{cache:'no-store'});const j=await r.json();
+    if(want!==sym)return;
+    if(j&&j.status==='ok'&&Array.isArray(j.values)){const rows=j.values.map(v=>[Date.parse(String(v.datetime).replace(' ','T')+'Z'),+v.open,+v.high,+v.low,+v.close]).filter(x=>x.every(Number.isFinite)).reverse();
+      if(okRows(rows)){real=rows;lastCandlesAt=Date.now();srcNote='';if(code)pub(T()+'candles',{sym,c:rows},true)}}
+    else{const c=j&&j.code;srcNote=c===401||c===403?'API-Key ungültig':c===429?'Tageslimit erreicht':'Kurs nicht verfügbar';if(c===429)lastStockFetch=now+300000;toast('Kursdaten: '+srcNote)}
+  }catch(e){srcNote='Twelve Data nicht erreichbar'}
+}
+let polling=false;
+async function poll(){if(polling)return;polling=true;try{if(isCrypto(sym))await pollCrypto();else await pollStock()}finally{polling=false}compute(true);dirty=true}
+function switchSym(s){sym=s;real=null;srcNote='';lastStockFetch=0;lastCandlesAt=0;poll()}
 /* ---------- geometry ---------- */
 let W=0,Hh=0,PW=0,PH=0,sw=1;const AX=78,TX=24;
 function resize(){const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1;W=r.width;Hh=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(Hh*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);PW=W-AX;PH=Hh-TX;sw=PW/N;dirty=true}
@@ -254,7 +280,7 @@ function draw(){
 /* ---------- network (public MQTT relay, no own server) ---------- */
 const T=()=>PFX+code+'/';
 function pub(topic,obj,retain){if(client&&client.connected)client.publish(topic,obj===null?'':JSON.stringify(obj),{qos:0,retain:!!retain})}
-function sendPresence(){pub(T()+'p/'+ID,{n:me.n,col:me.col,c:cur,w:wip&&JSON.stringify(wip).length<1600?wip:null})}
+function sendPresence(){pub(T()+'p/'+ID,{n:me.n,col:me.col,k:tdKey?1:0,c:cur,w:wip&&JSON.stringify(wip).length<1600?wip:null})}
 function sendState(){while(JSON.stringify(mine).length>12000&&mine.length)mine.shift();pub(T()+'s/'+ID,{n:me.n,col:me.col,d:mine},true);dirty=true}
 let lastCur=0,curTimer=null;
 function sendCur(){const now=performance.now();if(now-lastCur>=50){lastCur=now;clearTimeout(curTimer);curTimer=null;sendPresence()}else if(!curTimer)curTimer=setTimeout(()=>{curTimer=null;sendCur()},55)}
@@ -264,11 +290,12 @@ function onMsg(topic,buf){
   if(!topic.startsWith(T()))return;
   const rest=topic.slice(T().length);let m=null;const txt=buf.toString();
   if(txt){try{m=JSON.parse(txt)}catch(e){return}}
-  if(rest==='meta'){if(m&&SYMNAME[m.sym]&&m.sym!==sym){sym=m.sym;real=null;poll()}return}
+  if(rest==='meta'){if(m&&SYMNAME[m.sym]&&m.sym!==sym)switchSym(m.sym);return}
+  if(rest==='candles'){if(m&&m.sym===sym&&!isCrypto(sym)&&okRows(m.c)){real=m.c;lastCandlesAt=Date.now();srcNote='';compute(true);dirty=true}return}
   const [kind,id]=rest.split('/');if(!id||!/^[a-z0-9]{8,20}$/.test(id))return;
   if(kind==='p'){
     if(id===ID)return;
-    if(!m||m.left){users.delete(id)}else users.set(id,{n:typeof m.n==='string'?m.n:'',col:m.col,c:m.c,w:m.w,seen:Date.now()});
+    if(!m||m.left){users.delete(id)}else users.set(id,{n:typeof m.n==='string'?m.n:'',k:!!m.k,col:m.col,c:m.c,w:m.w,seen:Date.now()});
     renderPeople();dirty=true;
   }else if(kind==='s'){
     if(id===ID){if(m&&Array.isArray(m.d)&&!mine.length&&!stateLoaded){mine=m.d.filter(okD)}stateLoaded=true;dirty=true;return}
@@ -307,7 +334,7 @@ function enter(c,s){
   if(c===code&&client){sendState();sendPresence();renderPeople(true);return}
   if(client){try{pub(T()+'p/'+ID,{left:1});client.end(true)}catch(e){}client=null}
   code=c;users=new Map();others=new Map();mine=[];wip=null;stateLoaded=false;
-  if(s&&SYMNAME[s]&&s!==sym){sym=s;real=null;poll()}
+  if(s&&SYMNAME[s]&&s!==sym)switchSym(s);
   try{if(location.hash.slice(1)!==c)history.replaceState(null,'','#'+c)}catch(e){}
   $('#codeT').textContent=c.toUpperCase();$('#codeBox').hidden=false;$('#invBtn').hidden=false;
   setStatus(false,'Verbinde …');renderPeople(true);dirty=true;
@@ -367,12 +394,13 @@ function openJoin(){
   $('#nm').value=me.n;pick=me.col;swatches();
   const inv=hashCode()&&hashCode()!==code?hashCode():'';
   $('#invited').hidden=!inv;$('#invCode').textContent=inv.toUpperCase();
-  $('#mktRow').hidden=!!(inv||code);
+  $('#mktRow').hidden=!!(inv||code);$('#tdkey').value=tdKey;$('#keyBox').open=!tdKey&&!inv&&!code&&!isCrypto($('#mkt').value);
   $('#goBtn').textContent=inv?'Raum beitreten':code?'Weiter im Raum '+code.toUpperCase():'Raum erstellen';
   $('#orRow').hidden=!!inv;$('#codeIn').value='';
   $('#join').hidden=false;setTimeout(()=>$('#nm').focus(),50);
 }
-function saveMe(){const n=$('#nm').value.trim().slice(0,18);if(!n){$('#nm').focus();return false}me.n=n;me.col=pick;store.set('cr.name',n);store.set('cr.col',pick);return true}
+$('#mkt').addEventListener('change',()=>{if(!isCrypto($('#mkt').value)&&!tdKey)$('#keyBox').open=true});
+function saveMe(){const n=$('#nm').value.trim().slice(0,18);if(!n){$('#nm').focus();return false}const k=$('#tdkey').value.trim().replace(/[^A-Za-z0-9_-]/g,'').slice(0,64);if(k!==tdKey){tdKey=k;store.set('cr.tdkey',k);lastStockFetch=0;setTimeout(poll,300)}me.n=n;me.col=pick;store.set('cr.name',n);store.set('cr.col',pick);return true}
 $('#joinF').addEventListener('submit',e=>{e.preventDefault();if(!saveMe())return;const inv=hashCode();if(inv&&inv!==code)enter(inv);else if(code)enter(code);else enter(newCode(),$('#mkt').value)});
 $('#joinCode').addEventListener('click',()=>{const c=clean($('#codeIn').value);if(c.length<4){toast('Bitte einen gültigen Code eingeben');$('#codeIn').focus();return}if(saveMe())enter(c)});
 $('#codeIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#joinCode').click()}});
@@ -396,7 +424,7 @@ addEventListener('pagehide',()=>{try{pub(T()+'p/'+ID,{left:1})}catch(e){}});
 
 /* ---------- loop ---------- */
 function loop(){if(compute(false))dirty=true;if(dirty){dirty=false;draw()}requestAnimationFrame(loop)}
-setTool('l');renderPeople(true);resize();compute(true);poll();setInterval(poll,2500);requestAnimationFrame(loop);
+setTool('l');renderPeople(true);resize();compute(true);poll();setInterval(poll,2500);setInterval(()=>{compute(true);dirty=true},15000);requestAnimationFrame(loop);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>dirty=true);
 setStatus(false,'Kein Raum');
 openJoin();
