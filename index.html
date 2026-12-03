@@ -189,7 +189,7 @@ const SYMNAME={AAPL:'Apple (AAPL)',TSLA:'Tesla (TSLA)',NVDA:'Nvidia (NVDA)',MSFT
 const TFS={'1m':{m:1,bn:'1m',td:'1min'},'5m':{m:5,bn:'5m',td:'5min'},'15m':{m:15,bn:'15m',td:'15min'},'1h':{m:60,bn:'1h',td:'1h'},'4h':{m:240,bn:'4h',td:'4h'},'1D':{m:1440,bn:'1d',td:'1day'}};
 const isCrypto=s=>/USDT$/.test(s);
 const PFX='lumsnap-chartroom/v1/';
-const VER=4,CID=Math.random().toString(36).slice(2,10);
+const VER=5,CID=Math.random().toString(36).slice(2,10);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 
 let me={n:store.get('cr.name')||'',col:store.get('cr.col')||COLS[Math.floor(Math.random()*COLS.length)]};
@@ -304,7 +304,7 @@ function theme(){const t=document.documentElement.dataset.theme;const dark=t?t==
   return dark?{bg:'#101519',grid:'#1c252b',ink:'#e8eef2',mute:'#8696a1',tag:'#0f1a20'}:{bg:'#f4f6f8',grid:'#e3e8ec',ink:'#0f1a20',mute:'#61717c',tag:'#ffffff'}}
 
 /* ---------- drawing ---------- */
-function okD(d){return Array.isArray(d)&&d.length>=2&&d.length<=90&&['l','h','r','f'].includes(d[0])&&d.slice(1).every(Number.isFinite)}
+function okD(d){return Array.isArray(d)&&d.length>=2&&d.length<=242&&['l','h','r','f'].includes(d[0])&&d.slice(1).every(Number.isFinite)}
 function shape(d,col,alpha){
   ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=2;ctx.lineCap='round';ctx.lineJoin='round';
   const t=d[0];
@@ -362,10 +362,12 @@ function draw(){
 const T=()=>PFX+code+'/';
 let clients=[];
 function pub(topic,obj,retain){const p=obj===null?'':JSON.stringify(obj);for(const cl of clients)if(cl.connected)cl.publish(topic,p,{qos:0,retain:!!retain})}
-function sendPresence(){pub(T()+'p/'+ID,{v:VER,cid:CID,n:me.n,col:me.col,k:tdKey?1:0,s:sym,c:cur,w:wip&&JSON.stringify(wip).length<1600?wip:null})}
+function sendPresence(){pub(T()+'p/'+ID,{v:VER,cid:CID,n:me.n,col:me.col,k:tdKey?1:0,s:sym,c:cur,w:wipLite()})}
+function thin(d,max){if(d[0]!=='f'||d.length<=max*2+1)return d;const n=(d.length-1)/2,step=n/max,out=['f'];for(let i=0;i<max;i++){const j=Math.min(n-1,Math.round(i*step));out.push(d[1+j*2],d[2+j*2])}out.push(d[d.length-2],d[d.length-1]);return out}
+function wipLite(){if(!wip)return null;const w=thin(wip,60);return JSON.stringify(w).length<2600?w:null}
 function sendState(){
   for(const k of Object.keys(allMine))if(!allMine[k].length&&k!==sym)delete allMine[k];
-  while(JSON.stringify(allMine).length>14000){let big=null;for(const k in allMine)if(!big||allMine[k].length>allMine[big].length)big=k;if(!big||!allMine[big].length)break;allMine[big].shift()}
+  while(JSON.stringify(allMine).length>40000){let big=null;for(const k in allMine)if(!big||allMine[k].length>allMine[big].length)big=k;if(!big||!allMine[big].length)break;allMine[big].shift()}
   pub(T()+'s/'+ID,{n:me.n,col:me.col,ds:allMine},true);dirty=true}
 function sendMeta(){pub(T()+'meta',{sym,tf},true)}
 let lastCur=0,curTimer=null;
@@ -472,7 +474,7 @@ cv.addEventListener('pointerdown',e=>{
   if(tool==='move'||e.button===1||!code){panning={x:e.clientX,end:vEnd};cv.style.cursor='grabbing';return}
   if(tool==='l'||tool==='r')wip=[tool,k,p,k,p];
   else if(tool==='f'){wip=['f',k,p];lastPx=[x,y]}
-  else if(tool==='h'){M().push(['h',p]);sendState();setTool('move')}
+  else if(tool==='h'){M().push(['h',p]);sendState()}
   else if(tool==='erase')erase(x,y);
   dirty=true;
 });
@@ -481,15 +483,15 @@ cv.addEventListener('pointermove',e=>{
   if(panning&&panning.pinch&&pointers.size===2){const [p1,p2]=[...pointers.values()],d=Math.hypot(p1[0]-p2[0],p1[1]-p2[1]);if(d>10){vBars=Math.max(12,Math.min(1200,panning.bars*panning.pinch/d));follow=false;fixFollow()}return}
   if(panning){vEnd=panning.end-(e.clientX-panning.x)/sw;follow=false;fixFollow();return}
   const [k,p,x,y]=pt(e);cur=[k,p];
-  if(wip){if(wip[0]==='f'){if(Math.hypot(x-lastPx[0],y-lastPx[1])>5&&wip.length<160){wip.push(k,p);lastPx=[x,y]}}else{wip[3]=k;wip[4]=p}}
+  if(wip){if(wip[0]==='f'){if(Math.hypot(x-lastPx[0],y-lastPx[1])>3){wip.push(k,p);lastPx=[x,y]}}else{wip[3]=k;wip[4]=p}}
   sendCur();dirty=true;
 });
 function finish(e){
   pointers.delete(e.pointerId);
   if(panning){if(pointers.size===0){panning=null;setTool(tool)}return}
   if(!wip)return;const d=wip;wip=null;
-  if(d[0]==='f'){if(d.length>=5){const pts=[];for(let i=1;i<d.length;i+=2)pts.push([d[i],d[i+1]]);const stepN=Math.max(1,Math.ceil(pts.length/40));const out=['f'];pts.forEach((q,i)=>{if(i%stepN===0||i===pts.length-1)out.push(q[0],q[1])});M().push(out)}}
-  else if(Math.abs(XT(d[3])-XT(d[1]))+Math.abs(Y(d[4])-Y(d[2]))>6){M().push(d);setTool('move')}
+  if(d[0]==='f'){if(d.length>=5)M().push(thin(d,119))}
+  else if(Math.abs(XT(d[3])-XT(d[1]))+Math.abs(Y(d[4])-Y(d[2]))>6){M().push(d)}
   sendState();sendCur();dirty=true;
 }
 cv.addEventListener('pointerup',finish);cv.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);panning=null;wip=null;sendCur();dirty=true});
