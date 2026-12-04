@@ -95,7 +95,7 @@ function renderTable(m){
   const rows=Object.keys(PAT).map(k=>{const c=m.cells['*|'+k]||[0,0,0],t=m.test.perPat[k]||[0,0];return {k,n:c[0],wr:c[0]?c[1]/c[0]*100:0,avg:c[0]?c[2]/c[0]:0,tn:t[0],twr:t[0]?t[1]/t[0]*100:0}}).sort((a,b)=>b.twr-a.twr);
   const t=document.createElement('table');t.innerHTML='<tr><th>Muster</th><th>Fälle total</th><th>Treffer total</th><th>Ø nach '+H+' Kerzen</th><th>Treffer im Test</th></tr>';
   for(const r of rows){const tr=document.createElement('tr');const cells=[PAT[r.k].n,r.n,r.wr.toFixed(1)+' %',(r.avg>=0?'+':'')+r.avg.toFixed(2)+' %',r.tn?r.twr.toFixed(1)+' % ('+r.tn+')':'–'];
-    cells.forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i)td.className='r';if(i===4&&r.tn)td.classList.add(r.twr>=52?'pos':r.twr<48?'neg':'');tr.append(td)});t.append(tr)}
+    cells.forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i)td.className='r';if(i===4&&r.tn){const c=r.twr>=52?'pos':r.twr<48?'neg':'';if(c)td.classList.add(c)}tr.append(td)});t.append(tr)}
   $('#out').replaceChildren(t)}
 $('#go').addEventListener('click',()=>run().catch(e=>{log('Fehler: '+e.message);st.state='error'}));
 $('#dl').addEventListener('click',()=>{const b=new Blob([JSON.stringify(st.model)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='model.json';a.click()});

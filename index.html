@@ -270,6 +270,7 @@ button{font:inherit;color:inherit}
   <small id="shareNote">Wer den Link öffnet, landet direkt in deinem Raum.</small>
 </div>
 
+<script src="core.js?v=9"></script>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
 {
@@ -283,7 +284,7 @@ const SYMNAME={AAPL:'Apple (AAPL)',TSLA:'Tesla (TSLA)',NVDA:'Nvidia (NVDA)',MSFT
 const TFS={'1m':{m:1,bn:'1m',td:'1min'},'5m':{m:5,bn:'5m',td:'5min'},'15m':{m:15,bn:'15m',td:'15min'},'1h':{m:60,bn:'1h',td:'1h'},'4h':{m:240,bn:'4h',td:'4h'},'1D':{m:1440,bn:'1d',td:'1day'}};
 const isCrypto=s=>/USDT$/.test(s);
 const PFX='lumsnap-chartroom/v1/';
-const VER=8,CID=Math.random().toString(36).slice(2,10);
+const VER=9,CID=Math.random().toString(36).slice(2,10);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 
 let me={n:store.get('cr.name')||'',col:store.get('cr.col')||COLS[Math.floor(Math.random()*COLS.length)]};
@@ -743,7 +744,7 @@ function renderChat(){
     if(m.sys){d.textContent=m.x}else{const b=document.createElement('b');b.style.color=m.ai?'#a07cff':m.col;b.textContent=m.ai?'AI Co-Trader':m.n;
       const tm=document.createElement('time');const dt=new Date(m.ts);tm.textContent=String(dt.getHours()).padStart(2,'0')+':'+String(dt.getMinutes()).padStart(2,'0');
       const p=document.createElement('p');p.textContent=m.x;d.append(b,tm,p);
-      if(m.ai&&typeof m.src==='string'){const sr=document.createElement('div');sr.className='lv';sr.textContent='Quelle: '+m.src.slice(0,30);d.append(sr)}
+      if(m.ai&&typeof m.src==='string'){const sr=document.createElement('div');sr.className='lv';sr.textContent='Quelle: '+m.src.slice(0,60);d.append(sr)}
       if(m.ai&&Array.isArray(m.lv)&&m.lv.length){const l=document.createElement('div');l.className='lv';l.textContent=m.lv.map(v=>(v.k==='r'?'Widerstand ':'Support ')+fmt(v.p)).join(' · ');d.append(l)}}
     box.append(d)}
   if(atBottom||list.length&&list[list.length-1].me)box.scrollTop=box.scrollHeight;
@@ -853,6 +854,30 @@ async function agentDraw(a,qt){
     const d=await agStroke('l',ta,a.tl.pa,te,pe,900);(ds[sym]=ds[sym]||[]).push(d);agSave(ds)}
   if(qt==='rsi'||qt==='vol'){const d=await agStroke('l',bars[Math.max(0,n-20)].t,a.m20,bars[n-1].t,a.m20,600);(ds[sym]=ds[sym]||[]).push(['h',d[2]]);agSave(ds)}
   agIdle();agPub();return list}
+
+/* ---------- Kaufen / Verkaufen: Antwort aus dem trainierten Modell ---------- */
+const TRN={up:'Aufwärtstrend',down:'Abwärtstrend',side:'Seitwärtsphase'},RBN={low:'RSI tief (überverkauft)',high:'RSI hoch (überkauft)',mid:'RSI neutral'};
+async function tradeAnswer(){
+  refreshPatterns(true);const R=pats.R,n=bars.length;
+  if(!R||n<60){chatSend('Für ein Signal brauche ich mindestens 60 Kerzen. Wechsle die Zeiteinheit oder warte kurz.',{ai:1,s:sym,src:'Trainiertes Modell'});return}
+  const i=n-1,d=window.CR_CORE.decide(MODEL,mCls(),mTfg(),R,i),px=R.C[i],atr=R.atr[i]||px*.01,p=Math.round(d.pUp*100);
+  const verdict=d.dir>0?'KAUFEN (Long)':d.dir<0?'VERKAUFEN (Short)':'NEUTRAL – abwarten';
+  const pats_=d.est.filter(e=>e.src==='pattern').sort((a,b)=>b.n-a.n);
+  const why=pats_.length?pats_.map(e=>PAT[e.k].n+' ('+thou(e.n)+' echte Fälle, '+Math.round(e.p*100)+' % Treffer)').join(', '):'kein frisches Muster in den letzten 3 Kerzen';
+  const lines=['Signal: '+verdict+'.',
+    (d.dir<0?'Wahrscheinlichkeit, dass der Kurs in den nächsten '+HZ+' Kerzen fällt: '+(100-p)+' %.':'Wahrscheinlichkeit, dass der Kurs in den nächsten '+HZ+' Kerzen steigt: '+p+' %.'),
+    'Grundlage: '+why+'; Marktlage '+TRN[d.tr]+', '+RBN[d.rb]+'.'];
+  if(MODEL&&MODEL.test&&MODEL.test.signals){const t=MODEL.test;lines.push('Im Test auf ungesehenen Daten trafen solche Signale in '+Math.round(t.hits/t.signals*100)+' % der Fälle ('+thou(t.signals)+' Signale).')}
+  else lines.push('Das trainierte Modell ist noch nicht geladen – Antwort nur aus der Marktlage.');
+  if(d.dir){const stop=px-d.dir*1.5*atr,tgt=px+d.dir*2*atr;lines.push('Beispiel mit Risiko-Plan: Einstieg ~'+fmt(px)+', Stopp ~'+fmt(stop)+', Ziel ~'+fmt(tgt)+'.')}
+  else lines.push('Ohne klares Muster ist es statistisch fast ein Münzwurf – besser auf ein Signal warten.');
+  lines.push('Keine Anlageberatung: Das ist Statistik aus der Vergangenheit, kein Versprechen.');
+  chatSend(lines.join(' '),{ai:1,s:sym,src:MODEL?'Trainiertes Modell ('+thou(MODEL.occ)+' Muster)':'Marktlage'});
+  if(d.dir){const t0=bars[i].t,t1=bars[i].t+TFS[tf].m*HZ,stop=px-d.dir*1.5*atr,tgt=px+d.dir*2*atr,ds=agDs();ds[sym]=[];agSave(ds);
+    const z=await agStroke('r',t0,px,t1,tgt,800);(ds[sym]=ds[sym]||[]).push(z);agSave(ds);
+    const s1=await agStroke('l',t0,stop,t1,stop,600);(ds[sym]=ds[sym]||[]).push(['h',s1[2]]);agSave(ds)}
+}
+
 function drawAiLevels(){}
 function anyAi(){return true}
 function maybeAnswer(fromId,q){
@@ -868,6 +893,7 @@ async function runAgent(q){
     const a=analyze();
     if(!a){chatSend('Ich brauche mindestens 30 Kerzen, um etwas zu sagen. Wechsle die Zeiteinheit oder warte kurz.',{ai:1,s:sym});return}
     const qt=qType(question);
+    if(qt==='trade'){await tradeAnswer();return}
     if(qt==='pat'){refreshPatterns(true);const best=pats.sig[0];
       if(best){let hh=-Infinity,ll=Infinity;for(let j=Math.max(0,best.from);j<=best.i;j++){hh=Math.max(hh,bars[j].h);ll=Math.min(ll,bars[j].l)}const d=await agStroke('r',bars[Math.max(0,best.from)].t,hh,bars[best.i].t+TFS[tf].m,ll,700);const ds=agDs();(ds[sym]=ds[sym]||[]).push(d);agSave(ds)}
       chatSend(patternSummary(),{ai:1,s:sym,src:'Mustererkennung'});return}
@@ -883,51 +909,22 @@ async function runAgent(q){
 $('#aiBtn').addEventListener('click',()=>{const m=chatSend('@ai Analysiere den aktuellen Chart: Trend, wichtige Zonen, mögliche Szenarien.',{q:1,s:sym,tf});if(m)maybeAnswer(ID,m)});
 
 /* ---------- Mustererkennung mit Trefferquote (Backtest auf den geladenen Kerzen) ---------- */
-const PAT={bEng:{n:'Bullish Engulfing',d:1,s:'BE'},sEng:{n:'Bearish Engulfing',d:-1,s:'BE'},ham:{n:'Hammer',d:1,s:'H'},star:{n:'Shooting Star',d:-1,s:'SS'},
-  gx:{n:'Golden Cross (MA20/50)',d:1,s:'GC'},dx:{n:'Death Cross (MA20/50)',d:-1,s:'DC'},bo:{n:'Ausbruch über 20-Kerzen-Hoch',d:1,s:'AB'},bd:{n:'Bruch unter 20-Kerzen-Tief',d:-1,s:'BR'},
-  db:{n:'Doppelboden',d:1,s:'DB'},dt:{n:'Doppeltop',d:-1,s:'DT'},rsiU:{n:'RSI dreht aus überverkauft',d:1,s:'RSI'},rsiD:{n:'RSI dreht aus überkauft',d:-1,s:'RSI'},
-  tws:{n:'Drei weisse Soldaten',d:1,s:'3W'},tbc:{n:'Drei schwarze Krähen',d:-1,s:'3K'}};
-const HZ=10;
-let pats={sig:[],stats:{},n:0,at:0},patKey='',patFlash=null,patPosted=new Set(),patLastPost=0;
+const {PAT}=window.CR_CORE;
+const HZ=window.CR_CORE.H;
+let pats={sig:[],stats:{},n:0,at:0,R:null},patKey='',patFlash=null,patPosted=new Set(),patLastPost=0;
+let MODEL=null;
+fetch('model.json?v='+VER,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(m=>{if(m&&m.cells){MODEL=m;patKey='';refreshPatterns(true)}}).catch(()=>{});
+const mCls=()=>isCrypto(sym)?'crypto':'stock',mTfg=()=>window.CR_CORE.tfGroup(tf);
+function modelCell(o){if(!MODEL||!pats.R)return null;const {tr,rb}=window.CR_CORE.ctxAt(pats.R,o.i);return window.CR_CORE.cell(MODEL,mCls(),mTfg(),o.k,tr,rb)}
+function isGood(o){const c=modelCell(o);if(c)return c.p>=.55&&c.avg>0;const s=pats.stats[o.k];return !!(s&&s.good)}
 function scanPatterns(){
-  const n=bars.length;if(n<60)return {sig:[],stats:{},n,at:Date.now()};
-  const C=bars.map(b=>b.c);
-  const ma=k=>{const o=new Array(n).fill(null);let s=0;for(let i=0;i<n;i++){s+=C[i];if(i>=k)s-=C[i-k];if(i>=k-1)o[i]=s/k}return o};
-  const m20=ma(20),m50=ma(50),rsi=new Array(n).fill(null),atr=new Array(n).fill(null);
-  let ga=0,la=0,a=0;
-  for(let i=1;i<n;i++){const d=C[i]-C[i-1],g=Math.max(d,0),l=Math.max(-d,0),b=bars[i],tr=Math.max(b.h-b.l,Math.abs(b.h-C[i-1]),Math.abs(b.l-C[i-1]));
-    if(i<=14){ga+=g/14;la+=l/14;a+=tr/14}else{ga=(ga*13+g)/14;la=(la*13+l)/14;a=(a*13+tr)/14}
-    if(i>=14){rsi[i]=la===0?100:100-100/(1+ga/la);atr[i]=a}}
-  const occ=[],lastAt={},add=(k,i,from)=>{if(lastAt[k]!=null&&i-lastAt[k]<6)return;lastAt[k]=i;occ.push({k,i,from:from==null?i:from})};
-  for(let i=1;i<n;i++){
-    const b=bars[i],p=bars[i-1],body=Math.abs(b.c-b.o),pb=Math.abs(p.c-p.o),rng=b.h-b.l||1e-9,up=b.h-Math.max(b.o,b.c),dn=Math.min(b.o,b.c)-b.l,at=atr[i]||rng;
-    if(p.c<p.o&&b.c>b.o&&b.o<=p.c&&b.c>=p.o&&body>pb*1.1&&body>at*.5)add('bEng',i,i-1);
-    if(p.c>p.o&&b.c<b.o&&b.o>=p.c&&b.c<=p.o&&body>pb*1.1&&body>at*.5)add('sEng',i,i-1);
-    if(m20[i]&&b.c<m20[i]&&dn>=Math.max(body,at*.05)*2.2&&up<=Math.max(body,at*.05)*.7&&rng>at*.8)add('ham',i);
-    if(m20[i]&&b.c>m20[i]&&up>=Math.max(body,at*.05)*2.2&&dn<=Math.max(body,at*.05)*.7&&rng>at*.8)add('star',i);
-    if(m50[i]&&m50[i-1]){if(m20[i-1]<=m50[i-1]&&m20[i]>m50[i])add('gx',i,i-5);if(m20[i-1]>=m50[i-1]&&m20[i]<m50[i])add('dx',i,i-5)}
-    if(i>=21){let hh=-Infinity,ll=Infinity;for(let j=i-20;j<i;j++){if(bars[j].h>hh)hh=bars[j].h;if(bars[j].l<ll)ll=bars[j].l}
-      if(b.c>hh&&p.c<=hh)add('bo',i,i-20);if(b.c<ll&&p.c>=ll)add('bd',i,i-20)}
-    if(rsi[i]!=null&&rsi[i-1]!=null){if(rsi[i-1]<30&&rsi[i]>=30)add('rsiU',i,i-3);if(rsi[i-1]>70&&rsi[i]<=70)add('rsiD',i,i-3)}
-    if(i>=3&&atr[i]){const t=[bars[i-2],p,b];
-      if(t.every(x=>x.c>x.o&&x.c-x.o>atr[i]*.5)&&t[1].c>t[0].c&&t[2].c>t[1].c&&(i<4||bars[i-3].c<=bars[i-3].o))add('tws',i,i-2);
-      if(t.every(x=>x.c<x.o&&x.o-x.c>atr[i]*.5)&&t[1].c<t[0].c&&t[2].c<t[1].c&&(i<4||bars[i-3].c>=bars[i-3].o))add('tbc',i,i-2)}
-  }
-  // Doppelboden / Doppeltop aus Wendepunkten
-  const K=3,lows=[],highs=[];
-  for(let q=K;q<n-K;q++){let lo_=true,hi_=true;for(let j=q-K;j<=q+K;j++){if(j===q)continue;if(bars[j].l<bars[q].l)lo_=false;if(bars[j].h>bars[q].h)hi_=false}if(lo_)lows.push(q);if(hi_)highs.push(q)}
-  const dbl=(pts,key,dir)=>{for(let x=1;x<pts.length;x++){const q1=pts[x-1],q2=pts[x];if(q2-q1<5||q2-q1>60)continue;
-    const p1=dir>0?bars[q1].l:bars[q1].h,p2=dir>0?bars[q2].l:bars[q2].h,tol=Math.max((atr[q2]||0)*.8,p1*.004);if(Math.abs(p1-p2)>tol)continue;
-    let neck=dir>0?-Infinity:Infinity;for(let j=q1+1;j<q2;j++)neck=dir>0?Math.max(neck,bars[j].h):Math.min(neck,bars[j].l);
-    if(dir>0&&neck-p1<tol*1.5||dir<0&&p1-neck<tol*1.5)continue;
-    for(let k=q2+1;k<Math.min(n,q2+25);k++){if(dir>0?C[k]>neck:C[k]<neck){add(key,k,q1);break}if(dir>0?bars[k].l<Math.min(p1,p2)-tol:bars[k].h>Math.max(p1,p2)+tol)break}}};
-  dbl(lows,'db',1);dbl(highs,'dt',-1);
-  const stats={};
-  for(const o of occ){const s=stats[o.k]||(stats[o.k]={k:o.k,cnt:0,win:0,sum:0,all:0});s.all++;
+  const n=bars.length;if(n<60)return {sig:[],stats:{},n,at:Date.now(),R:null};
+  const R=window.CR_CORE.detect(bars),C=R.C,stats={};
+  for(const o of R.occ){const s=stats[o.k]||(stats[o.k]={k:o.k,cnt:0,win:0,sum:0,all:0});s.all++;
     if(o.i+HZ<n){const r=PAT[o.k].d*(C[o.i+HZ]-C[o.i])/C[o.i]*100;s.cnt++;if(r>0)s.win++;s.sum+=r}}
   for(const s of Object.values(stats)){s.wr=s.cnt?s.win/s.cnt*100:0;s.avg=s.cnt?s.sum/s.cnt:0;s.good=s.cnt>=3&&s.wr>=55&&s.avg>0}
-  const sig=occ.filter(o=>o.i>=n-30).sort((x,y)=>y.i-x.i);
-  return {sig,stats,n,at:Date.now()}
+  const sig=R.occ.filter(o=>o.i>=n-30).sort((x,y)=>y.i-x.i);
+  return {sig,stats,n,at:Date.now(),R}
 }
 function refreshPatterns(force){
   if(!bars.length)return;const k=sym+'|'+tf+'|'+bars.length+'|'+bars[bars.length-1].t;
@@ -942,22 +939,24 @@ function drawPatternMarks(){
   for(const o of pats.sig){if(o.i>=n)continue;const b=bars[o.i],P=PAT[o.k],s=pats.stats[o.k],x=X(o.i+.5);if(x<0||x>PW)continue;
     const col=P.d>0?UP:DN,y=P.d>0?Y(b.l)+10:Y(b.h)-10;ctx.fillStyle=col;ctx.beginPath();
     if(P.d>0){ctx.moveTo(x,y);ctx.lineTo(x-6,y+9);ctx.lineTo(x+6,y+9)}else{ctx.moveTo(x,y);ctx.lineTo(x-6,y-9);ctx.lineTo(x+6,y-9)}ctx.fill();
-    ctx.fillText(P.s+(s&&s.good?' ★':''),x,P.d>0?y+20:y-13)}
+    ctx.fillText(P.s+(isGood(o)?' ★':''),x,P.d>0?y+20:y-13)}
   ctx.restore();
   if(patFlash&&performance.now()-patFlash.at<4000){const o=patFlash.o,b0=Math.max(0,o.from),b1=Math.min(n-1,o.i);let hh=-Infinity,ll=Infinity;for(let j=b0;j<=b1;j++){hh=Math.max(hh,bars[j].h);ll=Math.min(ll,bars[j].l)}
     const x1=X(b0),x2=X(b1+1),k=(performance.now()-patFlash.at)/4000;ctx.save();ctx.strokeStyle='#ffb020';ctx.lineWidth=3;ctx.globalAlpha=1-k*.7;ctx.setLineDash([6,4]);ctx.strokeRect(x1-4,Y(hh)-8,x2-x1+8,Y(ll)-Y(hh)+16);ctx.restore();dirty=true}
 }
 const pct=v=>(v>=0?'+':'')+v.toFixed(2)+' %';
+const thou=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,"'");
+function modelLine(o){const c=modelCell(o);return c?'Trainiert: '+Math.round(c.p*100)+' % Treffer, Ø '+pct(c.avg)+' ('+thou(c.n)+' echte Fälle)':''}
 function statLine(s){return s&&s.cnt?Math.round(s.wr)+' % Treffer · Ø '+pct(s.avg)+' ('+s.cnt+'x)':'noch zu wenig Daten'}
 function renderPatterns(){
-  const head=$('#patHead');head.textContent='Gescannt: '+(SYMNAME[sym]||sym)+' · '+tf+' · '+pats.n+' Kerzen'+(pats.at?' · '+new Date(pats.at).toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'}):'');
+  const head=$('#patHead');head.textContent=(MODEL?'Modell trainiert auf '+thou(MODEL.occ)+' echten Mustern ('+MODEL.trained+'). ':'')+'Gescannt: '+(SYMNAME[sym]||sym)+' · '+tf+' · '+pats.n+' Kerzen'+(pats.at?' · '+new Date(pats.at).toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'}):'');
   const box=$('#patSig');box.replaceChildren();const n=bars.length;
   if(pats.n<60){const e=document.createElement('p');e.className='pt-note';e.textContent='Zu wenig Kerzen für die Mustersuche (mindestens 60). Wechsle die Zeiteinheit oder scrolle zurück.';box.append(e)}
   else if(!pats.sig.length){const e=document.createElement('p');e.className='pt-note';e.textContent='In den letzten 30 Kerzen kein Muster gefunden. Die AI scannt weiter, sobald neue Kerzen kommen.';box.append(e)}
   for(const o of pats.sig){const P=PAT[o.k],s=pats.stats[o.k],row=document.createElement('button');row.type='button';row.className='prow'+(s&&s.good?' good':'');
     const t=document.createElement('span');t.className='pn';t.textContent=(P.d>0?'▲ ':'▼ ')+P.n;t.style.color=P.d>0?'var(--up)':'var(--down)';
-    const m=document.createElement('span');m.className='pm';const ago=n-1-o.i;m.textContent=(ago===0?'jetzt':'vor '+ago+' Kerze'+(ago===1?'':'n'))+' · '+statLine(s);
-    row.append(t,m);if(s&&s.good){const g=document.createElement('span');g.className='pg';g.textContent='profitabel hier';row.append(g)}
+    const m=document.createElement('span');m.className='pm';const ago=n-1-o.i;const ml=modelLine(o);m.textContent=(ago===0?'jetzt':'vor '+ago+' Kerze'+(ago===1?'':'n'))+' · '+(ml||'Hier: '+statLine(s))+(ml?' · Hier: '+statLine(s):'');
+    row.append(t,m);if(isGood(o)){const g=document.createElement('span');g.className='pg';g.textContent='profitabel hier';row.append(g)}
     row.addEventListener('click',()=>{follow=false;stopFollow();vEnd=Math.min(bars.length+RP,o.i+vBars*.35);patFlash={o,at:performance.now()};dirty=true});
     box.append(row)}
   const tb=$('#patStats');tb.replaceChildren();
@@ -969,10 +968,10 @@ function renderPatterns(){
 // Agent meldet frische, historisch profitable Signale im Chat und markiert sie
 async function agentPatternWatch(){
   if(!code||!agentRunner())return;const n=bars.length;if(Date.now()-patLastPost<45000||Date.now()-joinedAt<8000)return;
-  const fresh=pats.sig.find(o=>o.i>=n-2&&pats.stats[o.k]&&pats.stats[o.k].good&&!patPosted.has(sym+tf+o.k+bars[o.i].t));
+  const fresh=pats.sig.find(o=>o.i>=n-2&&isGood(o)&&!patPosted.has(sym+tf+o.k+bars[o.i].t));
   if(!fresh)return;patPosted.add(sym+tf+fresh.k+bars[fresh.i].t);patLastPost=Date.now();
-  const P=PAT[fresh.k],s=pats.stats[fresh.k];
-  chatSend('Muster erkannt: '+P.n+' auf '+(SYMNAME[sym]||sym)+' '+tf+'. Auf diesem Markt traf es bisher in '+Math.round(s.wr)+' % der Fälle zu ('+s.cnt+'x), im Schnitt '+pct(s.avg)+' nach '+HZ+' Kerzen. Vergangene Treffer sind keine Garantie.',{ai:1,s:sym,src:'Mustererkennung'});
+  const P=PAT[fresh.k],s=pats.stats[fresh.k],c=modelCell(fresh);
+  chatSend('Muster erkannt: '+P.n+' auf '+(SYMNAME[sym]||sym)+' '+tf+'. '+(c?'In '+thou(c.n)+' echten Fällen aus dem Training lief der Kurs danach in '+Math.round(c.p*100)+' % der Fälle in diese Richtung (Ø '+pct(c.avg)+' nach '+HZ+' Kerzen).':'Auf diesem Markt traf es bisher in '+Math.round(s.wr)+' % der Fälle zu ('+s.cnt+'x).')+' Keine Garantie.',{ai:1,s:sym,src:c?'Trainiertes Modell':'Mustererkennung'});
   if(ag.busy)return;ag.busy=true;
   try{let hh=-Infinity,ll=Infinity;for(let j=Math.max(0,fresh.from);j<=fresh.i;j++){hh=Math.max(hh,bars[j].h);ll=Math.min(ll,bars[j].l)}
     const d=await agStroke('r',bars[Math.max(0,fresh.from)].t,hh,bars[fresh.i].t+TFS[tf].m,ll,700);const ds=agDs();(ds[sym]=ds[sym]||[]).push(d);agSave(ds)}
