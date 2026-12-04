@@ -1,0 +1,34 @@
+name: Auto-Trader
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: autotrader
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zustand laden
+        run: |
+          git fetch origin bot-state || true
+          if git rev-parse --verify origin/bot-state >/dev/null 2>&1; then git worktree add state origin/bot-state; else mkdir -p state/bots; fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm i mqtt@5.10.1 --no-save --no-audit --no-fund
+      - run: node bot/run.mjs
+      - name: Zustand speichern
+        run: |
+          cd state
+          if [ -n "$(git status --porcelain 2>/dev/null)" ] || [ ! -d .git ] && [ ! -f .git ]; then
+            git config user.name "Auto-Trader"; git config user.email "actions@users.noreply.github.com"
+            if [ ! -e .git ]; then git init -q; git checkout -q -b bot-state; git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"; fi
+            git add -A; git commit -q -m "Bot-Zustand $(date -u +%FT%TZ)" || exit 0
+            git push -q origin HEAD:bot-state
+          fi
