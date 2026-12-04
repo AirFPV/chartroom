@@ -134,7 +134,7 @@ button{font:inherit;color:inherit}
     <span class="sep"></span>
     <button type="button" data-ct="c" title="Kerzenchart">Kerzen</button><button type="button" data-ct="l" title="Linienchart">Linie</button>
     <span class="sep"></span>
-    <button type="button" data-ind="ma20" title="Gleitender Durchschnitt 20">MA20</button><button type="button" data-ind="ma50" title="Gleitender Durchschnitt 50">MA50</button><button type="button" data-ind="vol" title="Volumen">Vol</button><button type="button" data-ind="ai" title="Linien des AI Co-Traders zeigen">AI-Linien</button>
+    <button type="button" data-ind="ma20" title="Gleitender Durchschnitt 20">MA20</button><button type="button" data-ind="ma50" title="Gleitender Durchschnitt 50">MA50</button><button type="button" data-ind="vol" title="Volumen">Vol</button><button type="button" data-ind="pat" title="Erkannte Muster im Chart markieren">Muster</button><button type="button" data-ind="ai" title="AI Co-Trader (Cursor und Zeichnungen) anzeigen">AI</button>
     <span class="sep"></span>
     <span class="grp"><button type="button" class="tr long" id="bLong" title="Paper-Trade: Long zum aktuellen Kurs">Long</button><button type="button" class="tr short" id="bShort" title="Paper-Trade: Short zum aktuellen Kurs">Short</button><button type="button" id="bClose" title="Paper-Trade schliessen">Schliessen</button></span>
     <span class="grow"></span>
@@ -150,11 +150,19 @@ button{font:inherit;color:inherit}
   </div>
   </div>
   <aside class="side" id="side" hidden>
-    <div class="tabs" role="tablist"><button type="button" role="tab" data-tab="chat" aria-selected="true">Chat &amp; AI</button><button type="button" role="tab" data-tab="trades" aria-selected="false">Paper-Trading</button><button type="button" class="x" id="sideX" aria-label="Seitenleiste schliessen">×</button></div>
+    <div class="tabs" role="tablist"><button type="button" role="tab" data-tab="chat" aria-selected="true">Chat &amp; AI</button><button type="button" role="tab" data-tab="trades" aria-selected="false">Paper-Trading</button><button type="button" role="tab" data-tab="pat" aria-selected="false">Muster</button><button type="button" class="x" id="sideX" aria-label="Seitenleiste schliessen">×</button></div>
     <section id="tabChat" class="pane">
       <div class="msgs" id="msgs" aria-live="polite"></div>
       <form class="send" id="sendF"><input id="msgIn" maxlength="400" autocomplete="off" placeholder="Nachricht … (@ai für den AI Co-Trader)" aria-label="Nachricht"><button type="submit" class="sb">Senden</button></form>
       <div class="aiq"><button type="button" id="aiBtn">AI: Chart analysieren</button><span id="aiState"></span></div>
+    </section>
+    <section id="tabPat" class="pane" hidden>
+      <div class="pt-note" id="patHead" style="margin:0 0 8px"></div>
+      <h3 style="margin-top:0">Aktuelle Signale</h3>
+      <div id="patSig" class="psig"></div>
+      <h3>Trefferquote auf diesem Markt</h3>
+      <div id="patStats"></div>
+      <p class="pt-note">Die AI prüft jedes Muster rückwirkend auf den geladenen Kerzen: Lief der Kurs 10 Kerzen später in die erwartete Richtung? „Profitabel hier“ heisst mindestens 55 % Treffer und im Schnitt positiv. Vergangenheit ist keine Garantie – keine Anlageberatung.</p>
     </section>
     <section id="tabTrades" class="pane" hidden>
       <div class="pt-me" id="ptMe"></div>
@@ -195,6 +203,13 @@ button{font:inherit;color:inherit}
 .row2 .v{font-family:'JetBrains Mono',monospace;white-space:nowrap}
 .pos{color:var(--up)}.neg{color:var(--down)}
 .pt-note{font-size:12px;color:var(--mute);margin-top:12px}
+#tabPat{overflow-y:auto}
+.psig{display:flex;flex-direction:column;gap:6px}
+.prow{display:grid;grid-template-columns:1fr auto;gap:2px 8px;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;cursor:pointer;font:inherit;color:inherit}
+.prow:hover{border-color:var(--mute)}.prow:focus-visible{outline:2px solid var(--up)}
+.prow.good{border-color:var(--up);box-shadow:inset 3px 0 0 var(--up)}
+.pn{font-weight:700;font-size:14px}.pm{grid-column:1/-1;font-size:12px;color:var(--mute)}
+.pg{grid-row:1;grid-column:2;font-size:11px;font-weight:800;color:#fff;background:var(--up);border-radius:99px;padding:1px 8px;align-self:center}
 @media(max-width:900px){.side{position:fixed;right:0;top:0;bottom:0;z-index:4;width:min(360px,100%);box-shadow:-10px 0 40px rgba(0,0,0,.25)}}
 </style>
 
@@ -223,7 +238,7 @@ button{font:inherit;color:inherit}
     <div class="sw" id="sw"></div>
     <div id="mktRow"><label for="mkt">Markt für deinen Raum</label><select id="mkt"><optgroup label="Aktien (USA)"><option value="AAPL" selected>Apple (AAPL)</option><option value="TSLA">Tesla (TSLA)</option><option value="NVDA">Nvidia (NVDA)</option><option value="MSFT">Microsoft (MSFT)</option><option value="AMZN">Amazon (AMZN)</option><option value="META">Meta (META)</option><option value="GOOGL">Alphabet (GOOGL)</option><option value="SPY">S&amp;P 500 ETF (SPY)</option><option value="QQQ">Nasdaq-100 ETF (QQQ)</option></optgroup><optgroup label="Krypto"><option value="BTCUSDT">Bitcoin (BTC/USDT)</option><option value="ETHUSDT">Ethereum (ETH/USDT)</option><option value="SOLUSDT">Solana (SOL/USDT)</option></optgroup></select></div>
     <details id="keyBox" class="kbox"><summary>Aktienkurse: Twelve-Data-Key</summary><p>Für Aktien braucht <b>eine Person im Raum</b> einen kostenlosen Key von <a href="https://twelvedata.com/register" target="_blank" rel="noopener">twelvedata.com</a>. Er bleibt nur in deinem Browser – die anderen bekommen die Kurse automatisch.</p><input id="tdkey" autocomplete="off" spellcheck="false" placeholder="API-Key einfügen" aria-label="Twelve-Data-API-Key"></details>
-    <details id="aiBox" class="kbox"><summary>AI Co-Trader: Claude-API-Key (optional)</summary><p>Mit einem Key von <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> beantwortet der AI Co-Trader Fragen im Chat für den ganzen Raum. Kostet ein paar Rappen pro Frage, bleibt nur in deinem Browser.</p><input id="aikey" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" aria-label="Claude-API-Key"></details>
+    <details id="aiBox" class="kbox"><summary>AI Co-Trader: Claude-Key (optional)</summary><p>Der AI Co-Trader funktioniert auch ohne Key (eingebaute Analyse + freie KI). Mit einem Key von <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> antwortet Claude – besser, kostet aber ein paar Rappen pro Frage.</p><input id="aikey" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" aria-label="Claude-API-Key"></details>
     <div id="invited" class="invited" hidden>Du wurdest in Raum <b id="invCode"></b> eingeladen.</div>
     <button class="go" type="submit" id="goBtn">Raum erstellen</button>
     <div class="or" id="orRow"><span>oder mit Code beitreten</span>
@@ -268,7 +283,7 @@ const SYMNAME={AAPL:'Apple (AAPL)',TSLA:'Tesla (TSLA)',NVDA:'Nvidia (NVDA)',MSFT
 const TFS={'1m':{m:1,bn:'1m',td:'1min'},'5m':{m:5,bn:'5m',td:'5min'},'15m':{m:15,bn:'15m',td:'15min'},'1h':{m:60,bn:'1h',td:'1h'},'4h':{m:240,bn:'4h',td:'4h'},'1D':{m:1440,bn:'1d',td:'1day'}};
 const isCrypto=s=>/USDT$/.test(s);
 const PFX='lumsnap-chartroom/v1/';
-const VER=7,CID=Math.random().toString(36).slice(2,10);
+const VER=8,CID=Math.random().toString(36).slice(2,10);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 
 let me={n:store.get('cr.name')||'',col:store.get('cr.col')||COLS[Math.floor(Math.random()*COLS.length)]};
@@ -333,7 +348,7 @@ async function pollStock(){
 }
 let polling=false,tick=0;
 async function poll(){if(polling)return;polling=true;try{if(isCrypto(sym))await pollCrypto(tick++%40===0);else await pollStock()}finally{polling=false}}
-function reload(){dataGen++;bars=[];live=false;srcNote='';lastStockFetch=0;lastCandlesAt=0;noMoreOld=false;loadingOld=false;tick=0;follow=true;vBars=defBars();
+function reload(){patKey='';pats={sig:[],stats:{},n:0,at:0};patFlash=null;dataGen++;bars=[];live=false;srcNote='';lastStockFetch=0;lastCandlesAt=0;noMoreOld=false;loadingOld=false;tick=0;follow=true;vBars=defBars();
   if(!isCrypto(sym))setBars(simBars());syncBar();header();polling=false;poll()}
 function header(){
   const nm=SYMNAME[sym]||sym;let s;
@@ -433,14 +448,14 @@ function draw(){
   ctx.setLineDash([3,3]);ctx.strokeStyle=lc;ctx.beginPath();ctx.moveTo(0,ly);ctx.lineTo(PW,ly);ctx.stroke();ctx.setLineDash([]);if(ly>0&&ly<PH)tag(PW,ly,fmt(last.c),lc);
   // drawings + people
   ctx.save();ctx.beginPath();ctx.rect(0,0,PW+AX,PH);ctx.clip();
-  for(const [id,o] of others){if(id===ID)continue;const col=colOf(o),list=o.ds&&Array.isArray(o.ds[sym])?o.ds[sym]:[];for(const d of list.slice(0,120))if(okD(d))shape(d,col,.95)}
-  drawAiLevels();drawAlerts();drawPositions();
+  for(const [id,o] of others){if(id===ID||(id===AG&&!ind.ai))continue;const col=colOf(o),list=o.ds&&Array.isArray(o.ds[sym])?o.ds[sym]:[];for(const d of list.slice(0,120))if(okD(d))shape(d,col,.95)}
+  drawAiLevels();drawAlerts();drawPositions();drawPatternMarks();
   for(const d of M())shape(d,me.col,1);
-  for(const [id,u] of users)if(id!==ID&&(!u.s||u.s===sym)&&okD(u.w))shape(u.w,colOf(u),.6);
+  for(const [id,u] of users)if(id!==ID&&!(id===AG&&!ind.ai)&&(!u.s||u.s===sym)&&okD(u.w))shape(u.w,colOf(u),.6);
   if(wip)shape(wip,me.col,.7);
   if(cur&&!panning){ctx.strokeStyle=th.mute;ctx.globalAlpha=.55;ctx.setLineDash([2,4]);const x=XT(cur[0]),y=Y(cur[1]);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(PW,y);ctx.moveTo(x,0);ctx.lineTo(x,PH);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;tag(PW,y,fmt(cur[1]),th.ink,th.tag);
     ctx.restore();ctx.save();ctx.font="500 11px 'JetBrains Mono',monospace";const tl=tLabel(cur[0],true),tw=ctx.measureText(tl).width+12;ctx.fillStyle=th.ink;ctx.fillRect(Math.min(PW-tw,Math.max(0,x-tw/2)),PH+2,tw,TX-4);ctx.fillStyle=th.tag;ctx.textBaseline='middle';ctx.fillText(tl,Math.min(PW-tw,Math.max(0,x-tw/2))+6,PH+TX/2);ctx.restore();ctx.save();ctx.beginPath();ctx.rect(0,0,PW+AX,PH);ctx.clip()}
-  for(const [id,u] of users){if(id===ID||(u.s&&u.s!==sym))continue;const c=u.c;if(Array.isArray(c)&&Number.isFinite(c[0])&&Number.isFinite(c[1]))cursor(XT(c[0]),Y(c[1]),colOf(u),nameOf(u))}
+  for(const [id,u] of users){if(id===ID||(u.s&&u.s!==sym)||(id===AG&&!ind.ai))continue;const c=u.c;if(Array.isArray(c)&&Number.isFinite(c[0])&&Number.isFinite(c[1]))cursor(XT(c[0]),Y(c[1]),colOf(u),nameOf(u))}
   drawPings();
   ctx.restore();
 }
@@ -472,7 +487,7 @@ function onMsg(topic,buf){
   if(kind==='p'){
     if(id===ID){if(m&&m.cid&&m.cid!==CID&&!m.left)newIdentity();return}
     if(m&&!m.left&&Number(m.v||0)!==VER)verWarn(Number(m.v||0),m.n);
-    if(!m||m.left)users.delete(id);else users.set(id,{n:typeof m.n==='string'?m.n:'',a:!!m.a,vw:m.vw,vc:!!m.vc,mu:!!m.mu,k:!!m.k,s:m.s,col:m.col,c:m.c,w:m.w,seen:Date.now()});
+    if(!m||m.left)users.delete(id);else users.set(id,{v:Number(m.v)||0,n:typeof m.n==='string'?m.n:'',a:!!m.a,vw:m.vw,vc:!!m.vc,mu:!!m.mu,k:!!m.k,s:m.s,col:m.col,c:m.c,w:m.w,seen:Date.now()});
     renderPeople();dirty=true;syncPeers();
   }else if(kind==='chat'){onChat(id,m);return
   }else if(kind==='ping'){if(id!==ID&&m&&Number.isFinite(m.t)&&Number.isFinite(m.p)){const u=users.get(id);pings.push({t:m.t,p:m.p,col:colOf(u),n:nameOf(u),at:performance.now()});dirty=true}return
@@ -492,7 +507,7 @@ function renderPeople(force){
     if(u.vc){c.append(micIcon(u.mu));c.title=u.mu?'Im Voice-Chat (stumm)':'Im Voice-Chat'}if(u.tk)c.classList.add('talk');
     if(u.id){c.setAttribute('role','button');c.tabIndex=0;c.title=(c.title?c.title+' · ':'')+(u.fo?'Klicken: nicht mehr folgen':'Klicken: der Ansicht folgen');if(u.fo)c.classList.add('follow');const id=u.id;const tg=()=>{followId=followId===id?null:id;renderPeople(true);toast(followId?'Du folgst der Ansicht von '+u.n:'Folgen beendet');dirty=true};c.addEventListener('click',tg);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}})}
     box.append(c)}
-  $('#hint').textContent=!code?'Erstelle einen Raum und lade Freunde ein.':list.length>1?list.length+' Personen im Raum · ziehen = verschieben · Mausrad = zoomen':'Ziehen = verschieben · Mausrad = zoomen · Doppelklick = zurücksetzen';
+  const humans=list.filter(x=>x.id!==AG).length;$('#hint').textContent=!code?'Erstelle einen Raum und lade Freunde ein.':humans>1?humans+' Personen im Raum · ziehen = verschieben · Mausrad = zoomen':'Ziehen = verschieben · Mausrad = zoomen · Doppelklick = zurücksetzen';
 }
 function setStatus(on,txt){$('#status').classList.toggle('live',on);$('#statusT').textContent=txt}
 
@@ -538,7 +553,7 @@ function enter(c,s){
   $('#codeT').textContent=c.toUpperCase();$('#codeBox').hidden=false;$('#invBtn').hidden=false;updVoiceUI();
   setStatus(false,'Verbinde …');renderPeople(true);dirty=true;
   connect(c,!!s);
-  setTimeout(()=>{if(code===c&&users.size===0)openShare()},2500);
+  setTimeout(()=>{if(code===c&&![...users.keys()].some(k=>k!==AG))openShare()},2500);
 }
 
 
@@ -614,7 +629,7 @@ $('#muteBtn').addEventListener('click',()=>setMute(!vMute));
 
 
 /* ---------- Indikatoren ---------- */
-let ind=(()=>{try{return JSON.parse(store.get('cr.ind'))||{ma20:1,ma50:0,vol:1,ai:1}}catch(e){return {ma20:1,ma50:0,vol:1,ai:1}}})();
+let ind=(()=>{const d={ma20:1,ma50:0,vol:1,ai:1,pat:1};try{return Object.assign(d,JSON.parse(store.get('cr.ind'))||{})}catch(e){return d}})();
 function syncInd(){for(const b of document.querySelectorAll('[data-ind]'))b.setAttribute('aria-pressed',String(!!ind[b.dataset.ind]))}
 for(const b of document.querySelectorAll('[data-ind]'))b.addEventListener('click',()=>{ind[b.dataset.ind]=ind[b.dataset.ind]?0:1;store.set('cr.ind',JSON.stringify(ind));syncInd();dirty=true});
 function drawVolume(a,b){
@@ -715,7 +730,7 @@ setInterval(()=>{if(!$('#side').hidden&&!$('#tabTrades').hidden)renderTrades()},
 
 /* ---------- Chat ---------- */
 let myChat=[],chats=new Map(),lastSeenTs=Date.now(),joinedAt=Date.now(),sysList=[];
-function chatSend(x,extra){x=String(x).trim().slice(0,400);if(!x||!code)return;const m=Object.assign({ts:Date.now(),x},extra||{});myChat.push(m);myChat=myChat.slice(-25);pub(T()+'chat/'+ID,{n:me.n,col:me.col,l:myChat},true);renderChat();return m}
+function chatSend(x,extra){x=String(x).trim().slice(0,extra&&extra.ai?700:400);if(!x||!code)return;const m=Object.assign({ts:Date.now(),x},extra||{});myChat.push(m);myChat=myChat.slice(-25);pub(T()+'chat/'+ID,{n:me.n,col:me.col,l:myChat},true);renderChat();return m}
 function sysMsg(x){sysList.push({ts:Date.now(),x,sys:1});sysList=sysList.slice(-10);renderChat()}
 function allMsgs(){const out=[];for(const m of myChat)out.push({...m,n:me.n||'Du',col:me.col,me:1,id:ID});
   for(const [id,c] of chats)if(id!==ID)for(const m of c.l)if(m&&Number.isFinite(m.ts)&&typeof m.x==='string')out.push({...m,n:nameOf(c),col:colOf(c),id});
@@ -728,6 +743,7 @@ function renderChat(){
     if(m.sys){d.textContent=m.x}else{const b=document.createElement('b');b.style.color=m.ai?'#a07cff':m.col;b.textContent=m.ai?'AI Co-Trader':m.n;
       const tm=document.createElement('time');const dt=new Date(m.ts);tm.textContent=String(dt.getHours()).padStart(2,'0')+':'+String(dt.getMinutes()).padStart(2,'0');
       const p=document.createElement('p');p.textContent=m.x;d.append(b,tm,p);
+      if(m.ai&&typeof m.src==='string'){const sr=document.createElement('div');sr.className='lv';sr.textContent='Quelle: '+m.src.slice(0,30);d.append(sr)}
       if(m.ai&&Array.isArray(m.lv)&&m.lv.length){const l=document.createElement('div');l.className='lv';l.textContent=m.lv.map(v=>(v.k==='r'?'Widerstand ':'Support ')+fmt(v.p)).join(' · ');d.append(l)}}
     box.append(d)}
   if(atBottom||list.length&&list[list.length-1].me)box.scrollTop=box.scrollHeight;
@@ -744,51 +760,232 @@ function onChat(id,m){if(id===ID){if(m&&Array.isArray(m.l)&&!myChat.length&&m.l.
   for(const x of fresh){if(x.q&&typeof x.x==='string')maybeAnswer(id,x);if(!x.q&&!x.ai&&!x.tr&&x.ts>joinedAt&&$('#side').hidden)beep(660,.08)}
   renderChat();dirty=true}
 
-/* ---------- AI Co-Trader (Claude) ---------- */
+/* ---------- AI Co-Trader: eigener Cursor, zeichnet selbst, läuft auch ohne Key ---------- */
+const AG='aicotrader',AGC='#a07cff',AGN='AI Co-Trader';
 let aiKey=store.get('cr.aikey')||'',aiBusy=false,answered=new Set();
 const AI_MODEL='claude-sonnet-5-5';
-function aiRunner(){if(!aiKey)return false;const ids=[ID];for(const [id,u] of users)if(u.a)ids.push(id);ids.sort();return ids[0]===ID}
-function anyAi(){if(aiKey)return true;for(const [,u] of users)if(u.a)return true;return false}
-function aiLevels(){if(!ind.ai)return [];let best=null;for(const m of allMsgs())if(m.ai&&m.s===sym&&Array.isArray(m.lv))best=m;return best?best.lv.filter(v=>v&&Number.isFinite(v.p)).slice(0,6):[]}
-function drawAiLevels(){for(const v of aiLevels()){const y=Y(v.p);if(y<0||y>PH)continue;ctx.save();ctx.strokeStyle='#a07cff';ctx.lineWidth=1.6;ctx.setLineDash([10,5]);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(PW,y);ctx.stroke();ctx.setLineDash([]);
-  ctx.font="700 11px Manrope,sans-serif";const lbl='AI '+(v.k==='r'?'Widerstand':'Support');const w=ctx.measureText(lbl).width+12;ctx.fillStyle='#a07cff';ctx.fillRect(8,y-18,w,16);ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.fillText(lbl,14,y-10);ctx.restore();tag(PW,y,fmt(v.p),'#a07cff')}}
-function maybeAnswer(fromId,q){
-  const key=fromId+':'+q.ts;if(answered.has(key))return;
-  if(q.ts<joinedAt-5000)return; // alte Fragen nicht neu beantworten
-  if(!anyAi()){if(fromId===ID)sysMsg('Niemand im Raum hat einen Claude-API-Key. Trag ihn unter „Raum / Name“ ein, dann antwortet der AI Co-Trader.');return}
-  const iAnswer=fromId===ID&&aiKey?true:aiRunner()&&!(users.get(fromId)&&users.get(fromId).a);
-  if(!iAnswer){if(fromId===ID)$('#aiState').textContent='AI denkt nach …';return}
-  answered.add(key);askClaude(q,key);
+let ag={c:null,w:null,busy:false};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// Wer im Raum steuert den Agenten? Bevorzugt jemand mit Claude-Key, sonst die kleinste ID (nur neue Versionen).
+function agentRunner(){let list=[{id:ID,a:!!aiKey}];for(const [id,u] of users)if(id!==AG&&(u.v||0)>=8)list.push({id,a:!!u.a});
+  if(list.some(x=>x.a))list=list.filter(x=>x.a);list.sort((x,y)=>x.id<y.id?-1:1);return list[0].id===ID}
+function agPub(){if(code)pub(T()+'p/'+AG,{v:VER,cid:'agent',n:AGN,col:AGC,s:sym,c:ag.c,w:ag.w})}
+function agDs(){const o=others.get(AG);const ds=o&&o.ds&&typeof o.ds==='object'?JSON.parse(JSON.stringify(o.ds)):{};return ds}
+function agSave(ds){for(const k of Object.keys(ds))if(!Array.isArray(ds[k])||!ds[k].length)delete ds[k];others.set(AG,{n:AGN,col:AGC,ds,pt:null});pub(T()+'s/'+AG,{n:AGN,col:AGC,ds},true);dirty=true}
+function agIdle(){if(!bars.length)return;const b=bars[bars.length-1];ag.c=[rk(b.t+TFS[tf].m*.5),rp(b.c)];ag.w=null}
+setInterval(()=>{if(code&&agentRunner()&&!ag.busy){agIdle();agPub()}},2500);
+async function agMove(t,p,ms){
+  if(!ag.c){ag.c=[t,p];agPub();return}
+  const [t0,p0]=ag.c,u0=tIdx(t0),u1=tIdx(t),steps=Math.max(4,Math.round((ms||550)/40));
+  for(let i=1;i<=steps;i++){const k=i/steps,e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;ag.c=[rk(idxT(u0+(u1-u0)*e)),rp(p0+(p-p0)*e)];agPub();await sleep(40)}}
+async function agStroke(kind,t1,p1,t2,p2,ms){
+  await agMove(t1,p1,500);const u1=tIdx(t1),u2=tIdx(t2),steps=Math.max(6,Math.round((ms||700)/40));
+  for(let i=1;i<=steps;i++){const k=i/steps,t=rk(idxT(u1+(u2-u1)*k)),p=rp(p1+(p2-p1)*k);ag.w=[kind,t1,p1,t,p];ag.c=[t,p];agPub();await sleep(40)}
+  ag.w=null;return [kind,rk(t1),rp(p1),rk(t2),rp(p2)]}
+
+/* Eingebaute Chart-Analyse (ohne KI-Dienst) */
+function analyze(){
+  const n=bars.length;if(n<30)return null;const C=bars.map(b=>b.c),last=C[n-1];
+  const sma=(k,end=n)=>{if(end<k)return null;let s=0;for(let i=end-k;i<end;i++)s+=C[i];return s/k};
+  const m20=sma(20),m50=sma(50),m20p=sma(20,n-10);
+  let g=0,l=0;for(let i=n-14;i<n;i++){const d=C[i]-C[i-1];if(d>0)g+=d;else l-=d}const rsi=l===0?100:100-100/(1+g/l);
+  let tr=0;for(let i=n-14;i<n;i++){const b=bars[i],pc=bars[i-1].c;tr+=Math.max(b.h-b.l,Math.abs(b.h-pc),Math.abs(b.l-pc))}const atr=tr/14;
+  const st=Math.max(4,n-220),K=Math.max(2,Math.min(5,Math.round(n/60))),H=[],L=[];
+  for(let i=st;i<n-K;i++){let h=true,lo_=true;for(let j=i-K;j<=i+K;j++){if(bars[j].h>bars[i].h)h=false;if(bars[j].l<bars[i].l)lo_=false}if(h)H.push(i);if(lo_)L.push(i)}
+  const tol=Math.max(atr*.7,last*.0012),lv=[];
+  for(const [i,p] of H.map(i=>[i,bars[i].h]).concat(L.map(i=>[i,bars[i].l]))){const z=lv.find(z=>Math.abs(z.p-p)<=tol);if(z){z.p=(z.p*z.n+p)/(z.n+1);z.n++;z.last=Math.max(z.last,i)}else lv.push({p,n:1,last:i})}
+  const score=z=>z.n*2+z.last/n*2-Math.abs(z.p-last)/last*40;
+  const res=lv.filter(z=>z.p>last+tol*.3).sort((a,b)=>score(b)-score(a)).slice(0,2).sort((a,b)=>a.p-b.p);
+  const sup=lv.filter(z=>z.p<last-tol*.3).sort((a,b)=>score(b)-score(a)).slice(0,2).sort((a,b)=>b.p-a.p);
+  if(!res.length){let m=-Infinity,i0=0;for(let i=Math.max(0,n-120);i<n;i++)if(bars[i].h>m){m=bars[i].h;i0=i}if(m>last)res.push({p:m,n:1,last:i0})}
+  if(!sup.length){let m=Infinity,i0=0;for(let i=Math.max(0,n-120);i<n;i++)if(bars[i].l<m){m=bars[i].l;i0=i}if(m<last)sup.push({p:m,n:1,last:i0})}
+  const trend=m20>m50*1.0006&&last>m20&&m20>=m20p?'auf':m20<m50*.9994&&last<m20&&m20<=m20p?'ab':'seit';
+  let tl=null;
+  if(trend!=='ab'&&L.length>=2){const a=L[L.length-2],b=L[L.length-1];if(bars[b].l>bars[a].l&&b-a>=3)tl={a,b,pa:bars[a].l,pb:bars[b].l,up:true}}
+  if(!tl&&trend!=='auf'&&H.length>=2){const a=H[H.length-2],b=H[H.length-1];if(bars[b].h<bars[a].h&&b-a>=3)tl={a,b,pa:bars[a].h,pb:bars[b].h,up:false}}
+  const back=Math.min(n-1,Math.round(1440/TFS[tf].m)),chg=(last-C[n-1-back])/C[n-1-back]*100;
+  return {last,m20,m50,rsi,atr,atrP:atr/last*100,res,sup,trend,tl,chg,n}
 }
-function chartContext(qs,qtf){
-  const b=bars.slice(-120).map(c=>[tLabel(c.t,true),+c.o.toPrecision(6),+c.h.toPrecision(6),+c.l.toPrecision(6),+c.c.toPrecision(6),Math.round(c.v||0)].join(','));
-  const m20=maVal(20),m50=maVal(50);
-  return 'Markt: '+(SYMNAME[qs]||qs)+' · Zeiteinheit: '+qtf+' · Quelle: '+(live?'live':'Demo/simuliert')+'\nLetzter Kurs: '+curPx()+'\nMA20: '+(m20?m20.toFixed(4):'-')+' · MA50: '+(m50?m50.toFixed(4):'-')+'\nKerzen (Zeit,Open,High,Low,Close,Volumen), älteste zuerst:\n'+b.join('\n')}
-async function askClaude(q,key){
-  if(aiBusy){setTimeout(()=>askClaude(q,key),1500);return}
-  aiBusy=true;$('#aiState').textContent='AI denkt nach …';
-  const question=q.x.replace(/^[@/]ai\b[:,]?\s*/i,'')||'Analysiere den Chart.';
-  const qs=SYMNAME[q.s]?q.s:sym,qtf=TFS[q.tf]?q.tf:tf;
-  const system='Du bist der „AI Co-Trader“ in einem gemeinsamen Live-Chart, den Freunde zusammen anschauen. Antworte auf Deutsch (Schweizer Schreibweise, kein ß), locker und knapp: höchstens 120 Wörter. Erkläre Chartbild, Trend, wichtige Zonen und mögliche Szenarien sachlich und lehrreich. Gib keine persönlichen Kauf- oder Verkaufsempfehlungen und keine Garantien; weise bei Fragen nach "kaufen/verkaufen" kurz darauf hin, dass es keine Anlageberatung ist. Antworte NUR mit JSON in dieser Form: {"antwort":"…","levels":[{"preis":123.45,"typ":"support"|"widerstand"}]} mit 0 bis 4 levels, die direkt aus den Kerzendaten abgeleitet sind.';
-  const content='Frage von '+(q.n||'einem Freund')+': '+question+'\n\n'+(qs===sym&&qtf===tf?chartContext(qs,qtf):'(Chartdaten nicht verfügbar)');
-  let text='',lv=[];
+const f2=v=>fmt(v),pc=v=>(v>=0?'+':'')+v.toFixed(2)+' %';
+function qType(q){q=q.toLowerCase();const hit=[];
+  if(/muster|pattern|signal|formation/.test(q))return 'pat';
+  if(/kauf|verkauf|long|short|einsteig|einstieg|trade|soll ich/.test(q))return 'trade';
+  if(/support|unterst|boden|halt/.test(q))hit.push('sup');if(/widerstand|resist|decke|ausbruch/.test(q))hit.push('res');
+  if(/rsi|überkauft|ueberkauft|überverkauft|ueberverkauft|momentum/.test(q))hit.push('rsi');
+  if(/trend|richtung|linie/.test(q))hit.push('trend');if(/volatil|schwank|atr|risiko/.test(q))hit.push('vol');
+  return hit.length===1?hit[0]:'all'}
+function factText(a){
+  const t={auf:'Aufwärtstrend',ab:'Abwärtstrend',seit:'Seitwärtsphase'}[a.trend];
+  return [(SYMNAME[sym]||sym)+' '+tf+': '+t+', Kurs '+f2(a.last)+' ('+pc(a.chg)+' seit ca. 1 Tag/Periode).',
+    'MA20 '+f2(a.m20)+(a.m50?', MA50 '+f2(a.m50):'')+'. RSI(14) '+a.rsi.toFixed(0)+'. Schwankung (ATR) ca. '+a.atrP.toFixed(2)+' % pro Kerze.',
+    'Widerstände: '+(a.res.map(z=>f2(z.p)+' ('+z.n+'x getestet)').join(', ')||'keine klaren')+'. Supports: '+(a.sup.map(z=>f2(z.p)+' ('+z.n+'x getestet)').join(', ')||'keine klaren')+'.',
+    a.tl?(a.tl.up?'Steigende Trendlinie über die letzten Tiefs.':'Fallende Trendlinie über die letzten Hochs.'):''].join('\n')}
+function builtinText(a,qt){
+  const t={auf:'Der Trend zeigt nach oben',ab:'Der Trend zeigt nach unten',seit:'Der Kurs läuft seitwärts'}[a.trend];
+  const r=a.res[0],s=a.sup[0],rsiT=a.rsi>70?'überkauft (RSI '+a.rsi.toFixed(0)+') – Rücksetzer möglich':a.rsi<30?'überverkauft (RSI '+a.rsi.toFixed(0)+') – Erholung möglich':'neutral (RSI '+a.rsi.toFixed(0)+')';
+  const lines=[];
+  if(qt==='sup')lines.push(s?'Wichtigster Support liegt bei '+f2(s.p)+(s.n>1?' ('+s.n+'x getestet)':'')+(a.sup[1]?', darunter '+f2(a.sup[1].p):'')+'. Fällt der Kurs darunter, wird es schwächer.':'Unter dem Kurs sehe ich gerade keinen klaren Support.');
+  else if(qt==='res')lines.push(r?'Nächster Widerstand bei '+f2(r.p)+(r.n>1?' ('+r.n+'x getestet)':'')+(a.res[1]?', danach '+f2(a.res[1].p):'')+'. Ein Ausbruch darüber wäre ein starkes Zeichen.':'Über dem Kurs ist gerade kein klarer Widerstand.');
+  else if(qt==='rsi')lines.push('Momentum: '+rsiT+'. '+t+'.');
+  else if(qt==='vol')lines.push('Eine Kerze schwankt im Schnitt um ca. '+a.atrP.toFixed(2)+' %. '+(a.atrP>1?'Eher hohe Volatilität – enge Stopps werden schnell ausgelöst.':'Eher ruhiger Markt.'));
+  else if(qt==='trend')lines.push(t+' (MA20 '+(a.m20>a.m50?'über':'unter')+' MA50). '+(a.tl?'Ich habe die '+(a.tl.up?'steigende':'fallende')+' Trendlinie eingezeichnet.':'Eine klare Trendlinie gibt es gerade nicht.'));
+  else{lines.push(t+', Kurs '+f2(a.last)+' ('+pc(a.chg)+').');lines.push('Momentum '+rsiT+'.');
+    if(r||s)lines.push((r?'Widerstand '+f2(r.p):'')+(r&&s?' · ':'')+(s?'Support '+f2(s.p):'')+'.')}
+  if(qt==='trade'||qt==='all'){const up=r?'Bruch über '+f2(r.p)+' → Platz nach oben':'',dn=s?'Fall unter '+f2(s.p)+' → Schwäche':'';
+    lines.push('Szenarien: '+[up,dn].filter(Boolean).join('; ')+'.');if(qt==='trade')lines.push('Das ist keine Anlageberatung – entscheide selbst und setz einen Stopp.')}
+  return lines.join(' ')}
+async function llmText(question,a){
+  const sys='Du bist der „AI Co-Trader“ in einem gemeinsamen Live-Chart unter Freunden. Antworte auf Deutsch mit Schweizer Schreibweise (kein ß), locker, höchstens 90 Wörter, ohne Markdown. Stütze dich NUR auf die gegebenen Fakten, erfinde keine Zahlen. Keine Kauf-/Verkaufsempfehlung; bei solchen Fragen kurz erwähnen, dass es keine Anlageberatung ist.';
+  const usr='Frage: '+question+'\n\nFakten aus dem Chart:\n'+factText(a);
+  const cut=s=>String(s||'').replace(/[*#_`]/g,'').trim().slice(0,680);
+  if(aiKey){try{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':aiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:AI_MODEL,max_tokens:400,system:sys,messages:[{role:'user',content:usr}]})});
+    if(r.ok){const j=await r.json();const t=(j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');if(t.trim())return {t:cut(t),src:'Claude'}}}catch(e){}}
+  try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),20000);
+    const r=await fetch('https://text.pollinations.ai/openai',{method:'POST',signal:ac.signal,headers:{'content-type':'application/json'},body:JSON.stringify({model:'openai',private:true,messages:[{role:'system',content:sys},{role:'user',content:usr}]})});
+    clearTimeout(to);if(r.ok){const j=await r.json().catch(()=>null);const t=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;if(t&&t.trim()&&!/error|rate limit/i.test(t.slice(0,60)))return {t:cut(t),src:'freie KI'}}}catch(e){}
+  return null}
+async function agentDraw(a,qt){
+  if(!bars.length)return [];const n=bars.length,mm=TFS[tf].m,tR=bars[n-1].t+mm*4,tL=bars[Math.max(0,n-Math.min(n-1,60))].t,ds=agDs(),list=[];ds[sym]=[];agSave(ds);
+  const want={sup:qt!=='res'&&qt!=='rsi'&&qt!=='vol',res:qt!=='sup'&&qt!=='rsi'&&qt!=='vol',tl:qt==='all'||qt==='trend'||qt==='trade'};
+  if(want.res)for(const z of a.res){const d=await agStroke('l',tL,z.p,tR,z.p,650);list.push(['h',d[2]]);(ds[sym]=ds[sym]||[]).push(['h',d[2]]);agSave(ds);await sleep(150)}
+  if(want.sup)for(const z of a.sup){const d=await agStroke('l',tL,z.p,tR,z.p,650);list.push(['h',d[2]]);(ds[sym]=ds[sym]||[]).push(['h',d[2]]);agSave(ds);await sleep(150)}
+  if(want.tl&&a.tl){const ta=bars[a.tl.a].t,tb=bars[a.tl.b].t,ub=a.tl.b,ua=a.tl.a,slope=(a.tl.pb-a.tl.pa)/(ub-ua),pe=a.tl.pa+slope*(n+3-ua),te=idxT(n+3);
+    const d=await agStroke('l',ta,a.tl.pa,te,pe,900);(ds[sym]=ds[sym]||[]).push(d);agSave(ds)}
+  if(qt==='rsi'||qt==='vol'){const d=await agStroke('l',bars[Math.max(0,n-20)].t,a.m20,bars[n-1].t,a.m20,600);(ds[sym]=ds[sym]||[]).push(['h',d[2]]);agSave(ds)}
+  agIdle();agPub();return list}
+function drawAiLevels(){}
+function anyAi(){return true}
+function maybeAnswer(fromId,q){
+  const key=fromId+':'+q.ts;if(answered.has(key))return;if(q.ts<joinedAt-5000)return;
+  if(!agentRunner()){if(fromId===ID)$('#aiState').textContent='AI Co-Trader arbeitet …';return}
+  answered.add(key);runAgent(q);
+}
+async function runAgent(q){
+  if(ag.busy){setTimeout(()=>runAgent(q),1200);return}
+  ag.busy=true;$('#aiState').textContent='AI Co-Trader analysiert …';
   try{
-    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':aiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-      body:JSON.stringify({model:AI_MODEL,max_tokens:700,system,messages:[{role:'user',content}]})});
-    const j=await r.json().catch(()=>null);
-    if(!r.ok){const msg=j&&j.error&&j.error.message||('Fehler '+r.status);text=r.status===401?'Der Claude-API-Key ist ungültig.':'AI nicht erreichbar: '+msg}
-    else{const raw=(j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');
-      const mt=raw.match(/\{[\s\S]*\}/);let o=null;try{o=mt&&JSON.parse(mt[0])}catch(e){}
-      if(o&&typeof o.antwort==='string'){text=o.antwort;lv=(Array.isArray(o.levels)?o.levels:[]).map(v=>({p:+v.preis,k:String(v.typ).toLowerCase().startsWith('w')?'r':'s'})).filter(v=>Number.isFinite(v.p)).slice(0,4)}
-      else text=raw.trim()||'Keine Antwort erhalten.'}
-  }catch(e){text='AI nicht erreichbar (Netzwerk).'}
-  aiBusy=false;$('#aiState').textContent='';
-  chatSend(text.slice(0,400),{ai:1,s:qs,lv,re:key});dirty=true;
+    const question=q.x.replace(/^[@/]ai\b[:,]?\s*/i,'')||'Analysiere den Chart.';
+    const a=analyze();
+    if(!a){chatSend('Ich brauche mindestens 30 Kerzen, um etwas zu sagen. Wechsle die Zeiteinheit oder warte kurz.',{ai:1,s:sym});return}
+    const qt=qType(question);
+    if(qt==='pat'){refreshPatterns(true);const best=pats.sig[0];
+      if(best){let hh=-Infinity,ll=Infinity;for(let j=Math.max(0,best.from);j<=best.i;j++){hh=Math.max(hh,bars[j].h);ll=Math.min(ll,bars[j].l)}const d=await agStroke('r',bars[Math.max(0,best.from)].t,hh,bars[best.i].t+TFS[tf].m,ll,700);const ds=agDs();(ds[sym]=ds[sym]||[]).push(d);agSave(ds)}
+      chatSend(patternSummary(),{ai:1,s:sym,src:'Mustererkennung'});return}
+    const textP=llmText(question,a);           // Text läuft parallel zum Zeichnen
+    await agentDraw(a,qt);
+    const lt=await textP;
+    const text=lt?lt.t:builtinText(a,qt);
+    const lv=a.res.map(z=>({p:+z.p.toPrecision(7),k:'r'})).concat(a.sup.map(z=>({p:+z.p.toPrecision(7),k:'s'})));
+    chatSend(text,{ai:1,s:sym,lv,re:q.ts,src:lt?lt.src:'eingebaute Analyse'});
+  }catch(e){console.error('agent',e);chatSend('Da ist bei mir etwas schiefgelaufen – frag nochmals.',{ai:1,s:sym})}
+  finally{ag.busy=false;$('#aiState').textContent='';agIdle();agPub();dirty=true}
 }
 $('#aiBtn').addEventListener('click',()=>{const m=chatSend('@ai Analysiere den aktuellen Chart: Trend, wichtige Zonen, mögliche Szenarien.',{q:1,s:sym,tf});if(m)maybeAnswer(ID,m)});
 
+/* ---------- Mustererkennung mit Trefferquote (Backtest auf den geladenen Kerzen) ---------- */
+const PAT={bEng:{n:'Bullish Engulfing',d:1,s:'BE'},sEng:{n:'Bearish Engulfing',d:-1,s:'BE'},ham:{n:'Hammer',d:1,s:'H'},star:{n:'Shooting Star',d:-1,s:'SS'},
+  gx:{n:'Golden Cross (MA20/50)',d:1,s:'GC'},dx:{n:'Death Cross (MA20/50)',d:-1,s:'DC'},bo:{n:'Ausbruch über 20-Kerzen-Hoch',d:1,s:'AB'},bd:{n:'Bruch unter 20-Kerzen-Tief',d:-1,s:'BR'},
+  db:{n:'Doppelboden',d:1,s:'DB'},dt:{n:'Doppeltop',d:-1,s:'DT'},rsiU:{n:'RSI dreht aus überverkauft',d:1,s:'RSI'},rsiD:{n:'RSI dreht aus überkauft',d:-1,s:'RSI'},
+  tws:{n:'Drei weisse Soldaten',d:1,s:'3W'},tbc:{n:'Drei schwarze Krähen',d:-1,s:'3K'}};
+const HZ=10;
+let pats={sig:[],stats:{},n:0,at:0},patKey='',patFlash=null,patPosted=new Set(),patLastPost=0;
+function scanPatterns(){
+  const n=bars.length;if(n<60)return {sig:[],stats:{},n,at:Date.now()};
+  const C=bars.map(b=>b.c);
+  const ma=k=>{const o=new Array(n).fill(null);let s=0;for(let i=0;i<n;i++){s+=C[i];if(i>=k)s-=C[i-k];if(i>=k-1)o[i]=s/k}return o};
+  const m20=ma(20),m50=ma(50),rsi=new Array(n).fill(null),atr=new Array(n).fill(null);
+  let ga=0,la=0,a=0;
+  for(let i=1;i<n;i++){const d=C[i]-C[i-1],g=Math.max(d,0),l=Math.max(-d,0),b=bars[i],tr=Math.max(b.h-b.l,Math.abs(b.h-C[i-1]),Math.abs(b.l-C[i-1]));
+    if(i<=14){ga+=g/14;la+=l/14;a+=tr/14}else{ga=(ga*13+g)/14;la=(la*13+l)/14;a=(a*13+tr)/14}
+    if(i>=14){rsi[i]=la===0?100:100-100/(1+ga/la);atr[i]=a}}
+  const occ=[],lastAt={},add=(k,i,from)=>{if(lastAt[k]!=null&&i-lastAt[k]<6)return;lastAt[k]=i;occ.push({k,i,from:from==null?i:from})};
+  for(let i=1;i<n;i++){
+    const b=bars[i],p=bars[i-1],body=Math.abs(b.c-b.o),pb=Math.abs(p.c-p.o),rng=b.h-b.l||1e-9,up=b.h-Math.max(b.o,b.c),dn=Math.min(b.o,b.c)-b.l,at=atr[i]||rng;
+    if(p.c<p.o&&b.c>b.o&&b.o<=p.c&&b.c>=p.o&&body>pb*1.1&&body>at*.5)add('bEng',i,i-1);
+    if(p.c>p.o&&b.c<b.o&&b.o>=p.c&&b.c<=p.o&&body>pb*1.1&&body>at*.5)add('sEng',i,i-1);
+    if(m20[i]&&b.c<m20[i]&&dn>=Math.max(body,at*.05)*2.2&&up<=Math.max(body,at*.05)*.7&&rng>at*.8)add('ham',i);
+    if(m20[i]&&b.c>m20[i]&&up>=Math.max(body,at*.05)*2.2&&dn<=Math.max(body,at*.05)*.7&&rng>at*.8)add('star',i);
+    if(m50[i]&&m50[i-1]){if(m20[i-1]<=m50[i-1]&&m20[i]>m50[i])add('gx',i,i-5);if(m20[i-1]>=m50[i-1]&&m20[i]<m50[i])add('dx',i,i-5)}
+    if(i>=21){let hh=-Infinity,ll=Infinity;for(let j=i-20;j<i;j++){if(bars[j].h>hh)hh=bars[j].h;if(bars[j].l<ll)ll=bars[j].l}
+      if(b.c>hh&&p.c<=hh)add('bo',i,i-20);if(b.c<ll&&p.c>=ll)add('bd',i,i-20)}
+    if(rsi[i]!=null&&rsi[i-1]!=null){if(rsi[i-1]<30&&rsi[i]>=30)add('rsiU',i,i-3);if(rsi[i-1]>70&&rsi[i]<=70)add('rsiD',i,i-3)}
+    if(i>=3&&atr[i]){const t=[bars[i-2],p,b];
+      if(t.every(x=>x.c>x.o&&x.c-x.o>atr[i]*.5)&&t[1].c>t[0].c&&t[2].c>t[1].c&&(i<4||bars[i-3].c<=bars[i-3].o))add('tws',i,i-2);
+      if(t.every(x=>x.c<x.o&&x.o-x.c>atr[i]*.5)&&t[1].c<t[0].c&&t[2].c<t[1].c&&(i<4||bars[i-3].c>=bars[i-3].o))add('tbc',i,i-2)}
+  }
+  // Doppelboden / Doppeltop aus Wendepunkten
+  const K=3,lows=[],highs=[];
+  for(let q=K;q<n-K;q++){let lo_=true,hi_=true;for(let j=q-K;j<=q+K;j++){if(j===q)continue;if(bars[j].l<bars[q].l)lo_=false;if(bars[j].h>bars[q].h)hi_=false}if(lo_)lows.push(q);if(hi_)highs.push(q)}
+  const dbl=(pts,key,dir)=>{for(let x=1;x<pts.length;x++){const q1=pts[x-1],q2=pts[x];if(q2-q1<5||q2-q1>60)continue;
+    const p1=dir>0?bars[q1].l:bars[q1].h,p2=dir>0?bars[q2].l:bars[q2].h,tol=Math.max((atr[q2]||0)*.8,p1*.004);if(Math.abs(p1-p2)>tol)continue;
+    let neck=dir>0?-Infinity:Infinity;for(let j=q1+1;j<q2;j++)neck=dir>0?Math.max(neck,bars[j].h):Math.min(neck,bars[j].l);
+    if(dir>0&&neck-p1<tol*1.5||dir<0&&p1-neck<tol*1.5)continue;
+    for(let k=q2+1;k<Math.min(n,q2+25);k++){if(dir>0?C[k]>neck:C[k]<neck){add(key,k,q1);break}if(dir>0?bars[k].l<Math.min(p1,p2)-tol:bars[k].h>Math.max(p1,p2)+tol)break}}};
+  dbl(lows,'db',1);dbl(highs,'dt',-1);
+  const stats={};
+  for(const o of occ){const s=stats[o.k]||(stats[o.k]={k:o.k,cnt:0,win:0,sum:0,all:0});s.all++;
+    if(o.i+HZ<n){const r=PAT[o.k].d*(C[o.i+HZ]-C[o.i])/C[o.i]*100;s.cnt++;if(r>0)s.win++;s.sum+=r}}
+  for(const s of Object.values(stats)){s.wr=s.cnt?s.win/s.cnt*100:0;s.avg=s.cnt?s.sum/s.cnt:0;s.good=s.cnt>=3&&s.wr>=55&&s.avg>0}
+  const sig=occ.filter(o=>o.i>=n-30).sort((x,y)=>y.i-x.i);
+  return {sig,stats,n,at:Date.now()}
+}
+function refreshPatterns(force){
+  if(!bars.length)return;const k=sym+'|'+tf+'|'+bars.length+'|'+bars[bars.length-1].t;
+  if(!force&&k===patKey)return;patKey=k;pats=scanPatterns();dirty=true;
+  if(!$('#side').hidden&&!$('#tabPat').hidden)renderPatterns();
+  agentPatternWatch();
+}
+setInterval(()=>refreshPatterns(false),3000);
+function drawPatternMarks(){
+  if(!ind.pat||!pats.sig.length)return;const n=bars.length;
+  ctx.save();ctx.font="700 10px Manrope,sans-serif";ctx.textAlign='center';
+  for(const o of pats.sig){if(o.i>=n)continue;const b=bars[o.i],P=PAT[o.k],s=pats.stats[o.k],x=X(o.i+.5);if(x<0||x>PW)continue;
+    const col=P.d>0?UP:DN,y=P.d>0?Y(b.l)+10:Y(b.h)-10;ctx.fillStyle=col;ctx.beginPath();
+    if(P.d>0){ctx.moveTo(x,y);ctx.lineTo(x-6,y+9);ctx.lineTo(x+6,y+9)}else{ctx.moveTo(x,y);ctx.lineTo(x-6,y-9);ctx.lineTo(x+6,y-9)}ctx.fill();
+    ctx.fillText(P.s+(s&&s.good?' ★':''),x,P.d>0?y+20:y-13)}
+  ctx.restore();
+  if(patFlash&&performance.now()-patFlash.at<4000){const o=patFlash.o,b0=Math.max(0,o.from),b1=Math.min(n-1,o.i);let hh=-Infinity,ll=Infinity;for(let j=b0;j<=b1;j++){hh=Math.max(hh,bars[j].h);ll=Math.min(ll,bars[j].l)}
+    const x1=X(b0),x2=X(b1+1),k=(performance.now()-patFlash.at)/4000;ctx.save();ctx.strokeStyle='#ffb020';ctx.lineWidth=3;ctx.globalAlpha=1-k*.7;ctx.setLineDash([6,4]);ctx.strokeRect(x1-4,Y(hh)-8,x2-x1+8,Y(ll)-Y(hh)+16);ctx.restore();dirty=true}
+}
+const pct=v=>(v>=0?'+':'')+v.toFixed(2)+' %';
+function statLine(s){return s&&s.cnt?Math.round(s.wr)+' % Treffer · Ø '+pct(s.avg)+' ('+s.cnt+'x)':'noch zu wenig Daten'}
+function renderPatterns(){
+  const head=$('#patHead');head.textContent='Gescannt: '+(SYMNAME[sym]||sym)+' · '+tf+' · '+pats.n+' Kerzen'+(pats.at?' · '+new Date(pats.at).toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'}):'');
+  const box=$('#patSig');box.replaceChildren();const n=bars.length;
+  if(pats.n<60){const e=document.createElement('p');e.className='pt-note';e.textContent='Zu wenig Kerzen für die Mustersuche (mindestens 60). Wechsle die Zeiteinheit oder scrolle zurück.';box.append(e)}
+  else if(!pats.sig.length){const e=document.createElement('p');e.className='pt-note';e.textContent='In den letzten 30 Kerzen kein Muster gefunden. Die AI scannt weiter, sobald neue Kerzen kommen.';box.append(e)}
+  for(const o of pats.sig){const P=PAT[o.k],s=pats.stats[o.k],row=document.createElement('button');row.type='button';row.className='prow'+(s&&s.good?' good':'');
+    const t=document.createElement('span');t.className='pn';t.textContent=(P.d>0?'▲ ':'▼ ')+P.n;t.style.color=P.d>0?'var(--up)':'var(--down)';
+    const m=document.createElement('span');m.className='pm';const ago=n-1-o.i;m.textContent=(ago===0?'jetzt':'vor '+ago+' Kerze'+(ago===1?'':'n'))+' · '+statLine(s);
+    row.append(t,m);if(s&&s.good){const g=document.createElement('span');g.className='pg';g.textContent='profitabel hier';row.append(g)}
+    row.addEventListener('click',()=>{follow=false;stopFollow();vEnd=Math.min(bars.length+RP,o.i+vBars*.35);patFlash={o,at:performance.now()};dirty=true});
+    box.append(row)}
+  const tb=$('#patStats');tb.replaceChildren();
+  const list=Object.values(pats.stats).filter(s=>s.cnt>0).sort((x,y)=>(y.good-x.good)||(y.avg-x.avg));
+  if(!list.length){const e=document.createElement('p');e.className='pt-note';e.textContent='Noch keine abgeschlossenen Muster zum Auswerten.';tb.append(e)}
+  for(const s of list){const P=PAT[s.k],r=document.createElement('div');r.className='row2';const a=document.createElement('span');a.textContent=(P.d>0?'▲ ':'▼ ')+P.n;
+    const v=document.createElement('span');v.className='v '+(s.good?'pos':s.avg<0?'neg':'');v.textContent=Math.round(s.wr)+'% · '+pct(s.avg);r.title=s.cnt+' ausgewertete Fälle, Ergebnis nach '+HZ+' Kerzen';r.append(a,v);tb.append(r)}
+}
+// Agent meldet frische, historisch profitable Signale im Chat und markiert sie
+async function agentPatternWatch(){
+  if(!code||!agentRunner())return;const n=bars.length;if(Date.now()-patLastPost<45000||Date.now()-joinedAt<8000)return;
+  const fresh=pats.sig.find(o=>o.i>=n-2&&pats.stats[o.k]&&pats.stats[o.k].good&&!patPosted.has(sym+tf+o.k+bars[o.i].t));
+  if(!fresh)return;patPosted.add(sym+tf+fresh.k+bars[fresh.i].t);patLastPost=Date.now();
+  const P=PAT[fresh.k],s=pats.stats[fresh.k];
+  chatSend('Muster erkannt: '+P.n+' auf '+(SYMNAME[sym]||sym)+' '+tf+'. Auf diesem Markt traf es bisher in '+Math.round(s.wr)+' % der Fälle zu ('+s.cnt+'x), im Schnitt '+pct(s.avg)+' nach '+HZ+' Kerzen. Vergangene Treffer sind keine Garantie.',{ai:1,s:sym,src:'Mustererkennung'});
+  if(ag.busy)return;ag.busy=true;
+  try{let hh=-Infinity,ll=Infinity;for(let j=Math.max(0,fresh.from);j<=fresh.i;j++){hh=Math.max(hh,bars[j].h);ll=Math.min(ll,bars[j].l)}
+    const d=await agStroke('r',bars[Math.max(0,fresh.from)].t,hh,bars[fresh.i].t+TFS[tf].m,ll,700);const ds=agDs();(ds[sym]=ds[sym]||[]).push(d);agSave(ds)}
+  finally{ag.busy=false;agIdle();agPub()}
+}
+function patternSummary(){
+  const list=Object.values(pats.stats).filter(s=>s.good).sort((x,y)=>y.avg-x.avg).slice(0,3);
+  const cur=pats.sig.slice(0,3).map(o=>PAT[o.k].n+' ('+(bars.length-1-o.i===0?'jetzt':'vor '+(bars.length-1-o.i))+')');
+  return (cur.length?'Aktuelle Muster: '+cur.join(', ')+'. ':'Gerade kein frisches Muster. ')+
+    (list.length?'Am besten lief hier bisher: '+list.map(s=>PAT[s.k].n+' '+Math.round(s.wr)+' % Treffer, Ø '+pct(s.avg)).join('; ')+'.':'Noch kein Muster mit klar positiver Bilanz auf diesem Markt.')+' Details im Tab „Muster“. Keine Garantie.'}
+
 /* ---------- Seitenleiste ---------- */
-function openSide(tab){$('#side').hidden=false;for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-selected',String(b.dataset.tab===tab));$('#tabChat').hidden=tab!=='chat';$('#tabTrades').hidden=tab!=='trades';
+function openSide(tab){$('#side').hidden=false;for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-selected',String(b.dataset.tab===tab));$('#tabChat').hidden=tab!=='chat';$('#tabTrades').hidden=tab!=='trades';$('#tabPat').hidden=tab!=='pat';if(tab==='pat'){refreshPatterns(true);renderPatterns()}
   if(tab==='chat'){renderChat();setTimeout(()=>$('#msgIn').focus(),30)}else renderTrades();requestAnimationFrame(()=>resize())}
 $('#sideBtn').addEventListener('click',()=>{if($('#side').hidden)openSide('chat');else{$('#side').hidden=true;requestAnimationFrame(()=>resize())}});
 $('#sideX').addEventListener('click',()=>{$('#side').hidden=true;requestAnimationFrame(()=>resize())});
