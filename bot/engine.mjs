@@ -36,8 +36,10 @@ export function step(st, all, C, MODEL, now = Date.now()) {
   const R = C.detect(bars);
   let start = bars.findIndex(b => b.t > (st.lastBar || 0)); if (start < 0) start = n;
   if (!st.lastBar) start = n - 1;
+  const now0 = now;
   for (let i = Math.max(60, start); i < n; i++) {
     const b = bars[i];
+    if (st.bt) now = b.t + (st.barMs || 0);
     if (st.pos && b.t > st.pos.t) {
       const p = st.pos, held = bars.filter(x => x.t > p.t && x.t <= b.t).length;
       if (exitCheck(st, b, C, false)) {}
@@ -55,8 +57,8 @@ export function step(st, all, C, MODEL, now = Date.now()) {
     st.lastBar = b.t;
   }
   // laufende Kerze: aktueller Kurs gegen Stopp/Ziel (damit kein Verlust über den Stopp hinaus läuft)
-  const cur = all[all.length - 1];
-  if (st.pos && cur) exitCheck(st, cur, C, true, now);
+  const cur = all[all.length - 1];now = now0;
+  if (st.pos && cur && !st.bt) exitCheck(st, cur, C, true, now);
   st.lastPx = cur.c;
   return st;
 }

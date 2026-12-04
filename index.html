@@ -161,6 +161,7 @@ button{font:inherit;color:inherit}
     </section>
     <section id="tabBot" class="pane" hidden>
       <h3 style="margin-top:0">AI Auto-Trader</h3>
+      <div id="roomBots"></div>
       <div id="botSum" hidden></div>
       <div id="botSetup">
         <p class="pt-note" style="margin-top:0">Der AI Co-Trader handelt selbständig mit <b>10'000 CHF Spielgeld</b> nach dem Lernmodell: Long, Short, Stopp, Ziel, Schliessen – mit eigenem <b>Risiko-Management</b>: verliert pro Trade <b>höchstens 1 % des Kapitals inkl. Gebühren</b>, zieht den Stopp bei Gewinn auf Einstand und pausiert bei 2 % Tagesverlust oder 10 % Drawdown. <b>Selbstlernen:</b> Er wertet seine eigenen Trades aus, wird nach Verlusten strenger (nur noch starke, sicherere Signale), passt sein Risiko an seine echte Bilanz an und lässt Trades aus, wenn der Markt zu wild ist oder die Gebühren den Gewinn auffressen würden. Er läuft auf einem Server weiter, auch wenn dein Computer aus ist; solange die Seite offen ist, prüft er zusätzlich alle 20 Sek. Gebühren von 0.1 % pro Kauf/Verkauf sind eingerechnet.</p>
@@ -178,6 +179,16 @@ button{font:inherit;color:inherit}
         <h3>Trades</h3><div id="botTrades"></div>
         <p class="pt-note" id="botCheck"></p>
       </div>
+      <details class="btbox" id="btBox"><summary>Backtest – wie wäre der Bot in der Vergangenheit gelaufen?</summary>
+        <div class="btform">
+          <label class="bl">Markt<select id="btSym"><option value="BTCUSDT">Bitcoin</option><option value="ETHUSDT">Ethereum</option><option value="SOLUSDT">Solana</option><option value="BNBUSDT">BNB</option><option value="XRPUSDT">XRP</option><option value="DOGEUSDT">Dogecoin</option><option value="ADAUSDT">Cardano</option><option value="AVAXUSDT">Avalanche</option><option value="LINKUSDT">Chainlink</option></select></label>
+          <label class="bl">Zeiteinheit<select id="btTf"><option value="1h">1 Stunde</option><option value="4h" selected>4 Stunden</option><option value="1D">1 Tag</option></select></label>
+          <label class="bl">Strategie<select id="btStrat"><option value="strong">AI-Modell · nur starke Signale</option><option value="all">AI-Modell · stark + schwach</option><option value="trend">Trendfolge (Ausbruch + nachgezogener Stopp)</option></select></label>
+          <label class="bl">Zeitraum<select id="btLen"><option value="2000">2'000 Kerzen</option><option value="5000" selected>5'000 Kerzen</option><option value="10000">10'000 Kerzen</option></select></label>
+          <button type="button" class="botgo" id="btRun">Backtest starten</button>
+        </div>
+        <div id="btOut"></div>
+      </details>
       <button type="button" class="resetbtn" data-reset>Geld zurücksetzen</button>
     </section>
     <section id="tabPat" class="pane" hidden>
@@ -247,6 +258,16 @@ button{font:inherit;color:inherit}
 .botrisk ul{margin:4px 0 0;padding-left:18px}.botrisk li{margin:2px 0}
 .bot-rt{font-size:12.5px;color:var(--mute);margin:-4px 0 10px;font-variant-numeric:tabular-nums}
 .botrisk .lrn{font-weight:700;font-size:12px;margin-top:10px}
+.btbox{margin:16px 0;background:var(--bg);border-radius:12px;padding:10px 12px}
+.btbox summary{cursor:pointer;font-weight:700;font-size:13.5px}
+.btform{display:grid;gap:8px;margin-top:10px}
+#btOut .botgrid>div>:last-child{font-size:15px;word-break:break-word}
+#btOut canvas{width:100%;height:160px;display:block;margin:10px 0 4px;border-radius:8px;background:var(--panel)}
+.btnote{font-size:12px;color:var(--mute);margin:6px 0 0}
+.rbots{background:var(--bg);border-radius:12px;padding:10px 12px;margin:0 0 14px}
+.rbots h4{margin:0 0 6px;font-size:13px}
+.rbrow{display:grid;grid-template-columns:18px 1fr auto;gap:6px;align-items:center;font-size:12.5px;padding:4px 0;border-top:1px solid var(--line)}
+.rbrow:first-of-type{border-top:0}.rbrow .rk{font-weight:800;color:var(--mute)}.rbrow .sub{color:var(--mute);font-size:11.5px}
 .botsum{background:var(--bg);border-radius:12px;padding:14px;margin:0 0 14px}
 .tlist{margin-top:12px}.tlist .tr{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
 .tlist .no{color:var(--mute);font-family:'JetBrains Mono',monospace;font-size:12px;grid-row:span 2}
@@ -338,7 +359,7 @@ const SYMNAME={AAPL:'Apple (AAPL)',TSLA:'Tesla (TSLA)',NVDA:'Nvidia (NVDA)',MSFT
 const TFS={'1m':{m:1,bn:'1m',td:'1min'},'5m':{m:5,bn:'5m',td:'5min'},'15m':{m:15,bn:'15m',td:'15min'},'1h':{m:60,bn:'1h',td:'1h'},'4h':{m:240,bn:'4h',td:'4h'},'1D':{m:1440,bn:'1d',td:'1day'}};
 const isCrypto=s=>/USDT$/.test(s);
 const PFX='lumsnap-chartroom/v1/';
-const VER=23,CID=Math.random().toString(36).slice(2,10);
+const VER=24,CID=Math.random().toString(36).slice(2,10);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 
 let me={n:store.get('cr.name')||'',col:store.get('cr.col')||COLS[Math.floor(Math.random()*COLS.length)]};
@@ -567,6 +588,7 @@ function onMsg(topic,buf){
     if(m&&!m.left&&Number(m.v||0)!==VER)verWarn(Number(m.v||0),m.n);
     if(!m||m.left)users.delete(id);else users.set(id,{say:typeof m.say==='string'?m.say.slice(0,40):null,sub:typeof m.sub==='string'?m.sub.slice(0,220):null,sk:m.sk,v:Number(m.v)||0,n:typeof m.n==='string'?m.n:'',a:!!m.a,vw:m.vw,vc:!!m.vc,mu:!!m.mu,k:!!m.k,s:m.s,col:m.col,c:m.c,w:m.w,seen:Date.now()});
     renderPeople();dirty=true;syncPeers();
+  }else if(kind==='rb'){if(id!==ID)onRoomBot(id,m);return
   }else if(kind==='chat'){onChat(id,m);return
   }else if(kind==='ping'){if(id!==ID&&m&&Number.isFinite(m.t)&&Number.isFinite(m.p)){const u=users.get(id);pings.push({t:m.t,p:m.p,col:colOf(u),n:nameOf(u),at:performance.now()});dirty=true}return
   }else if(kind==='sig'){if(id===ID&&m)onSig(m);return
@@ -1137,7 +1159,7 @@ const BOTT=()=>PFX+'bots/'+botId+'/state';
 let bot=(()=>{try{return JSON.parse(store.get('cr.botcache'))}catch(e){return null}})(),botPx=null,botAnn=(()=>{try{return JSON.parse(store.get('cr.botann'))||{}}catch(e){return {}}})();
 function botNet(side,e,x){return side*(x-e)/e-2*BOTFEE}
 function botSubscribe(cl){try{cl.subscribe(BOTT(),{qos:1})}catch(e){}}
-function botPublish(){if(!bot)return;store.set('cr.botcache',JSON.stringify(bot));pub(BOTT(),bot,true);renderBot();dirty=true}
+function botPublish(){if(!bot)return;store.set('cr.botcache',JSON.stringify(bot));pub(BOTT(),bot,true);renderBot();rbPublish(true);dirty=true}
 function onBotMsg(m){if(!m||typeof m!=='object'||m.id!==botId)return;if(bot&&(m.rev||0)<(bot.rev||0))return;bot=m;store.set('cr.botcache',JSON.stringify(bot));botAnnounce();renderBot();dirty=true}
 async function botFallback(){try{const r=await fetch('https://raw.githubusercontent.com/AirFPV/chartroom/bot-state/bots/'+botId+'.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const m=await r.json();onBotMsg(m)}}catch(e){}}
 async function botKlines(s,t){for(const host of ['https://api.binance.com','https://data-api.binance.vision']){try{const r=await fetch(host+'/api/v3/klines?symbol='+s+'&interval='+TFS[t==='1D'?'1D':t].bn+'&limit=500',{cache:'no-store'});if(!r.ok)continue;const j=await r.json();if(Array.isArray(j)&&j.length)return j.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4]}))}catch(e){}}return null}
@@ -1233,6 +1255,63 @@ async function botLocalStep(){if(!bot||bot.status!=='running'||botBusy||!MODEL||
     const before=ENG.sig(bot);ENG.step(bot,all,window.CR_CORE,MODEL,Date.now());botPx=all[all.length-1].c;
     if(ENG.sig(bot)!==before){bot.rev=(bot.rev||0)+1;botPublish();botAnnounce()}else renderBot()}catch(e){console.warn('Bot',e)}finally{botBusy=false}}
 setInterval(botLocalStep,20000);
+
+/* ---------- Backtest ---------- */
+async function btKlines(s,t,len){const iv=TFS[t].bn;let out=[],end=null;
+  for(let p=0;p<Math.ceil(len/1000)+1&&out.length<len+250;p++){let rows=null;
+    for(const host of ['https://api.binance.com','https://data-api.binance.vision']){try{const r=await fetch(host+'/api/v3/klines?symbol='+s+'&interval='+iv+'&limit=1000'+(end?'&endTime='+end:''),{cache:'no-store'});if(!r.ok)continue;rows=await r.json();break}catch(e){}}
+    if(!rows||!rows.length)break;out=rows.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4]})).concat(out);end=+rows[0][0]-1;if(rows.length<1000)break}
+  return out.slice(-(len+250))}
+function btTrend(B){const P={don:20,ma:100,stop:2,trail:5},fee=BOTFEE,n=B.length,atr=new Array(n).fill(null),ma=new Array(n).fill(null);let s=0,a=0;
+  for(let i=0;i<n;i++){s+=B[i].c;if(i>=P.ma)s-=B[i-P.ma].c;if(i>=P.ma-1)ma[i]=s/P.ma;
+    if(i){const tr=Math.max(B[i].h-B[i].l,Math.abs(B[i].h-B[i-1].c),Math.abs(B[i].l-B[i-1].c));if(i<=14){a+=tr;if(i===14)atr[i]=a/14}else atr[i]=(atr[i-1]*13+tr)/14}}
+  const st={capital:BOTCAP,equity:BOTCAP,trades:[]};let pos=null;
+  const close=(x,i,why)=>{const eff=pos.size*(pos.d*(x-pos.e)/pos.e)-2*fee*pos.size;st.trades.push({side:pos.d,e:pos.e,x,t0:B[pos.i].t,t1:B[i].t,eff:+eff.toFixed(5),pnl:+(pos.d*(x-pos.e)/pos.e-2*fee).toFixed(5),size:pos.size,risk:pos.risk,why});st.equity=+(st.equity*(1+eff)).toFixed(2);pos=null};
+  for(let i=250;i<n;i++){const b=B[i];
+    if(pos){if(b.l<=pos.sl){close(Math.min(b.o,pos.sl),i,'Stopp')}else{const ns=b.c-P.trail*atr[i];if(ns>pos.sl)pos.sl=ns}}
+    if(!pos&&atr[i]&&ma[i]){let hi=-1e18;for(let k=i-P.don;k<i;k++)hi=Math.max(hi,B[k].h);
+      if(b.c>hi&&b.c>ma[i]){const sd=P.stop*atr[i]/b.c,risk=.01;let size=risk/(sd+2*fee);if(size>1)size=1;pos={d:1,e:b.c,i,sl:b.c-P.stop*atr[i],size,risk:+(size*(sd+2*fee)).toFixed(4)}}}}
+  if(pos)close(B[n-1].c,n-1,'Ende');return st}
+async function btAI(B,t,mode){ENG=ENG||await import('./bot/engine.mjs?v='+VER);const C=window.CR_CORE,bm=TFS[t].m*60000;
+  const st={id:'bt',sym:'bt',tf:t,mode,status:'running',capital:BOTCAP,equity:BOTCAP,peak:BOTCAP,trades:[],pos:null,bt:true,barMs:bm,lastBar:B[249].t};
+  ENG.step(st,B.concat([B[B.length-1]]),C,MODEL,B[B.length-1].t);const L=B[B.length-1];if(st.pos)ENG.closePos(st,L.c,L.t,'Ende',C);return st}
+function btDraw(cv,B,st){const dpr=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;cv.width=w*dpr;cv.height=h*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
+  const t0=B[250].t,t1=B[B.length-1].t,bh=B.slice(250).map(b=>[b.t,BOTCAP*b.c/B[250].c]);let eq=BOTCAP;const ep=[[t0,eq]];for(const x of st.trades){eq*=1+x.eff;ep.push([x.t1,eq])}ep.push([t1,eq]);
+  const all=bh.map(p=>p[1]).concat(ep.map(p=>p[1]));const lo=Math.min(...all),hi=Math.max(...all),X=t=>8+(w-16)*(t-t0)/(t1-t0||1),Y=v=>h-14-(h-28)*(v-lo)/(hi-lo||1);
+  const css=getComputedStyle(document.documentElement);g.strokeStyle=css.getPropertyValue('--line');g.setLineDash([3,3]);g.beginPath();g.moveTo(8,Y(BOTCAP));g.lineTo(w-8,Y(BOTCAP));g.stroke();g.setLineDash([]);
+  const line=(pts,col,wd,step)=>{g.strokeStyle=col;g.lineWidth=wd;g.beginPath();pts.forEach((p,i)=>{if(!i)g.moveTo(X(p[0]),Y(p[1]));else{if(step)g.lineTo(X(p[0]),Y(pts[i-1][1]));g.lineTo(X(p[0]),Y(p[1]))}});g.stroke()};
+  line(bh,'rgba(134,150,161,.7)',1.2);line(ep,eq>=BOTCAP?'#1fa38a':'#e5484d',2,true);
+  g.font='11px system-ui';g.fillStyle=css.getPropertyValue('--mute');g.fillText('grau = nur gekauft & gehalten',10,12)}
+$('#btRun').addEventListener('click',async()=>{const s=$('#btSym').value,t=$('#btTf').value,strat=$('#btStrat').value,len=+$('#btLen').value,out=$('#btOut'),btn=$('#btRun');
+  btn.disabled=true;btn.textContent='Lade Kursdaten …';out.replaceChildren();
+  try{const B=await btKlines(s,t,len);if(!B||B.length<500)throw new Error('Zu wenig Kursdaten');btn.textContent='Rechne …';await new Promise(r=>setTimeout(r,30));
+    const st=strat==='trend'?btTrend(B):await btAI(B,t,strat);const tr=st.trades,n=tr.length,w=tr.filter(x=>x.eff>0).length;
+    let eq=BOTCAP,pk=BOTCAP,dd=0;for(const x of tr){eq*=1+x.eff;pk=Math.max(pk,eq);dd=Math.max(dd,1-eq/pk)}
+    const pct=(st.equity/BOTCAP-1)*100,bh=(B[B.length-1].c/B[250].c-1)*100,rs=tr.filter(x=>x.risk).map(x=>x.eff/x.risk),avgR=rs.length?rs.reduce((a,b)=>a+b,0)/rs.length:0;
+    const d0=new Date(B[250].t),d1=new Date(B[B.length-1].t),fd=d=>d.toLocaleDateString('de-CH',{day:'2-digit',month:'2-digit',year:'numeric'});
+    const h=document.createElement('div');h.className='pt-note';h.style.marginTop='10px';h.textContent=(SYMNAME[s]||s)+' · '+t+' · '+fd(d0)+' – '+fd(d1)+' ('+thou(B.length-250)+' Kerzen)';
+    const big=document.createElement('div');big.className='big '+(pct>=0?'pos':'neg');big.textContent=chf(st.equity-BOTCAP)+' ('+pp(pct)+')';
+    const cv=document.createElement('canvas');
+    const g=document.createElement('div');g.className='botgrid';g.append(cell('Trades',String(n)),cell('WinRate',n?Math.round(w/n*100)+' %':'–'),cell('Max. Rückgang',(dd*100).toFixed(1)+' %','neg'),cell('Ø pro Trade',(avgR>=0?'+':'')+avgR.toFixed(2)+' R',avgR>=0?'pos':'neg'),cell('Nur halten',pp(bh),bh>=0?'pos':'neg'),cell('Endkapital',st.equity.toLocaleString('de-CH',{minimumFractionDigits:2,maximumFractionDigits:2})+' CHF'));
+    const note=document.createElement('p');note.className='btnote';note.textContent='Spielgeld 10’000 CHF, gleiche Regeln wie der Auto-Trader (max. 1 % Verlust pro Trade, Gebühren 0.1 % pro Seite). Vergangenheit garantiert nichts.'+(strat!=='trend'?' Achtung: Das AI-Modell hat einen Teil dieser Zeit beim Lernen gesehen – das Ergebnis kann deshalb zu gut aussehen.':'');
+    out.append(h,big,cv,g,note);btDraw(cv,B,st);renderTradeList({capital:BOTCAP,trades:tr},out)}
+  catch(e){const p=document.createElement('p');p.className='btnote';p.textContent='Backtest nicht möglich: '+e.message;out.append(p)}
+  btn.disabled=false;btn.textContent='Backtest starten'});
+
+/* ---------- Bot-Rangliste im Raum ---------- */
+const roomBots=new Map();let rbLast=0;
+function rbPublish(force){if(!code||!bot||(!force&&Date.now()-rbLast<15000))return;rbLast=Date.now();const st=botStats(bot,botPx);
+  pub(T()+'rb/'+ID,{n:me.n||'Anonym',col:me.col,sym:bot.sym,tf:bot.tf,status:bot.status,pct:+st.pct.toFixed(3),wr:st.n?Math.round(st.wr):null,trades:st.n,start:bot.start||null,stop:bot.stoppedAt||null,at:Date.now()},true)}
+function onRoomBot(id,m){if(!m||typeof m!=='object'||!Number.isFinite(m.pct))roomBots.delete(id);else roomBots.set(id,m);renderRoomBots()}
+function renderRoomBots(){const box=$('#roomBots');if(!box)return;box.replaceChildren();const rows=[...roomBots.entries()].filter(([id])=>id!==ID).map(([id,m])=>({...m,you:false}));
+  if(bot){const st=botStats(bot,botPx);rows.push({n:(me.n||'Du')+' (du)',col:me.col,sym:bot.sym,tf:bot.tf,status:bot.status,pct:st.pct,wr:st.n?Math.round(st.wr):null,trades:st.n,start:bot.start,stop:bot.stoppedAt,you:true})}
+  if(rows.length<2&&!rows.some(r=>!r.you))return;rows.sort((a,b)=>b.pct-a.pct);
+  const c=document.createElement('div');c.className='rbots';const h=document.createElement('h4');h.textContent='🏆 Bot-Rangliste im Raum';c.append(h);
+  rows.forEach((r,i)=>{const row=document.createElement('div');row.className='rbrow';const rk=document.createElement('span');rk.className='rk';rk.textContent=String(i+1);
+    const nm=document.createElement('div');const a=document.createElement('div');a.style.fontWeight='600';a.style.color=isCol(r.col)?r.col:'inherit';a.textContent=String(r.n).slice(0,24);
+    const sub=document.createElement('div');sub.className='sub';const dur=r.start?botDur((r.status==='running'?Date.now():(r.stop||Date.now()))-r.start):'';sub.textContent=(SYMNAME[r.sym]||r.sym||'')+' '+(r.tf||'')+' · '+(r.trades||0)+' Trades'+(r.wr!=null?' · '+r.wr+' %':'')+(dur?' · '+(r.status==='running'?'läuft ':'lief ')+dur:'');nm.append(a,sub);
+    const v=document.createElement('span');v.className=r.pct>=0?'pos':'neg';v.style.fontWeight='800';v.textContent=pp(r.pct);row.append(rk,nm,v);c.append(row)});box.append(c)}
+setInterval(()=>{if(bot)rbPublish(false);if(!$('#tabBot').hidden)renderRoomBots()},5000);
 function botAnnounce(){if(!bot||!code)return;const k=bot.start;const a=botAnn[k]||{n:0,pos:''};const tr=bot.trades||[];
   for(const t of tr.slice(a.n))chatSend('Auto-Trader: '+(t.side>0?'LONG':'SHORT')+' '+(SYMNAME[bot.sym]||bot.sym)+' geschlossen ('+t.why+') · Konto '+pp((t.eff!=null?t.eff:t.pnl)*100),{ai:1,s:bot.sym,src:'Auto-Trader'});
   const pk=bot.pos?bot.pos.side+'|'+bot.pos.t:'';if(pk&&pk!==a.pos)chatSend('Auto-Trader: '+(bot.pos.side>0?'LONG':'SHORT')+' '+(SYMNAME[bot.sym]||bot.sym)+' '+bot.tf+' @ '+fmt(bot.pos.e)+' · Stopp '+fmt(bot.pos.sl)+' · Ziel '+fmt(bot.pos.tp)+(bot.pos.risk?' · riskiert '+(bot.pos.risk*100).toFixed(2)+' % des Kapitals':''),{ai:1,s:bot.sym,src:'Auto-Trader'});
