@@ -100,5 +100,42 @@ function signal(model,R,B,i,cls,tfg){
   const c=R.C[i],at=R.atr[i];
   return {pL,pS,dir,tier,x,entry:c,stop:dir?c-dir*SL*at:null,target:dir?c+dir*TP*at:null,atr:at}}
 
-window.CR_CORE={PAT,H,MINN,detect,ctxAt,tfGroup,cell,decide,PK,FEATS,featVec,outcome,predict,signal,TP,SL,MAXH};
+
+// ---------- Risiko-Management + Selbsteinschätzung des Auto-Traders ----------
+// Grundrisiko 1 % des Kapitals pro Trade (Verlust, wenn der Stopp greift), angepasst nach Signalstärke und eigener Lage.
+const RISK={base:.01,min:.0025,max:.02,maxSize:1,dd1:.08,dd2:.15,dayLoss:.03,streak:3,fee:.001};
+function lossStreak(tr){let k=0;for(let i=tr.length-1;i>=0&&tr[i].pnl<=0;i--)k++;return k}
+function riskAssess(st,model,now){
+  now=now||Date.now();const tr=st.trades||[],cap=st.capital||10000,eq=st.equity||cap,peak=Math.max(st.peak||cap,eq),dd=1-eq/peak;
+  const reasons=[];let mult=1,mode='normal';
+  if(st.pauseUntil&&now<st.pauseUntil){return {mode:'pause',mult:0,dd,reasons:[st.pauseWhy||'Pause'],until:st.pauseUntil}}
+  if(st.pauseUntil&&now>=st.pauseUntil){st.pauseUntil=null;st.peak=eq;st.resumed=now}
+  const dd2=1-eq/Math.max(st.peak||cap,eq);
+  const day=tr.filter(t=>now-t.t1<864e5).reduce((a,t)=>a+(t.eff!=null?t.eff:t.pnl),0);
+  if(day<=-RISK.dayLoss)return {mode:'pause',mult:0,dd,reasons:['Tagesverlust '+(day*100).toFixed(1)+' % – Limit 3 % erreicht'],setPause:now+864e5};
+  if(dd2>=RISK.dd2)return {mode:'pause',mult:0,dd,reasons:['Drawdown '+(dd2*100).toFixed(1)+' % – Schutzpause 24 Std.'],setPause:now+864e5};
+  if(dd2>=RISK.dd1){mult*=.5;reasons.push('Drawdown '+(dd2*100).toFixed(1)+' % → Risiko halbiert')}
+  if(st.resumed&&now-st.resumed<864e5){mult*=.5;reasons.push('Nach der Pause: erst einmal mit halbem Risiko')}
+  const ls=lossStreak(tr);if(ls>=RISK.streak){mult*=.5;reasons.push(ls+' Verluste in Folge → Risiko halbiert')}
+  const last=tr.slice(-10);if(last.length>=10){const wr=last.filter(t=>t.pnl>0).length/10;const exp=model&&model.tiers?model.tiers.weak.hit/100:.43;
+    if(wr<exp-.15){mult*=.7;reasons.push('Letzte 10 Trades schlechter als erwartet ('+Math.round(wr*100)+' %) → vorsichtiger')}
+    else if(wr>exp+.1&&dd<.03){mult*=1.15;reasons.push('Läuft besser als erwartet ('+Math.round(wr*100)+' %) → leicht mehr Risiko')}}
+  if(mult<1)mode='vorsichtig';
+  if(!reasons.length)reasons.push('Alles im Rahmen');
+  return {mode,mult,dd,reasons}}
+// Wie viel riskieren? Abhängig von Signalstärke (Testergebnis der Stufe), Sicherheit des Modells und Volatilität.
+function riskSize(sig,st,model,assess,price){
+  if(!sig||!sig.dir||!assess||assess.mode==='pause')return null;
+  const tier=model&&model.tiers?model.tiers[sig.tier==='stark'?'strong':'weak']:null,expR=tier?tier.avgR:.1;
+  const p=sig.dir>0?sig.pL:sig.pS,th=model&&model.lr?(sig.dir>0?model.lr.th.long:model.lr.th.short):.45;
+  let f=RISK.base*Math.max(.25,Math.min(1.5,expR/.15))*(1+Math.max(-.3,Math.min(.3,(p-th)*3)))*assess.mult;
+  const why=[(sig.tier==='stark'?'starkes':'schwaches')+' Signal (Test Ø '+(expR>=0?'+':'')+expR.toFixed(2)+' R)','Chance '+Math.round(p*100)+' %'];
+  f=Math.max(RISK.min,Math.min(RISK.max,f));
+  const stopDist=SL*sig.atr/price;let size=f/stopDist;
+  if(size>RISK.maxSize){size=RISK.maxSize;f=size*stopDist;why.push('Einsatz auf 100 % des Kapitals begrenzt')}
+  return {risk:+f.toFixed(4),size:+size.toFixed(4),why}}
+// Ergebnis eines Trades bezogen aufs Kapital (Einsatz-Anteil × Kursbewegung − Gebühren)
+const tradeEff=(side,size,e,x)=>size*(side*(x-e)/e)-2*RISK.fee*size;
+
+window.CR_CORE={RISK,riskAssess,riskSize,tradeEff,lossStreak,PAT,H,MINN,detect,ctxAt,tfGroup,cell,decide,PK,FEATS,featVec,outcome,predict,signal,TP,SL,MAXH};
 })();
