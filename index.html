@@ -161,6 +161,7 @@ button{font:inherit;color:inherit}
     </section>
     <section id="tabBot" class="pane" hidden>
       <h3 style="margin-top:0">AI Auto-Trader</h3>
+      <div id="botSum" hidden></div>
       <div id="botSetup">
         <p class="pt-note" style="margin-top:0">Der AI Co-Trader handelt selbständig mit <b>10'000 CHF Spielgeld</b> nach dem Lernmodell: Long, Short, Stopp, Ziel, Schliessen – mit eigenem <b>Risiko-Management</b>: riskiert pro Trade nur 0.25–2 % des Kapitals (je nach Signal und eigener Lage), zieht den Stopp bei Gewinn auf Einstand, wird nach Verlusten vorsichtiger und pausiert bei 3 % Tagesverlust oder 15 % Drawdown. Er läuft auf einem Server weiter, auch wenn dein Computer aus ist, und prüft etwa alle 5–15 Minuten. Gebühren von 0.1 % pro Kauf/Verkauf sind eingerechnet.</p>
         <label class="bl">Markt<select id="botSym"><option value="BTCUSDT">Bitcoin (BTC/USDT)</option><option value="ETHUSDT">Ethereum (ETH/USDT)</option><option value="SOLUSDT">Solana (SOL/USDT)</option></select></label>
@@ -177,7 +178,6 @@ button{font:inherit;color:inherit}
         <h3>Trades</h3><div id="botTrades"></div>
         <p class="pt-note" id="botCheck"></p>
       </div>
-      <div id="botSum" hidden></div>
       <button type="button" class="resetbtn" data-reset>Geld zurücksetzen</button>
     </section>
     <section id="tabPat" class="pane" hidden>
@@ -245,7 +245,15 @@ button{font:inherit;color:inherit}
 .botrisk{margin-top:10px;background:var(--bg);border-radius:10px;padding:10px 12px;font-size:13px}
 .botrisk .mode{display:inline-block;font-weight:800;font-size:12px;border-radius:99px;padding:2px 10px;color:#fff;margin-bottom:6px}
 .botrisk ul{margin:4px 0 0;padding-left:18px}.botrisk li{margin:2px 0}
-.botsum{background:var(--bg);border-radius:12px;padding:14px;margin-top:10px}
+.botsum{background:var(--bg);border-radius:12px;padding:14px;margin:0 0 14px}
+.tlist{margin-top:12px}.tlist .tr{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.tlist .no{color:var(--mute);font-family:'JetBrains Mono',monospace;font-size:12px;grid-row:span 2}
+.tlist .d{font-weight:700}.tlist .m{grid-column:2;color:var(--mute);font-size:12px}
+.tlist .v{text-align:right;font-family:'JetBrains Mono',monospace;white-space:nowrap;grid-row:span 2;align-self:center}
+.tlist .v small{display:block;font-size:11px;opacity:.8}
+.tsum{margin-top:12px}
+.botsum .botgrid div{background:var(--panel)}
+.botsum .botgrid b{font-size:15px}
 .botsum .big{font:500 30px 'JetBrains Mono',monospace}
 #tabPat{overflow-y:auto}
 .psig{display:flex;flex-direction:column;gap:6px}
@@ -328,7 +336,7 @@ const SYMNAME={AAPL:'Apple (AAPL)',TSLA:'Tesla (TSLA)',NVDA:'Nvidia (NVDA)',MSFT
 const TFS={'1m':{m:1,bn:'1m',td:'1min'},'5m':{m:5,bn:'5m',td:'5min'},'15m':{m:15,bn:'15m',td:'15min'},'1h':{m:60,bn:'1h',td:'1h'},'4h':{m:240,bn:'4h',td:'4h'},'1D':{m:1440,bn:'1d',td:'1day'}};
 const isCrypto=s=>/USDT$/.test(s);
 const PFX='lumsnap-chartroom/v1/';
-const VER=18,CID=Math.random().toString(36).slice(2,10);
+const VER=19,CID=Math.random().toString(36).slice(2,10);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 
 let me={n:store.get('cr.name')||'',col:store.get('cr.col')||COLS[Math.floor(Math.random()*COLS.length)]};
@@ -1140,6 +1148,26 @@ function botStats(b,px){const tr=b.trades||[],w=tr.filter(t=>(t.eff!=null?t.eff:
 const chf=v=>(v<0?'−':v>0?'+':'')+Math.abs(v).toLocaleString('de-CH',{minimumFractionDigits:2,maximumFractionDigits:2})+' CHF';
 const pp=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(2)+' %';
 function cell(lbl,val,cls){const d=document.createElement('div');const s1=document.createElement('small');s1.textContent=lbl;const b1=document.createElement('b');b1.textContent=val;if(cls)b1.className=cls;d.append(s1,b1);return d}
+
+// Alle Trades einer Sitzung mit Gewinn/Verlust in CHF (Kapital wird Trade für Trade fortgeschrieben)
+function tradeRows(b){let eq=b.capital||BOTCAP;return (b.trades||[]).map((t,i)=>{const ef=t.eff!=null?t.eff:t.pnl,chfv=eq*ef;eq=eq*(1+ef);return {i:i+1,t,ef,chf:chfv,eqAfter:eq}})}
+function renderTradeList(b,box){
+  const rows=tradeRows(b);if(!rows.length){const e=document.createElement('p');e.className='pt-note';e.textContent='In dieser Sitzung wurden keine Trades abgeschlossen.';box.append(e);return}
+  const win=rows.filter(r=>r.chf>0),loss=rows.filter(r=>r.chf<=0),sum=a=>a.reduce((x,r)=>x+r.chf,0);
+  const best=rows.reduce((a,r)=>r.chf>a.chf?r:a,rows[0]),worst=rows.reduce((a,r)=>r.chf<a.chf?r:a,rows[0]);
+  const ts=document.createElement('div');ts.className='botgrid tsum';
+  ts.append(cell('Gewinne ('+win.length+')',chf(sum(win)),'pos'),cell('Verluste ('+loss.length+')',chf(sum(loss)),'neg'),cell('Bester Trade',chf(best.chf),best.chf>=0?'pos':'neg'),cell('Schlechtester',chf(worst.chf),worst.chf>=0?'pos':'neg'));
+  box.append(ts);
+  const h=document.createElement('h3');h.textContent='Alle Trades';box.append(h);
+  const l=document.createElement('div');l.className='tlist';
+  for(const r of rows.slice().reverse()){const t=r.t,d=document.createElement('div');d.className='tr';
+    const no=document.createElement('span');no.className='no';no.textContent='#'+r.i;
+    const dd=document.createElement('span');dd.className='d';dd.style.color=t.side>0?'var(--up)':'var(--down)';dd.textContent=(t.side>0?'LONG':'SHORT')+' · '+t.why;
+    const v=document.createElement('span');v.className='v '+(r.chf>=0?'pos':'neg');v.textContent=chf(r.chf);const sm=document.createElement('small');sm.textContent=pp(r.ef*100);v.append(sm);
+    const m=document.createElement('span');m.className='m';const t0=new Date(t.t0),t1=new Date(t.t1),f=x=>x.toLocaleString('de-CH',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+    m.textContent=fmt(t.e)+' → '+fmt(t.x)+' · '+f(t0)+' – '+f(t1)+(t.risk?' · Risiko '+(t.risk*100).toFixed(1)+' %':'');
+    d.append(no,dd,v,m);l.append(d)}
+  box.append(l)}
 function renderBot(){
   const run=bot&&bot.status==='running';$('#botSetup').hidden=!!run;$('#botRun').hidden=!run;
   $('#botBtn').setAttribute('aria-pressed',String(!!run));$('#botBtn').lastChild.textContent=run?' Auto-Trader läuft':' Auto-Trader';
@@ -1168,7 +1196,7 @@ function renderBot(){
     const big=document.createElement('div');big.className='big '+(st.profit>=0?'pos':'neg');big.textContent=chf(st.profit);
     const g=document.createElement('div');g.className='botgrid';g.append(cell('Rendite',pp(st.pct),st.pct>=0?'pos':'neg'),cell('WinRate',st.n?Math.round(st.wr)+' %':'–'),cell('Trades',String(st.n)),cell('Endkapital',(Math.abs(st.eq)).toLocaleString('de-CH',{minimumFractionDigits:2,maximumFractionDigits:2})+' CHF'));
     const dur=bot.stoppedAt&&bot.start?Math.max(1,Math.round((bot.stoppedAt-bot.start)/60000)):null;const d2=document.createElement('p');d2.className='pt-note';d2.textContent=(dur?'Laufzeit: '+(dur>=120?Math.round(dur/60)+' Std.':dur+' Min.')+' · ':'')+'Spielgeld, Gebühren 0.1 % pro Seite eingerechnet.';
-    c.append(h,big,g,d2);sm.append(c)}
+    c.append(h,big,g,d2);renderTradeList(bot,c);sm.append(c)}
 }
 
 function renderRisk(st){
