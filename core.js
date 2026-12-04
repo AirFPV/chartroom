@@ -103,7 +103,7 @@ function signal(model,R,B,i,cls,tfg){
 
 // ---------- Risiko-Management + Selbsteinschätzung des Auto-Traders ----------
 // Grundrisiko 1 % des Kapitals pro Trade (Verlust, wenn der Stopp greift), angepasst nach Signalstärke und eigener Lage.
-const RISK={base:.01,min:.0025,max:.02,maxSize:1,dd1:.08,dd2:.15,dayLoss:.03,streak:3,fee:.001};
+const RISK={base:.008,min:.002,max:.01,maxSize:1,dd1:.05,dd2:.10,dayLoss:.02,streak:2,fee:.001};
 function lossStreak(tr){let k=0;for(let i=tr.length-1;i>=0&&tr[i].pnl<=0;i--)k++;return k}
 function riskAssess(st,model,now){
   now=now||Date.now();const tr=st.trades||[],cap=st.capital||10000,eq=st.equity||cap,peak=Math.max(st.peak||cap,eq),dd=1-eq/peak;
@@ -124,18 +124,47 @@ function riskAssess(st,model,now){
   if(!reasons.length)reasons.push('Alles im Rahmen');
   return {mode,mult,dd,reasons}}
 // Wie viel riskieren? Abhängig von Signalstärke (Testergebnis der Stufe), Sicherheit des Modells und Volatilität.
-function riskSize(sig,st,model,assess,price){
+function riskSize(sig,st,model,assess,price,lr){
   if(!sig||!sig.dir||!assess||assess.mode==='pause')return null;
   const tier=model&&model.tiers?model.tiers[sig.tier==='stark'?'strong':'weak']:null,expR=tier?tier.avgR:.1;
   const p=sig.dir>0?sig.pL:sig.pS,th=model&&model.lr?(sig.dir>0?model.lr.th.long:model.lr.th.short):.45;
   let f=RISK.base*Math.max(.25,Math.min(1.5,expR/.15))*(1+Math.max(-.3,Math.min(.3,(p-th)*3)))*assess.mult;
   const why=[(sig.tier==='stark'?'starkes':'schwaches')+' Signal (Test Ø '+(expR>=0?'+':'')+expR.toFixed(2)+' R)','Chance '+Math.round(p*100)+' %'];
+  if(lr&&lr.mult!==1){f*=lr.mult;why.push('Selbstlernen: Risiko ×'+lr.mult.toFixed(2))}
   f=Math.max(RISK.min,Math.min(RISK.max,f));
-  const stopDist=SL*sig.atr/price;let size=f/stopDist;
-  if(size>RISK.maxSize){size=RISK.maxSize;f=size*stopDist;why.push('Einsatz auf 100 % des Kapitals begrenzt')}
+  // harte Grenze: Verlust beim Stopp inkl. beider Gebühren = höchstens f (max. 1 % des Kapitals)
+  const stopDist=SL*sig.atr/price;let size=f/(stopDist+2*RISK.fee);
+  if(size>RISK.maxSize){size=RISK.maxSize;f=size*(stopDist+2*RISK.fee);why.push('Einsatz auf 100 % des Kapitals begrenzt')}
   return {risk:+f.toFixed(4),size:+size.toFixed(4),why}}
 // Ergebnis eines Trades bezogen aufs Kapital (Einsatz-Anteil × Kursbewegung − Gebühren)
 const tradeEff=(side,size,e,x)=>size*(side*(x-e)/e)-2*RISK.fee*size;
 
-window.CR_CORE={RISK,riskAssess,riskSize,tradeEff,lossStreak,PAT,H,MINN,detect,ctxAt,tfGroup,cell,decide,PK,FEATS,featVec,outcome,predict,signal,TP,SL,MAXH};
+// ---------- Selbstlernen: Regeln, die der Bot aus seinen eigenen Trades ableitet ----------
+const rOf=t=>{const e=t.eff!=null?t.eff:t.pnl;return t.risk?e/t.risk:(e>0?1:-1)};
+function learn(st,model,now){
+  now=now||Date.now();const tr=(st.trades||[]).filter(t=>t.why!=='Gestoppt'),testR=model&&model.tiers?model.tiers.strong.avgR:.2;
+  const own=tr.map(rOf),n=own.length,sum=own.reduce((a,b)=>a+b,0),prior=8,blended=(testR*prior+sum)/(prior+n);
+  const l5=own.slice(-5),avg5=l5.length?l5.reduce((a,b)=>a+b,0)/l5.length:0,ls=lossStreak(tr);
+  const notes=[];let onlyStrong=false,margin=0,pause=null;
+  if(ls>=1){onlyStrong=true;notes.push('Letzter Trade verloren → bis zum nächsten Gewinn nur starke Signale')}
+  if(ls>=2){margin=.03*Math.min(3,ls-1);notes.push(ls+' Verluste in Folge → verlangt '+Math.round(margin*100)+' % mehr Sicherheit')}
+  if(l5.length>=5&&avg5<0){onlyStrong=true;margin=Math.max(margin,.03);notes.push('Letzte 5 Trades im Minus (Ø '+avg5.toFixed(2)+' R) → strenger')}
+  const mult=+Math.max(.5,Math.min(1.2,blended/testR)).toFixed(2);
+  if(n)notes.push('Eigene Bilanz: '+n+' Trades, Ø '+(sum/n>=0?'+':'')+(sum/n).toFixed(2)+' R → Risiko-Faktor '+mult.toFixed(2));
+  if(n>=8&&blended<0){pause=now+12*36e5;notes.push('Strategie bringt gerade nichts → 12 Std. Pause')}
+  if(!notes.length)notes.push('Noch keine eigenen Trades – startet vorsichtig mit Testwerten');
+  return {onlyStrong,margin,mult,pause,blended:+blended.toFixed(3),n,notes}}
+// Prüft vor jedem Einstieg, ob der Trade die gelernten Regeln und Schutzfilter erfüllt.
+function accept(sig,R,bars,i,st,model,lr){
+  if(!sig||!sig.dir)return {ok:false,why:'Kein Signal'};
+  if(st.mode==='strong'&&sig.tier!=='stark')return {ok:false,why:'Nur starke Signale eingestellt'};
+  if(lr&&lr.onlyStrong&&sig.tier!=='stark')return {ok:false,why:'Selbstlernen: nur starke Signale (nach Verlust)'};
+  if(lr&&lr.margin>0&&model&&model.lr){const p=sig.dir>0?sig.pL:sig.pS,th=sig.dir>0?model.lr.th.long:model.lr.th.short;if(p<th+lr.margin)return {ok:false,why:'Selbstlernen: Signal nicht sicher genug ('+Math.round(p*100)+' % < '+Math.round((th+lr.margin)*100)+' %)'}}
+  const px=bars[i].c,ap=sig.atr/px;
+  if(2*RISK.fee>TP*ap/3)return {ok:false,why:'Bewegung zu klein – Gebühren würden zu viel vom Gewinn fressen'};
+  const hist=[];for(let k=Math.max(1,i-100);k<i;k++)if(R.atr[k])hist.push(R.atr[k]/bars[k].c);
+  if(hist.length>=30){hist.sort((a,b)=>a-b);const med=hist[hist.length>>1];if(ap>2.2*med)return {ok:false,why:'Markt gerade zu wild (Schwankung '+(ap/med).toFixed(1)+'× normal)'}}
+  return {ok:true,why:''}}
+
+window.CR_CORE={learn,accept,rOf,RISK,riskAssess,riskSize,tradeEff,lossStreak,PAT,H,MINN,detect,ctxAt,tfGroup,cell,decide,PK,FEATS,featVec,outcome,predict,signal,TP,SL,MAXH};
 })();

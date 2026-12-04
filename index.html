@@ -163,7 +163,7 @@ button{font:inherit;color:inherit}
       <h3 style="margin-top:0">AI Auto-Trader</h3>
       <div id="botSum" hidden></div>
       <div id="botSetup">
-        <p class="pt-note" style="margin-top:0">Der AI Co-Trader handelt selbständig mit <b>10'000 CHF Spielgeld</b> nach dem Lernmodell: Long, Short, Stopp, Ziel, Schliessen – mit eigenem <b>Risiko-Management</b>: riskiert pro Trade nur 0.25–2 % des Kapitals (je nach Signal und eigener Lage), zieht den Stopp bei Gewinn auf Einstand, wird nach Verlusten vorsichtiger und pausiert bei 3 % Tagesverlust oder 15 % Drawdown. Er läuft auf einem Server weiter, auch wenn dein Computer aus ist, und prüft etwa alle 5–15 Minuten. Gebühren von 0.1 % pro Kauf/Verkauf sind eingerechnet.</p>
+        <p class="pt-note" style="margin-top:0">Der AI Co-Trader handelt selbständig mit <b>10'000 CHF Spielgeld</b> nach dem Lernmodell: Long, Short, Stopp, Ziel, Schliessen – mit eigenem <b>Risiko-Management</b>: verliert pro Trade <b>höchstens 1 % des Kapitals inkl. Gebühren</b>, zieht den Stopp bei Gewinn auf Einstand und pausiert bei 2 % Tagesverlust oder 10 % Drawdown. <b>Selbstlernen:</b> Er wertet seine eigenen Trades aus, wird nach Verlusten strenger (nur noch starke, sicherere Signale), passt sein Risiko an seine echte Bilanz an und lässt Trades aus, wenn der Markt zu wild ist oder die Gebühren den Gewinn auffressen würden. Er läuft auf einem Server weiter, auch wenn dein Computer aus ist; solange die Seite offen ist, prüft er zusätzlich alle 20 Sek. Gebühren von 0.1 % pro Kauf/Verkauf sind eingerechnet.</p>
         <label class="bl">Markt<select id="botSym"><option value="BTCUSDT">Bitcoin (BTC/USDT)</option><option value="ETHUSDT">Ethereum (ETH/USDT)</option><option value="SOLUSDT">Solana (SOL/USDT)</option></select></label>
         <label class="bl">Zeiteinheit<select id="botTf"><option value="15m">15 Minuten</option><option value="1h" selected>1 Stunde</option><option value="4h">4 Stunden</option><option value="1D">1 Tag</option></select></label>
         <label class="bl">Signale<select id="botMode"><option value="all">stark + schwach (mehr Trades)</option><option value="strong">nur stark (weniger, bessere Trades)</option></select></label>
@@ -245,6 +245,7 @@ button{font:inherit;color:inherit}
 .botrisk{margin-top:10px;background:var(--bg);border-radius:10px;padding:10px 12px;font-size:13px}
 .botrisk .mode{display:inline-block;font-weight:800;font-size:12px;border-radius:99px;padding:2px 10px;color:#fff;margin-bottom:6px}
 .botrisk ul{margin:4px 0 0;padding-left:18px}.botrisk li{margin:2px 0}
+.botrisk .lrn{font-weight:700;font-size:12px;margin-top:10px}
 .botsum{background:var(--bg);border-radius:12px;padding:14px;margin:0 0 14px}
 .tlist{margin-top:12px}.tlist .tr{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
 .tlist .no{color:var(--mute);font-family:'JetBrains Mono',monospace;font-size:12px;grid-row:span 2}
@@ -322,7 +323,7 @@ button{font:inherit;color:inherit}
   <small id="shareNote">Wer den Link öffnet, landet direkt in deinem Raum.</small>
 </div>
 
-<script src="core.js?v=18"></script>
+<script src="core.js?v=20"></script>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
 {
@@ -336,7 +337,7 @@ const SYMNAME={AAPL:'Apple (AAPL)',TSLA:'Tesla (TSLA)',NVDA:'Nvidia (NVDA)',MSFT
 const TFS={'1m':{m:1,bn:'1m',td:'1min'},'5m':{m:5,bn:'5m',td:'5min'},'15m':{m:15,bn:'15m',td:'15min'},'1h':{m:60,bn:'1h',td:'1h'},'4h':{m:240,bn:'4h',td:'4h'},'1D':{m:1440,bn:'1d',td:'1day'}};
 const isCrypto=s=>/USDT$/.test(s);
 const PFX='lumsnap-chartroom/v1/';
-const VER=19,CID=Math.random().toString(36).slice(2,10);
+const VER=20,CID=Math.random().toString(36).slice(2,10);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 
 let me={n:store.get('cr.name')||'',col:store.get('cr.col')||COLS[Math.floor(Math.random()*COLS.length)]};
@@ -1211,11 +1212,22 @@ function renderRisk(st){
   for(const r of reasons){const li=document.createElement('li');li.textContent=r;ul.append(li)}
   if(mode==='pause'&&bot.pauseUntil){const li=document.createElement('li');li.textContent='Handelt wieder ab '+new Date(bot.pauseUntil).toLocaleString('de-CH',{weekday:'short',hour:'2-digit',minute:'2-digit'});ul.append(li)}
   const dd=Math.max(0,1-(st.eq)/Math.max(bot.peak||BOTCAP,st.eq));const li=document.createElement('li');li.textContent='Drawdown vom Höchststand: '+(dd*100).toFixed(1)+' %';ul.append(li);
-  box.append(ul)}
-function botOpenFrom(sg,px,t){const C=window.CR_CORE,a=C.riskAssess(bot,MODEL,Date.now());bot.assess={mode:a.mode,reasons:a.reasons,at:Date.now()};
+  box.append(ul);
+  const lr=bot.learn&&bot.learn.notes?bot.learn:window.CR_CORE.learn(bot,MODEL,Date.now());
+  const h=document.createElement('div');h.className='lrn';h.textContent='Selbstlernen – Regeln aus den eigenen Trades';box.append(h);
+  const u2=document.createElement('ul');for(const n of lr.notes.concat(['Max. Verlust pro Trade: 1 % des Kapitals inkl. Gebühren','Stopp wird alle 20 Sek. geprüft, solange die Seite offen ist']).concat(bot.skip&&bot.status==='running'?['Zuletzt ausgelassen: '+bot.skip.why]:[])){const l=document.createElement('li');l.textContent=n;u2.append(l)}box.append(u2)}
+function botOpenFrom(sg,px,t,R,bs,i){const C=window.CR_CORE,now=Date.now(),a=C.riskAssess(bot,MODEL,now),lr=C.learn(bot,MODEL,now);bot.assess={mode:a.mode,reasons:a.reasons,at:now};bot.learn={notes:lr.notes,mult:lr.mult,onlyStrong:lr.onlyStrong,margin:lr.margin,at:now};
   if(a.mode==='pause'||a.setPause){if(a.setPause){bot.pauseUntil=a.setPause;bot.pauseWhy=a.reasons[0]}return}
-  const sz=C.riskSize(sg,bot,MODEL,a,px);if(!sz)return;const at=sg.atr;
+  if(!sg||!sg.dir)return;const ok=C.accept(sg,R,bs,i,bot,MODEL,lr);if(!ok.ok){bot.skip={why:ok.why,at:now};return}
+  const sz=C.riskSize(sg,bot,MODEL,a,px,lr);if(!sz)return;const at=sg.atr;bot.skip=null;
   bot.pos={side:sg.dir,e:px,t,sl:px-sg.dir*C.SL*at,tp:px+sg.dir*C.TP*at,atr:at,tier:sg.tier,p:+(sg.dir>0?sg.pL:sg.pS).toFixed(3),size:sz.size,risk:sz.risk,why:sz.why.concat(a.mult!==1?a.reasons:[])}}
+// Solange die Seite offen ist, handelt der Bot auch hier im Browser (gleiche Logik wie auf dem Server) – so greift der Stopp sofort.
+let ENG=null,botBusy=false;
+async function botLocalStep(){if(!bot||bot.status!=='running'||botBusy||!MODEL||!MODEL.lr)return;botBusy=true;
+  try{ENG=ENG||await import('./bot/engine.mjs?v='+VER);const all=await botKlines(bot.sym,bot.tf);if(!all||all.length<80)return;
+    const before=ENG.sig(bot);ENG.step(bot,all,window.CR_CORE,MODEL,Date.now());botPx=all[all.length-1].c;
+    if(ENG.sig(bot)!==before){bot.rev=(bot.rev||0)+1;botPublish();botAnnounce()}else renderBot()}catch(e){console.warn('Bot',e)}finally{botBusy=false}}
+setInterval(botLocalStep,20000);
 function botAnnounce(){if(!bot||!code)return;const k=bot.start;const a=botAnn[k]||{n:0,pos:''};const tr=bot.trades||[];
   for(const t of tr.slice(a.n))chatSend('Auto-Trader: '+(t.side>0?'LONG':'SHORT')+' '+(SYMNAME[bot.sym]||bot.sym)+' geschlossen ('+t.why+') · Konto '+pp((t.eff!=null?t.eff:t.pnl)*100),{ai:1,s:bot.sym,src:'Auto-Trader'});
   const pk=bot.pos?bot.pos.side+'|'+bot.pos.t:'';if(pk&&pk!==a.pos)chatSend('Auto-Trader: '+(bot.pos.side>0?'LONG':'SHORT')+' '+(SYMNAME[bot.sym]||bot.sym)+' '+bot.tf+' @ '+fmt(bot.pos.e)+' · Stopp '+fmt(bot.pos.sl)+' · Ziel '+fmt(bot.pos.tp)+(bot.pos.risk?' · riskiert '+(bot.pos.risk*100).toFixed(2)+' % des Kapitals':''),{ai:1,s:bot.sym,src:'Auto-Trader'});
@@ -1228,12 +1240,12 @@ $('#botStart').addEventListener('click',async()=>{
     const bs=all.slice(0,-1),R=window.CR_CORE.detect(bs),i=bs.length-1,px=all[all.length-1].c;
     const sg=MODEL&&MODEL.lr?window.CR_CORE.signal(MODEL,R,bs,i,'crypto',window.CR_CORE.tfGroup(t)):null;
     bot={id:botId,owner:me.n,sym:s,tf:t,mode,status:'running',capital:BOTCAP,equity:BOTCAP,peak:BOTCAP,trades:[],pos:null,lastBar:bs[i].t,start:Date.now(),rev:(bot&&bot.rev||0)+1};
-    if(sg&&sg.dir&&(mode!=='strong'||sg.tier==='stark'))botOpenFrom(sg,px,bs[i].t);else{const a=window.CR_CORE.riskAssess(bot,MODEL,Date.now());bot.assess={mode:a.mode,reasons:a.reasons,at:Date.now()}}
+    botOpenFrom(sg,px,all[all.length-1].t,R,bs,i);
     botPx=px;botPublish();botAnnounce();toast(bot.pos?'Auto-Trader gestartet und gleich eingestiegen':'Auto-Trader gestartet – wartet auf ein Signal');
   }catch(e){toast('Start nicht möglich: '+e.message)}
   $('#botStart').disabled=false;$('#botStart').textContent='Auto-Trader starten'});
 $('#botStop').addEventListener('click',async()=>{
-  if(!bot)return;await botPrice();const px=botPx;
+  if(!bot)return;await botLocalStep();if(!bot)return;await botPrice();const px=botPx;
   if(bot.pos&&px){const p=bot.pos,size=p.size||1,pnl=botNet(p.side,p.e,px),eff=window.CR_CORE.tradeEff(p.side,size,p.e,px);bot.trades.push({side:p.side,e:p.e,x:px,t0:p.t,t1:Date.now(),pnl:+pnl.toFixed(5),eff:+eff.toFixed(5),size,risk:p.risk||null,why:'Gestoppt',tier:p.tier||null});bot.equity=+(bot.equity*(1+eff)).toFixed(2);bot.peak=Math.max(bot.peak||BOTCAP,bot.equity);bot.pos=null}
   bot.status='stopped';bot.stoppedAt=Date.now();bot.rev=(bot.rev||0)+1;botPublish();botAnnounce();
   const st=botStats(bot,null);chatSend('Auto-Trader gestoppt: '+chf(st.profit)+' ('+pp(st.pct)+') · WinRate '+(st.n?Math.round(st.wr)+' %':'–')+' · '+st.n+' Trades',{ai:1,s:bot.sym,src:'Auto-Trader'})});
