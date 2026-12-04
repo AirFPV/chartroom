@@ -284,7 +284,7 @@ const SYMNAME={AAPL:'Apple (AAPL)',TSLA:'Tesla (TSLA)',NVDA:'Nvidia (NVDA)',MSFT
 const TFS={'1m':{m:1,bn:'1m',td:'1min'},'5m':{m:5,bn:'5m',td:'5min'},'15m':{m:15,bn:'15m',td:'15min'},'1h':{m:60,bn:'1h',td:'1h'},'4h':{m:240,bn:'4h',td:'4h'},'1D':{m:1440,bn:'1d',td:'1day'}};
 const isCrypto=s=>/USDT$/.test(s);
 const PFX='lumsnap-chartroom/v1/';
-const VER=12,CID=Math.random().toString(36).slice(2,10);
+const VER=14,CID=Math.random().toString(36).slice(2,10);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 
 let me={n:store.get('cr.name')||'',col:store.get('cr.col')||COLS[Math.floor(Math.random()*COLS.length)]};
@@ -417,6 +417,16 @@ function tag(x,y,txt,col,fg){ctx.font="500 11px 'JetBrains Mono',monospace";ctx.
 function agLabel(x,y,t,placed){ctx.save();ctx.font="700 11px Manrope,sans-serif";const w=ctx.measureText(t).width+12;const lx=Math.min(PW-w-2,Math.max(2,x));let ly=Math.max(2,y-20);
   if(placed){let moved=true,g=0;while(moved&&g++<12){moved=false;for(const b of placed)if(lx<b.x+b.w&&lx+w>b.x&&ly<b.y+19&&ly+19>b.y){ly=b.y+20;moved=true}}placed.push({x:lx,y:ly,w})}
   ctx.fillStyle=AGC;ctx.beginPath();ctx.roundRect?ctx.roundRect(lx,ly,w,17,5):ctx.rect(lx,ly,w,17);ctx.fill();ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.fillText(t,lx+6,ly+9);ctx.restore()}
+function sigTag(say,sub,sk){
+  const n=bars.length;if(!n)return;const b=bars[n-1],x=X(n-1+.5);if(x<0||x>PW)return;
+  const bg=sk==='b'?UP:sk==='s'?DN:'#4b5963';let l2=String(sub||'').split('|')[0].replace(/^Einstieg [^·]*· /,'').trim();
+  ctx.save();ctx.font="800 11px Manrope,sans-serif";let w=ctx.measureText(say).width;ctx.font="600 10px Manrope,sans-serif";if(l2)w=Math.max(w,ctx.measureText(l2).width);
+  w+=14;const h=l2?30:18;let by=Y(b.l)+12,up=false;if(by+h>PH-2){by=Y(b.h)-12-h;up=true}
+  const bx=Math.max(2,Math.min(PW-w-2,x-w+12));
+  ctx.globalAlpha=.92;ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect?ctx.roundRect(bx,by,w,h,6):ctx.rect(bx,by,w,h);ctx.fill();
+  ctx.beginPath();if(up){ctx.moveTo(x-5,by+h);ctx.lineTo(x,by+h+6);ctx.lineTo(x+5,by+h)}else{ctx.moveTo(x-5,by);ctx.lineTo(x,by-6);ctx.lineTo(x+5,by)}ctx.fill();
+  ctx.globalAlpha=1;ctx.fillStyle='#fff';ctx.textBaseline='top';ctx.font="800 11px Manrope,sans-serif";ctx.fillText(say,bx+7,by+4);
+  if(l2){ctx.font="600 10px Manrope,sans-serif";ctx.globalAlpha=.9;ctx.fillText(l2,bx+7,by+17)}ctx.restore()}
 function bubble(x,y,say,sub,sk){
   const bg=sk==='b'?UP:sk==='s'?DN:'#4b5963',lines=sub?String(sub).split('|').map(t=>t.trim()).filter(Boolean):[];
   ctx.save();ctx.font="800 18px Manrope,sans-serif";let w=ctx.measureText(say).width;ctx.font="600 11px Manrope,sans-serif";for(const l of lines)w=Math.max(w,ctx.measureText(l).width);
@@ -468,7 +478,7 @@ function draw(){
   {const o=others.get(AG),placed=[];if(ind.ai&&o&&o.lb&&Array.isArray(o.lb[sym]))for(const l of o.lb[sym].slice(0,12).sort((a,b)=>Y(a[1])-Y(b[1])))if(Array.isArray(l)&&Number.isFinite(l[0])&&Number.isFinite(l[1])&&typeof l[2]==='string')agLabel(XT(l[0]),Y(l[1]),l[2].slice(0,48),placed)}
   if(cur&&!panning){ctx.strokeStyle=th.mute;ctx.globalAlpha=.55;ctx.setLineDash([2,4]);const x=XT(cur[0]),y=Y(cur[1]);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(PW,y);ctx.moveTo(x,0);ctx.lineTo(x,PH);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;tag(PW,y,fmt(cur[1]),th.ink,th.tag);
     ctx.restore();ctx.save();ctx.font="500 11px 'JetBrains Mono',monospace";const tl=tLabel(cur[0],true),tw=ctx.measureText(tl).width+12;ctx.fillStyle=th.ink;ctx.fillRect(Math.min(PW-tw,Math.max(0,x-tw/2)),PH+2,tw,TX-4);ctx.fillStyle=th.tag;ctx.textBaseline='middle';ctx.fillText(tl,Math.min(PW-tw,Math.max(0,x-tw/2))+6,PH+TX/2);ctx.restore();ctx.save();ctx.beginPath();ctx.rect(0,0,PW+AX,PH);ctx.clip()}
-  for(const [id,u] of users){if(id===ID||(u.s&&u.s!==sym)||(id===AG&&!ind.ai))continue;const c=u.c;if(Array.isArray(c)&&Number.isFinite(c[0])&&Number.isFinite(c[1])){cursor(XT(c[0]),Y(c[1]),colOf(u),nameOf(u));if(id===AG&&u.say)bubble(XT(c[0]),Y(c[1]),u.say,u.sub,u.sk)}}
+  for(const [id,u] of users){if(id===ID||(u.s&&u.s!==sym)||(id===AG&&!ind.ai))continue;const c=u.c;if(Array.isArray(c)&&Number.isFinite(c[0])&&Number.isFinite(c[1])){cursor(XT(c[0]),Y(c[1]),colOf(u),nameOf(u));if(id===AG&&u.say)sigTag(u.say,u.sub,u.sk)}}
   drawPings();
   ctx.restore();
 }
@@ -719,11 +729,14 @@ function drawPositions(){
   const list=[];if(ptr.o[sym])list.push({pos:ptr.o[sym],col:me.col,n:me.n||'Du'});
   for(const [id,o] of others){if(id===ID||!okPt(o.pt))continue;const p=o.pt.o[sym];if(p&&Number.isFinite(p.e)&&Number.isFinite(p.t)&&(p.side===1||p.side===-1))list.push({pos:p,col:colOf(o),n:nameOf(o)})}
   const px=curPx();
-  for(const {pos,col,n} of list){const y=Y(pos.e),x0=Math.max(0,XT(pos.t));if(y<-20||y>PH+20)continue;const r=pnl(pos,px);
-    ctx.save();ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(PW,y);ctx.stroke();
+  const placed=[];
+  for(const {pos,col,n} of list){const y=Y(pos.e),x0=Math.max(0,XT(pos.t));if(y<-20||y>PH+20)continue;const r=pnl(pos,px),pc=r>=0?UP:DN;
+    ctx.save();ctx.strokeStyle=pc;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(PW,y);ctx.stroke();
     ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x0+8,y+(pos.side>0?8:-8));ctx.lineTo(x0-8,y+(pos.side>0?8:-8));ctx.fill();
-    const lbl=n+' '+(pos.side>0?'LONG':'SHORT')+' '+(r>=0?'+':'')+r.toFixed(2)+'%';ctx.font="700 11px Manrope,sans-serif";const w=ctx.measureText(lbl).width+12;
-    const lx=Math.min(PW-w-4,Math.max(4,x0+10));ctx.fillStyle=col;ctx.fillRect(lx,y-20,w,16);ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.fillText(lbl,lx+6,y-12);ctx.restore()}}
+    const lbl=n+' '+(pos.side>0?'LONG':'SHORT')+' '+(r>=0?'+':'')+r.toFixed(2)+'%';ctx.font="700 11px Manrope,sans-serif";const w=ctx.measureText(lbl).width+20;
+    const lx=Math.min(PW-w-4,Math.max(4,x0+10));let ly=y-20,g=0,mv=true;while(mv&&g++<10){mv=false;for(const q of placed)if(lx<q.x+q.w&&lx+w>q.x&&ly<q.y+17&&ly+17>q.y){ly=q.y-18;mv=true}}placed.push({x:lx,y:ly,w});
+    ctx.fillStyle=pc;ctx.fillRect(lx,ly,w,16);ctx.fillStyle=col;ctx.beginPath();ctx.arc(lx+8,ly+8,4,0,7);ctx.fill();
+    ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.fillText(lbl,lx+15,ly+8);ctx.restore();tag(PW,y,(r>=0?'+':'')+r.toFixed(2)+'%',pc)}}
 function stats(v){const sum=v.c.reduce((a,t)=>a+(Number.isFinite(t.r)?t.r:0),0),wins=v.c.filter(t=>t.r>0).length;return {sum,n:v.c.length,wins}}
 function renderTrades(){
   const box=$('#ptMe');box.replaceChildren();const st=stats(ptr),pos=ptr.o[sym],px=curPx();
