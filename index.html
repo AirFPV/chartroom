@@ -20,6 +20,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Manrope,syste
 button{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>try{const t=localStorage.getItem('cr.theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
 <style>
@@ -70,6 +71,7 @@ button{font:inherit;color:inherit}
   </div>
   <button class="vbtn" id="sideBtn" type="button" title="Chat, AI und Paper-Trading"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Chat<span class="badge" id="badge" hidden></span></button>
   <button class="me-btn" id="meBtn" type="button">Raum / Name</button>
+  <button class="vbtn" id="themeBtn" type="button" aria-label="Hell/Dunkel umschalten" title="Hell/Dunkel umschalten"><svg viewBox="0 0 24 24" id="themeIco"></svg><span id="themeT"></span></button>
 </header>
 
 <style>
@@ -284,7 +286,7 @@ const SYMNAME={AAPL:'Apple (AAPL)',TSLA:'Tesla (TSLA)',NVDA:'Nvidia (NVDA)',MSFT
 const TFS={'1m':{m:1,bn:'1m',td:'1min'},'5m':{m:5,bn:'5m',td:'5min'},'15m':{m:15,bn:'15m',td:'15min'},'1h':{m:60,bn:'1h',td:'1h'},'4h':{m:240,bn:'4h',td:'4h'},'1D':{m:1440,bn:'1d',td:'1day'}};
 const isCrypto=s=>/USDT$/.test(s);
 const PFX='lumsnap-chartroom/v1/';
-const VER=14,CID=Math.random().toString(36).slice(2,10);
+const VER=15,CID=Math.random().toString(36).slice(2,10);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 
 let me={n:store.get('cr.name')||'',col:store.get('cr.col')||COLS[Math.floor(Math.random()*COLS.length)]};
@@ -1064,6 +1066,15 @@ for(const b of document.querySelectorAll('[data-tab]'))b.addEventListener('click
 /* ---------- Screenshot + Vollbild ---------- */
 $('#shot').addEventListener('click',()=>{try{cv.toBlob(b=>{if(!b)return;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='chartroom-'+sym+'-'+tf+'.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('Screenshot gespeichert')})}catch(e){toast('Screenshot nicht möglich')}});
 $('#fs').addEventListener('click',()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}});
+
+
+/* ---------- Hell / Dunkel ---------- */
+const SUN='<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',MOON='<path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/>';
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+function syncTheme(){const d=isDark();$('#themeIco').innerHTML=d?SUN:MOON;$('#themeT').textContent=d?'Hell':'Dunkel';$('#themeBtn').title=d?'Zum hellen Modus wechseln':'Zum dunklen Modus wechseln';dirty=true}
+$('#themeBtn').addEventListener('click',()=>{const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;store.set('cr.theme',t);syncTheme()});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncTheme);
+syncTheme();
 
 /* ---------- chart toolbar ---------- */
 const symSel=$('#symSel');
