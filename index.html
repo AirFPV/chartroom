@@ -98,7 +98,7 @@ button{font:inherit;color:inherit}
 .cbar .tr.long{color:var(--up)}.cbar .tr.short{color:var(--down)}
 .fig{position:relative;min-height:0}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
-.hint{position:absolute;left:12px;top:10px;font-size:13px;color:var(--mute);background:color-mix(in srgb,var(--panel) 85%,transparent);padding:4px 10px;border-radius:8px;pointer-events:none}
+.hint{transition:opacity .6s;position:absolute;left:12px;top:10px;font-size:13px;color:var(--mute);background:color-mix(in srgb,var(--panel) 85%,transparent);padding:4px 10px;border-radius:8px;pointer-events:none}
 .toast{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:8px 14px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none}
 .toast.on{opacity:1}
 .verbar{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:#ffb020;color:#1a1200;padding:8px 10px 8px 14px;border-radius:10px;font-size:13px;font-weight:600;max-width:calc(100% - 24px);z-index:3}
@@ -417,7 +417,7 @@ function tag(x,y,txt,col,fg){ctx.font="500 11px 'JetBrains Mono',monospace";ctx.
 function bubble(x,y,say,sub,sk){
   const bg=sk==='b'?UP:sk==='s'?DN:'#61717c';
   ctx.save();ctx.font="800 16px Manrope,sans-serif";const w1=ctx.measureText(say).width;ctx.font="600 11px Manrope,sans-serif";const w2=sub?ctx.measureText(sub).width:0;
-  const w=Math.max(w1,w2)+24,h=sub?50:32;let bx=x-w-14,by=y-h-16;if(bx<6)bx=Math.min(PW-w-6,x+18);if(by<6)by=y+18;
+  const w=Math.max(w1,w2)+24,h=sub?50:32;let bx=x-w-14,by=y-h-16;if(bx<6)bx=Math.min(PW-w-6,x+18);if(by<44)by=y+22;if(by+h>PH-4)by=Math.max(44,PH-h-4);
   ctx.shadowColor='rgba(0,0,0,.25)';ctx.shadowBlur=12;ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect?ctx.roundRect(bx,by,w,h,10):ctx.rect(bx,by,w,h);ctx.fill();ctx.shadowBlur=0;
   ctx.beginPath();const tx=Math.min(Math.max(x,bx+12),bx+w-12),ty=by+h>y?by:by+h;ctx.moveTo(tx-7,ty);ctx.lineTo(x,y);ctx.lineTo(tx+7,ty);ctx.fill();
   ctx.fillStyle='#fff';ctx.textBaseline='top';ctx.font="800 16px Manrope,sans-serif";ctx.fillText(say,bx+12,by+8);
@@ -516,8 +516,9 @@ function renderPeople(force){
     if(u.vc){c.append(micIcon(u.mu));c.title=u.mu?'Im Voice-Chat (stumm)':'Im Voice-Chat'}if(u.tk)c.classList.add('talk');
     if(u.id){c.setAttribute('role','button');c.tabIndex=0;c.title=(c.title?c.title+' · ':'')+(u.fo?'Klicken: nicht mehr folgen':'Klicken: der Ansicht folgen');if(u.fo)c.classList.add('follow');const id=u.id;const tg=()=>{followId=followId===id?null:id;renderPeople(true);toast(followId?'Du folgst der Ansicht von '+u.n:'Folgen beendet');dirty=true};c.addEventListener('click',tg);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}})}
     box.append(c)}
-  const humans=list.filter(x=>x.id!==AG).length;$('#hint').textContent=!code?'Erstelle einen Raum und lade Freunde ein.':humans>1?humans+' Personen im Raum · ziehen = verschieben · Mausrad = zoomen':'Ziehen = verschieben · Mausrad = zoomen · Doppelklick = zurücksetzen';
+  const humans=list.filter(x=>x.id!==AG).length;showHint();$('#hint').textContent=!code?'Erstelle einen Raum und lade Freunde ein.':humans>1?humans+' Personen im Raum · ziehen = verschieben · Mausrad = zoomen':'Ziehen = verschieben · Mausrad = zoomen · Doppelklick = zurücksetzen';
 }
+let hintT=null;function showHint(){const h=$('#hint');h.style.opacity='1';clearTimeout(hintT);hintT=setTimeout(()=>{if(code)h.style.opacity='0'},7000)}
 function setStatus(on,txt){$('#status').classList.toggle('live',on);$('#statusT').textContent=txt}
 
 function updStatus(){const n=clients.filter(c=>c.connected).length;setStatus(n>0,n?'Live':'Verbinde …');$('#status').title=n+' von '+clients.length+' Live-Servern verbunden'}
