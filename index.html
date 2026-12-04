@@ -138,6 +138,7 @@ button{font:inherit;color:inherit}
     <span class="sep"></span>
     <button type="button" data-ind="ma20" title="Gleitender Durchschnitt 20">MA20</button><button type="button" data-ind="ma50" title="Gleitender Durchschnitt 50">MA50</button><button type="button" data-ind="vol" title="Volumen">Vol</button><button type="button" data-ind="pat" title="Erkannte Muster im Chart markieren">Muster</button><button type="button" data-ind="ai" title="AI Co-Trader (Cursor und Zeichnungen) anzeigen">AI</button>
     <span class="sep"></span>
+    <button type="button" id="botBtn" title="AI Auto-Trader (handelt selbständig mit Spielgeld)"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9 16h6"/></svg> Auto-Trader</button>
     <span class="grp"><button type="button" class="tr long" id="bLong" title="Paper-Trade: Long zum aktuellen Kurs">Long</button><button type="button" class="tr short" id="bShort" title="Paper-Trade: Short zum aktuellen Kurs">Short</button><button type="button" id="bClose" title="Paper-Trade schliessen">Schliessen</button></span>
     <span class="grow"></span>
     <button type="button" id="goLive" hidden title="Zum neuesten Kurs springen">Neueste ›</button>
@@ -152,11 +153,30 @@ button{font:inherit;color:inherit}
   </div>
   </div>
   <aside class="side" id="side" hidden>
-    <div class="tabs" role="tablist"><button type="button" role="tab" data-tab="chat" aria-selected="true">Chat &amp; AI</button><button type="button" role="tab" data-tab="trades" aria-selected="false">Paper-Trading</button><button type="button" role="tab" data-tab="pat" aria-selected="false">Muster</button><button type="button" class="x" id="sideX" aria-label="Seitenleiste schliessen">×</button></div>
+    <div class="tabs" role="tablist"><button type="button" role="tab" data-tab="chat" aria-selected="true">Chat</button><button type="button" role="tab" data-tab="trades" aria-selected="false">Trading</button><button type="button" role="tab" data-tab="pat" aria-selected="false">Muster</button><button type="button" role="tab" data-tab="bot" aria-selected="false">Auto</button><button type="button" class="x" id="sideX" aria-label="Seitenleiste schliessen">×</button></div>
     <section id="tabChat" class="pane">
       <div class="msgs" id="msgs" aria-live="polite"></div>
       <form class="send" id="sendF"><input id="msgIn" maxlength="400" autocomplete="off" placeholder="Nachricht … (@ai für den AI Co-Trader)" aria-label="Nachricht"><button type="submit" class="sb">Senden</button></form>
       <div class="aiq"><button type="button" id="aiBtn">AI: Chart analysieren</button><span id="aiState"></span></div>
+    </section>
+    <section id="tabBot" class="pane" hidden>
+      <h3 style="margin-top:0">AI Auto-Trader</h3>
+      <div id="botSetup">
+        <p class="pt-note" style="margin-top:0">Der AI Co-Trader handelt selbständig mit <b>10'000 CHF Spielgeld</b> nach dem Lernmodell: Long, Short, Stopp, Ziel, Schliessen. Er läuft auf einem Server weiter, auch wenn dein Computer aus ist, und prüft etwa alle 5–15 Minuten. Gebühren von 0.1 % pro Kauf/Verkauf sind eingerechnet.</p>
+        <label class="bl">Markt<select id="botSym"><option value="BTCUSDT">Bitcoin (BTC/USDT)</option><option value="ETHUSDT">Ethereum (ETH/USDT)</option><option value="SOLUSDT">Solana (SOL/USDT)</option></select></label>
+        <label class="bl">Zeiteinheit<select id="botTf"><option value="15m">15 Minuten</option><option value="1h" selected>1 Stunde</option><option value="4h">4 Stunden</option><option value="1D">1 Tag</option></select></label>
+        <label class="bl">Signale<select id="botMode"><option value="all">stark + schwach (mehr Trades)</option><option value="strong">nur stark (weniger, bessere Trades)</option></select></label>
+        <button type="button" class="botgo" id="botStart">Auto-Trader starten</button>
+      </div>
+      <div id="botRun" hidden>
+        <div class="botstat" id="botHead"></div>
+        <div class="botgrid" id="botGrid"></div>
+        <div id="botPos"></div>
+        <button type="button" class="botstop" id="botStop">Stoppen</button>
+        <h3>Trades</h3><div id="botTrades"></div>
+        <p class="pt-note" id="botCheck"></p>
+      </div>
+      <div id="botSum" hidden></div>
     </section>
     <section id="tabPat" class="pane" hidden>
       <div class="pt-note" id="patHead" style="margin:0 0 8px"></div>
@@ -205,6 +225,20 @@ button{font:inherit;color:inherit}
 .row2 .v{font-family:'JetBrains Mono',monospace;white-space:nowrap}
 .pos{color:var(--up)}.neg{color:var(--down)}
 .pt-note{font-size:12px;color:var(--mute);margin-top:12px}
+#tabBot{overflow-y:auto}
+.bl{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;margin:10px 0}
+.bl select{font:15px Manrope,sans-serif;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:42px}
+.botgo,.botstop{width:100%;min-height:48px;border:0;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer;margin-top:12px;color:#fff;background:#a07cff}
+.botstop{background:var(--down)}
+.botstat{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:8px}
+.botstat .live{width:9px;height:9px;border-radius:50%;background:var(--up);box-shadow:0 0 0 3px color-mix(in srgb,var(--up) 25%,transparent)}
+.botgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.botgrid div{background:var(--bg);border-radius:10px;padding:10px}
+.botgrid small{display:block;font-size:11px;color:var(--mute)}
+.botgrid b{font:500 18px 'JetBrains Mono',monospace;white-space:nowrap}
+.botpos{margin-top:10px;border-radius:10px;padding:10px;color:#fff;font-size:13px;font-weight:700}
+.botsum{background:var(--bg);border-radius:12px;padding:14px;margin-top:10px}
+.botsum .big{font:500 30px 'JetBrains Mono',monospace}
 #tabPat{overflow-y:auto}
 .psig{display:flex;flex-direction:column;gap:6px}
 .prow{display:grid;grid-template-columns:1fr auto;gap:2px 8px;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;cursor:pointer;font:inherit;color:inherit}
@@ -286,7 +320,7 @@ const SYMNAME={AAPL:'Apple (AAPL)',TSLA:'Tesla (TSLA)',NVDA:'Nvidia (NVDA)',MSFT
 const TFS={'1m':{m:1,bn:'1m',td:'1min'},'5m':{m:5,bn:'5m',td:'5min'},'15m':{m:15,bn:'15m',td:'15min'},'1h':{m:60,bn:'1h',td:'1h'},'4h':{m:240,bn:'4h',td:'4h'},'1D':{m:1440,bn:'1d',td:'1day'}};
 const isCrypto=s=>/USDT$/.test(s);
 const PFX='lumsnap-chartroom/v1/';
-const VER=15,CID=Math.random().toString(36).slice(2,10);
+const VER=16,CID=Math.random().toString(36).slice(2,10);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 
 let me={n:store.get('cr.name')||'',col:store.get('cr.col')||COLS[Math.floor(Math.random()*COLS.length)]};
@@ -473,7 +507,7 @@ function draw(){
   // drawings + people
   ctx.save();ctx.beginPath();ctx.rect(0,0,PW+AX,PH);ctx.clip();
   for(const [id,o] of others){if(id===ID||(id===AG&&!ind.ai))continue;const col=colOf(o),list=o.ds&&Array.isArray(o.ds[sym])?o.ds[sym]:[];for(const d of list.slice(0,120))if(okD(d))shape(d,col,.95)}
-  drawAiLevels();drawAlerts();drawPositions();drawPatternMarks();
+  drawAiLevels();drawAlerts();drawPositions();drawBotPos();drawPatternMarks();
   for(const d of M())shape(d,me.col,1);
   for(const [id,u] of users)if(id!==ID&&!(id===AG&&!ind.ai)&&(!u.s||u.s===sym)&&okD(u.w))shape(u.w,colOf(u),.6);
   if(wip)shape(wip,me.col,.7);
@@ -503,6 +537,7 @@ setInterval(()=>{if(code)sendPresence();const now=Date.now();let ch=false;for(co
 
 let stateLoaded=false,peopleKey='';
 function onMsg(topic,buf){
+  if(topic===BOTT()){try{onBotMsg(JSON.parse(buf.toString()))}catch(e){}return}
   if(!topic.startsWith(T()))return;
   const rest=topic.slice(T().length);let m=null;const txt=buf.toString();
   if(txt){try{m=JSON.parse(txt)}catch(e){return}}
@@ -544,7 +579,7 @@ function connect(c,isNew){
     const cl=window.mqtt.connect(url,{clientId:'cr_'+ID+'_'+Math.random().toString(36).slice(2,6),clean:true,keepalive:30,reconnectPeriod:3000,connectTimeout:8000,
       will:{topic:PFX+c+'/p/'+ID,payload:'{"left":1}',qos:0,retain:false}});
     cl.on('connect',()=>{if(!clients.includes(cl))return;updStatus();
-      cl.subscribe(PFX+c+'/#',{qos:0});
+      cl.subscribe(PFX+c+'/#',{qos:0});botSubscribe(cl);
       if(isNew){cl.publish(PFX+c+'/meta',JSON.stringify({sym,tf}),{qos:0,retain:true})}
       setTimeout(()=>{if(!clients.includes(cl))return;stateLoaded=true;sendState();sendPresence()},900);
       sendPresence()});
@@ -1057,7 +1092,7 @@ function patternSummary(){
     (list.length?'Am besten lief hier bisher: '+list.map(s=>PAT[s.k].n+' '+Math.round(s.wr)+' % Treffer, Ø '+pct(s.avg)).join('; ')+'.':'Noch kein Muster mit klar positiver Bilanz auf diesem Markt.')+' Details im Tab „Muster“. Keine Garantie.'}
 
 /* ---------- Seitenleiste ---------- */
-function openSide(tab){$('#side').hidden=false;for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-selected',String(b.dataset.tab===tab));$('#tabChat').hidden=tab!=='chat';$('#tabTrades').hidden=tab!=='trades';$('#tabPat').hidden=tab!=='pat';if(tab==='pat'){refreshPatterns(true);renderPatterns()}
+function openSide(tab){$('#side').hidden=false;for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-selected',String(b.dataset.tab===tab));$('#tabChat').hidden=tab!=='chat';$('#tabTrades').hidden=tab!=='trades';$('#tabPat').hidden=tab!=='pat';$('#tabBot').hidden=tab!=='bot';if(tab==='bot'){const o=[...$('#botSym').options].map(x=>x.value);if(o.includes(sym))$('#botSym').value=sym;if(BOTTF[tf])$('#botTf').value=tf;botPrice().then(renderBot);if(!bot)botFallback()}if(tab==='pat'){refreshPatterns(true);renderPatterns()}
   if(tab==='chat'){renderChat();setTimeout(()=>$('#msgIn').focus(),30)}else renderTrades();requestAnimationFrame(()=>resize())}
 $('#sideBtn').addEventListener('click',()=>{if($('#side').hidden)openSide('chat');else{$('#side').hidden=true;requestAnimationFrame(()=>resize())}});
 $('#sideX').addEventListener('click',()=>{$('#side').hidden=true;requestAnimationFrame(()=>resize())});
@@ -1075,6 +1110,84 @@ function syncTheme(){const d=isDark();$('#themeIco').innerHTML=d?SUN:MOON;$('#th
 $('#themeBtn').addEventListener('click',()=>{const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;store.set('cr.theme',t);syncTheme()});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncTheme);
 syncTheme();
+
+
+/* ---------- AI Auto-Trader (Paper-Trading, läuft auf GitHub Actions weiter) ---------- */
+const BOTFEE=0.001,BOTCAP=10000,BOTTF={'15m':1,'1h':1,'4h':1,'1D':1};
+let botId=store.get('cr.botid');if(!botId||!/^[a-z0-9]{12,32}$/.test(botId)){botId=(Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).replace(/[^a-z0-9]/g,'').slice(0,20);store.set('cr.botid',botId)}
+const BOTT=()=>PFX+'bots/'+botId+'/state';
+let bot=(()=>{try{return JSON.parse(store.get('cr.botcache'))}catch(e){return null}})(),botPx=null,botAnn=(()=>{try{return JSON.parse(store.get('cr.botann'))||{}}catch(e){return {}}})();
+function botNet(side,e,x){return side*(x-e)/e-2*BOTFEE}
+function botSubscribe(cl){try{cl.subscribe(BOTT(),{qos:1})}catch(e){}}
+function botPublish(){if(!bot)return;store.set('cr.botcache',JSON.stringify(bot));pub(BOTT(),bot,true);renderBot();dirty=true}
+function onBotMsg(m){if(!m||typeof m!=='object'||m.id!==botId)return;if(bot&&(m.rev||0)<(bot.rev||0))return;bot=m;store.set('cr.botcache',JSON.stringify(bot));botAnnounce();renderBot();dirty=true}
+async function botFallback(){try{const r=await fetch('https://raw.githubusercontent.com/AirFPV/chartroom/bot-state/bots/'+botId+'.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const m=await r.json();onBotMsg(m)}}catch(e){}}
+async function botKlines(s,t){for(const host of ['https://api.binance.com','https://data-api.binance.vision']){try{const r=await fetch(host+'/api/v3/klines?symbol='+s+'&interval='+TFS[t==='1D'?'1D':t].bn+'&limit=500',{cache:'no-store'});if(!r.ok)continue;const j=await r.json();if(Array.isArray(j)&&j.length)return j.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4]}))}catch(e){}}return null}
+async function botPrice(){if(!bot)return;if(bot.sym===sym&&live&&bars.length){botPx=curPx();return}
+  for(const host of ['https://api.binance.com','https://data-api.binance.vision']){try{const r=await fetch(host+'/api/v3/ticker/price?symbol='+bot.sym,{cache:'no-store'});if(r.ok){const j=await r.json();if(+j.price){botPx=+j.price;return}}}catch(e){}}}
+setInterval(async()=>{if(bot&&bot.status==='running'){await botPrice();renderBot();if(bot.sym===sym)dirty=true}},10000);
+function botStats(b,px){const tr=b.trades||[],w=tr.filter(t=>t.pnl>0).length;let eq=b.equity||BOTCAP;let open=null;
+  if(b.pos&&px){open=botNet(b.pos.side,b.pos.e,px);eq=eq*(1+open)}
+  return {n:tr.length,wr:tr.length?w/tr.length*100:0,eq,profit:eq-(b.capital||BOTCAP),pct:(eq/(b.capital||BOTCAP)-1)*100,open}}
+const chf=v=>(v<0?'−':v>0?'+':'')+Math.abs(v).toLocaleString('de-CH',{minimumFractionDigits:2,maximumFractionDigits:2})+' CHF';
+const pp=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(2)+' %';
+function cell(lbl,val,cls){const d=document.createElement('div');const s1=document.createElement('small');s1.textContent=lbl;const b1=document.createElement('b');b1.textContent=val;if(cls)b1.className=cls;d.append(s1,b1);return d}
+function renderBot(){
+  const run=bot&&bot.status==='running';$('#botSetup').hidden=!!run;$('#botRun').hidden=!run;
+  $('#botBtn').setAttribute('aria-pressed',String(!!run));$('#botBtn').lastChild.textContent=run?' Auto-Trader läuft':' Auto-Trader';
+  if(!bot){$('#botSum').hidden=true;return}
+  if(bot.sym===sym&&live&&bars.length)botPx=curPx();
+  const st=botStats(bot,botPx);
+  if(run){
+    const hd=$('#botHead');hd.replaceChildren();const dot=document.createElement('span');dot.className='live';const tx=document.createElement('span');
+    tx.textContent='Läuft · '+(SYMNAME[bot.sym]||bot.sym)+' · '+bot.tf+' · '+(bot.mode==='strong'?'nur starke Signale':'stark + schwach');hd.append(dot,tx);
+    const g=$('#botGrid');g.replaceChildren(cell('Profit',chf(st.profit),st.profit>=0?'pos':'neg'),cell('Rendite',pp(st.pct),st.pct>=0?'pos':'neg'),cell('WinRate',st.n?Math.round(st.wr)+' %':'–'),cell('Trades',String(st.n)));
+    const pb=$('#botPos');pb.replaceChildren();
+    if(bot.pos){const d=document.createElement('div');d.className='botpos';const o=st.open;d.style.background=o==null?'#4b5963':o>=0?'var(--up)':'var(--down)';
+      d.textContent='Offen: '+(bot.pos.side>0?'LONG':'SHORT')+' @ '+fmt(bot.pos.e)+(o!=null?' → '+pp(o*100):'')+' · Stopp '+fmt(bot.pos.sl)+' · Ziel '+fmt(bot.pos.tp);pb.append(d)}
+    else{const d=document.createElement('p');d.className='pt-note';d.textContent='Keine offene Position – wartet auf ein Signal.';pb.append(d)}
+    const ck=$('#botCheck'),age=bot.checked?Math.round((Date.now()-bot.checked)/60000):null;
+    ck.textContent=age==null?'Der Server übernimmt in den nächsten 5–15 Minuten (GitHub startet den Job regelmässig).':'Zuletzt vom Server geprüft: vor '+age+' Min.'+(age>30?' – GitHub ist gerade verspätet, der Bot holt verpasste Kerzen nach.':'');
+  }
+  const list=$('#botTrades');list.replaceChildren();
+  for(const t of (bot.trades||[]).slice(-12).reverse()){const r=document.createElement('div');r.className='row2';const a=document.createElement('span');
+    a.textContent=(t.side>0?'LONG ':'SHORT ')+fmt(t.e)+' → '+fmt(t.x)+' · '+t.why;const v=document.createElement('span');v.className='v '+(t.pnl>=0?'pos':'neg');v.textContent=pp(t.pnl*100);r.append(a,v);list.append(r)}
+  if(!(bot.trades||[]).length){const e=document.createElement('p');e.className='pt-note';e.textContent='Noch keine abgeschlossenen Trades.';list.append(e)}
+  const sm=$('#botSum');sm.hidden=bot.status!=='stopped';
+  if(bot.status==='stopped'){sm.replaceChildren();const c=document.createElement('div');c.className='botsum';
+    const h=document.createElement('div');h.style.cssText='font-size:13px;color:var(--mute)';h.textContent='Ergebnis der letzten Sitzung · '+(SYMNAME[bot.sym]||bot.sym)+' '+bot.tf;
+    const big=document.createElement('div');big.className='big '+(st.profit>=0?'pos':'neg');big.textContent=chf(st.profit);
+    const g=document.createElement('div');g.className='botgrid';g.append(cell('Rendite',pp(st.pct),st.pct>=0?'pos':'neg'),cell('WinRate',st.n?Math.round(st.wr)+' %':'–'),cell('Trades',String(st.n)),cell('Endkapital',(Math.abs(st.eq)).toLocaleString('de-CH',{minimumFractionDigits:2,maximumFractionDigits:2})+' CHF'));
+    const dur=bot.stoppedAt&&bot.start?Math.max(1,Math.round((bot.stoppedAt-bot.start)/60000)):null;const d2=document.createElement('p');d2.className='pt-note';d2.textContent=(dur?'Laufzeit: '+(dur>=120?Math.round(dur/60)+' Std.':dur+' Min.')+' · ':'')+'Spielgeld, Gebühren 0.1 % pro Seite eingerechnet.';
+    c.append(h,big,g,d2);sm.append(c)}
+}
+function botAnnounce(){if(!bot||!code)return;const k=bot.start;const a=botAnn[k]||{n:0,pos:''};const tr=bot.trades||[];
+  for(const t of tr.slice(a.n))chatSend('Auto-Trader: '+(t.side>0?'LONG':'SHORT')+' '+(SYMNAME[bot.sym]||bot.sym)+' geschlossen ('+t.why+') '+pp(t.pnl*100),{ai:1,s:bot.sym,src:'Auto-Trader'});
+  const pk=bot.pos?bot.pos.side+'|'+bot.pos.t:'';if(pk&&pk!==a.pos)chatSend('Auto-Trader: '+(bot.pos.side>0?'LONG':'SHORT')+' '+(SYMNAME[bot.sym]||bot.sym)+' '+bot.tf+' @ '+fmt(bot.pos.e)+' · Stopp '+fmt(bot.pos.sl)+' · Ziel '+fmt(bot.pos.tp),{ai:1,s:bot.sym,src:'Auto-Trader'});
+  botAnn[k]={n:tr.length,pos:pk};store.set('cr.botann',JSON.stringify(botAnn))}
+$('#botStart').addEventListener('click',async()=>{
+  if(!code){toast('Erstelle zuerst einen Raum');return}
+  if(!clients.some(c=>c.connected)){toast('Keine Live-Verbindung – bitte kurz warten');return}
+  const s=$('#botSym').value,t=$('#botTf').value,mode=$('#botMode').value;$('#botStart').disabled=true;$('#botStart').textContent='Starte …';
+  try{const all=await botKlines(s,t);if(!all||all.length<80)throw new Error('Kursdaten nicht erreichbar');
+    const bs=all.slice(0,-1),R=window.CR_CORE.detect(bs),i=bs.length-1,px=all[all.length-1].c;
+    const sg=MODEL&&MODEL.lr?window.CR_CORE.signal(MODEL,R,bs,i,'crypto',window.CR_CORE.tfGroup(t)):null;
+    bot={id:botId,owner:me.n,sym:s,tf:t,mode,status:'running',capital:BOTCAP,equity:BOTCAP,trades:[],pos:null,lastBar:bs[i].t,start:Date.now(),rev:(bot&&bot.rev||0)+1};
+    if(sg&&sg.dir&&(mode!=='strong'||sg.tier==='stark')){const at=sg.atr;bot.pos={side:sg.dir,e:px,t:bs[i].t,sl:px-sg.dir*window.CR_CORE.SL*at,tp:px+sg.dir*window.CR_CORE.TP*at,tier:sg.tier,p:+(sg.dir>0?sg.pL:sg.pS).toFixed(3)}}
+    botPx=px;botPublish();botAnnounce();toast(bot.pos?'Auto-Trader gestartet und gleich eingestiegen':'Auto-Trader gestartet – wartet auf ein Signal');
+  }catch(e){toast('Start nicht möglich: '+e.message)}
+  $('#botStart').disabled=false;$('#botStart').textContent='Auto-Trader starten'});
+$('#botStop').addEventListener('click',async()=>{
+  if(!bot)return;await botPrice();const px=botPx;
+  if(bot.pos&&px){const p=bot.pos,pnl=botNet(p.side,p.e,px);bot.trades.push({side:p.side,e:p.e,x:px,t0:p.t,t1:Date.now(),pnl:+pnl.toFixed(5),why:'Gestoppt',tier:p.tier||null});bot.equity=+(bot.equity*(1+pnl)).toFixed(2);bot.pos=null}
+  bot.status='stopped';bot.stoppedAt=Date.now();bot.rev=(bot.rev||0)+1;botPublish();botAnnounce();
+  const st=botStats(bot,null);chatSend('Auto-Trader gestoppt: '+chf(st.profit)+' ('+pp(st.pct)+') · WinRate '+(st.n?Math.round(st.wr)+' %':'–')+' · '+st.n+' Trades',{ai:1,s:bot.sym,src:'Auto-Trader'})});
+$('#botBtn').addEventListener('click',()=>{if(!$('#side').hidden&&!$('#tabBot').hidden){$('#side').hidden=true;requestAnimationFrame(()=>resize())}else openSide('bot')});
+function drawBotPos(){if(!bot||bot.status!=='running'||!bot.pos||bot.sym!==sym||!bars.length)return;const p=bot.pos,px=curPx(),r=botNet(p.side,p.e,px)*100,pc=r>=0?UP:DN,y=Y(p.e),x0=Math.max(0,XT(p.t/60000));
+  if(y<-20||y>PH+20)return;ctx.save();ctx.strokeStyle=pc;ctx.lineWidth=2;ctx.setLineDash([8,4]);ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(PW,y);ctx.stroke();ctx.setLineDash([2,4]);ctx.globalAlpha=.6;
+  for(const [v,c] of [[p.sl,DN],[p.tp,UP]]){const yy=Y(v);ctx.strokeStyle=c;ctx.beginPath();ctx.moveTo(x0,yy);ctx.lineTo(PW,yy);ctx.stroke()}ctx.globalAlpha=1;ctx.setLineDash([]);
+  const lbl='Auto-Trader '+(p.side>0?'LONG':'SHORT')+' '+pp(r);ctx.font="700 11px Manrope,sans-serif";const w=ctx.measureText(lbl).width+12,lx=Math.min(PW-w-4,Math.max(4,x0+10));ctx.fillStyle=pc;ctx.fillRect(lx,y+4,w,16);ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.fillText(lbl,lx+6,y+12);ctx.restore()}
+renderBot();
 
 /* ---------- chart toolbar ---------- */
 const symSel=$('#symSel');
