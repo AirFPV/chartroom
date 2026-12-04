@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chart Room – Modell-Training</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f8,#101519);--panel:light-dark(#fff,#161d22);--line:light-dark(#dde3e8,#232d34);--ink:light-dark(#0f1a20,#e8eef2);--mute:light-dark(#61717c,#8696a1);--up:#1fa38a;--down:#e5484d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;padding:24px;max-width:900px;margin:auto}
+h1{font-size:26px;margin:0 0 6px}p{color:var(--mute)}button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 16px;background:var(--ink);color:var(--panel);cursor:pointer}
+#log{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;font:12px/1.5 ui-monospace,monospace;height:260px;overflow:auto;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:12px}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}td.r{text-align:right;font-family:ui-monospace,monospace}
+.pos{color:var(--up)}.neg{color:var(--down)}
+</style>
+</head>
+<body>
+<h1>Modell-Training für den AI Co-Trader</h1>
+<p>Lädt echte historische Kurse (Krypto von Binance, Aktien über deinen Twelve-Data-Key falls vorhanden), sucht alle Muster, trainiert auf den ersten 70 % jeder Kursreihe und prüft auf den letzten 30 %, die das Modell nie gesehen hat.</p>
+<button id="go" type="button">Training starten</button> <button id="dl" type="button" hidden>model.json herunterladen</button>
+<h3>Ablauf</h3><div id="log"></div>
+<div id="out"></div>
+<script src="core.js"></script>
+<script>
+{
+const {PAT,H,MINN,detect,ctxAt,tfGroup,decide}=window.CR_CORE;
+const $=s=>document.querySelector(s);
+const st=window.__train={state:'idle',log:[],model:null,summary:null};
+function log(m){st.log.push(m);const l=$('#log');l.textContent+=m+'\n';l.scrollTop=l.scrollHeight}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const CRYPTO=['BTCUSDT','ETHUSDT','SOLUSDT','BNBUSDT','XRPUSDT','ADAUSDT','DOGEUSDT','AVAXUSDT','LINKUSDT','DOTUSDT','LTCUSDT','TRXUSDT'];
+const CTF=['15m','1h','4h','1d'];
+const STOCKS=['AAPL','TSLA','NVDA','MSFT','AMZN','META','GOOGL','SPY','QQQ','AMD','NFLX','JPM'];
+const STF=[['1h','1h'],['1day','1d']];
+async function binance(sym,iv,pages){
+  let out=[],end=null;
+  for(let p=0;p<pages;p++){let rows=null;
+    for(const host of ['https://api.binance.com','https://data-api.binance.vision']){
+      try{const r=await fetch(host+'/api/v3/klines?symbol='+sym+'&interval='+iv+'&limit=1000'+(end?'&endTime='+end:''));if(!r.ok)continue;rows=await r.json();break}catch(e){}}
+    if(!rows||!rows.length)break;
+    out=rows.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4]})).concat(out);end=+rows[0][0]-1;if(rows.length<1000)break}
+  return out}
+async function twelve(sym,iv,key){
+  const r=await fetch('https://api.twelvedata.com/time_series?symbol='+sym+'&interval='+iv+'&outputsize=5000&timezone=UTC&apikey='+encodeURIComponent(key));
+  const j=await r.json();if(!j||j.status!=='ok')throw new Error((j&&j.message)||'Fehler');
+  return j.values.map(v=>({t:Date.parse(String(v.datetime).length===10?v.datetime+'T00:00:00Z':String(v.datetime).replace(' ','T')+'Z'),o:+v.open,h:+v.high,l:+v.low,c:+v.close})).filter(b=>[b.o,b.h,b.l,b.c].every(Number.isFinite)).reverse()}
+function inc(obj,key,win,ret){const v=obj[key]||(obj[key]=[0,0,0]);v[0]++;if(win)v[1]++;v[2]+=ret}
+function addCells(cells,cls,tfg,k,tr,rb,win,ret){for(const key of [[cls,tfg,k,tr,rb],[cls,tfg,k,tr],[cls,k,tr,rb],[cls,k,tr],[cls,k],['*',k]])inc(cells,key.join('|'),win,ret)}
+// Lernt aus einer Liste von Reihen; part: 'train' (erste 70 %), 'all'
+function learn(series,part){
+  const cells={},base={};let occN=0;
+  for(const s of series){const R=s.R,n=R.n,cut=part==='train'?Math.floor(n*.7):n;
+    for(const o of R.occ){if(o.i+H>=cut)continue;const {tr,rb}=ctxAt(R,o.i),ret=PAT[o.k].d*(R.C[o.i+H]-R.C[o.i])/R.C[o.i]*100;addCells(cells,s.cls,s.tfg,o.k,tr,rb,ret>0,ret);occN++}
+    for(let i=50;i+H<cut;i+=2){const {tr,rb}=ctxAt(R,i),ret=(R.C[i+H]-R.C[i])/R.C[i]*100;inc(base,[s.cls,s.tfg,tr,rb].join('|'),ret>0,ret);inc(base,[s.cls,tr,rb].join('|'),ret>0,ret)}}
+  for(const v of Object.values(cells))v[2]=+v[2].toFixed(3);for(const v of Object.values(base))v[2]=+v[2].toFixed(3);
+  return {cells,base,occN}}
+// Prüft auf den letzten 30 % (nie gesehen)
+function evaluate(model,series){
+  const res={signals:0,hits:0,ret:0,occ:0,occWin:0,long:[0,0],short:[0,0],perPat:{}};
+  for(const s of series){const R=s.R,n=R.n,cut=Math.floor(n*.7);
+    for(const o of R.occ){if(o.i<cut||o.i+H>=n)continue;const r=PAT[o.k].d*(R.C[o.i+H]-R.C[o.i]);res.occ++;if(r>0)res.occWin++;
+      const pp=res.perPat[o.k]||(res.perPat[o.k]=[0,0]);pp[0]++;if(r>0)pp[1]++}
+    const seen=new Set();
+    for(const o of R.occ){if(o.i<cut||o.i+H>=n||seen.has(o.i))continue;seen.add(o.i);
+      const d=decide(model,s.cls,s.tfg,R,o.i);if(!d.dir)continue;const ret=d.dir*(R.C[o.i+H]-R.C[o.i])/R.C[o.i]*100;
+      res.signals++;if(ret>0)res.hits++;res.ret+=ret;const b=d.dir>0?res.long:res.short;b[0]++;if(ret>0)b[1]++}}
+  return res}
+async function run(){
+  st.state='running';$('#go').disabled=true;const series=[];let bars=0;
+  for(const sym of CRYPTO)for(const iv of CTF){const B=await binance(sym,iv,iv==='1d'?3:3);if(B.length<200){log('– '+sym+' '+iv+': zu wenig Daten');continue}
+    const R=detect(B);series.push({sym,iv,cls:'crypto',tfg:tfGroup(iv),R});bars+=B.length;log(sym+' '+iv+': '+B.length+' Kerzen, '+R.occ.length+' Muster');await sleep(120)}
+  let key='';try{key=localStorage.getItem('cr.tdkey')||''}catch(e){}
+  if(key){log('Aktien über Twelve Data (max. 8 Abfragen/Minute, bitte warten) …');let k=0;
+    for(const sym of STOCKS)for(const [iv,tf] of STF){if(k++&&k%7===0){log('  … Pause wegen Limit');await sleep(62000)}
+      try{const B=await twelve(sym,iv,key);if(B.length<200){log('– '+sym+' '+tf+': zu wenig Daten');continue}const R=detect(B);series.push({sym,iv:tf,cls:'stock',tfg:tfGroup(tf),R});bars+=B.length;log(sym+' '+tf+': '+B.length+' Kerzen, '+R.occ.length+' Muster')}
+      catch(e){log('– '+sym+' '+tf+': '+e.message)}}}
+  else log('Kein Twelve-Data-Key gefunden – Aktien werden übersprungen.');
+  const occTotal=series.reduce((a,s)=>a+s.R.occ.length,0);
+  log('\nTotal: '+series.length+' Kursreihen, '+bars+' Kerzen, '+occTotal+' Musterfunde.');
+  const tr=learn(series,'train');const trainModel={cells:tr.cells,base:tr.base,th:.55};
+  const ev=evaluate(trainModel,series);
+  log('Training (70 %): '+tr.occN+' Muster ausgewertet.');
+  log('Test (30 %, ungesehen): '+ev.occ+' Muster, davon liefen '+(ev.occWin/ev.occ*100).toFixed(1)+' % in Musterrichtung.');
+  log('Modell-Signale im Test: '+ev.signals+', Treffer '+(ev.hits/ev.signals*100).toFixed(1)+' %, Ø '+(ev.ret/ev.signals).toFixed(3)+' % pro Signal nach '+H+' Kerzen.');
+  log('  Kaufsignale: '+ev.long[0]+' (Treffer '+(ev.long[1]/ev.long[0]*100||0).toFixed(1)+' %) · Verkaufssignale: '+ev.short[0]+' (Treffer '+(ev.short[1]/ev.short[0]*100||0).toFixed(1)+' %)');
+  const all=learn(series,'all');
+  const perPat={};for(const [k,v] of Object.entries(ev.perPat))perPat[k]=v;
+  const model={v:1,trained:new Date().toISOString().slice(0,10),H,MINN,th:.55,series:series.length,bars,occ:occTotal,occTrained:all.occN,
+    markets:{crypto:CRYPTO,stocks:key?STOCKS:[]},tfs:{crypto:CTF,stocks:key?STF.map(x=>x[1]):[]},
+    test:{occ:ev.occ,occWin:ev.occWin,signals:ev.signals,hits:ev.hits,avgRet:+(ev.ret/ev.signals||0).toFixed(4),long:ev.long,short:ev.short,perPat},
+    cells:all.cells,base:all.base};
+  st.model=model;st.summary={series:series.length,bars,occ:occTotal,test:model.test};st.state='done';
+  renderTable(model);$('#dl').hidden=false;log('\nFertig. model.json ist bereit.');
+}
+function renderTable(m){
+  const rows=Object.keys(PAT).map(k=>{const c=m.cells['*|'+k]||[0,0,0],t=m.test.perPat[k]||[0,0];return {k,n:c[0],wr:c[0]?c[1]/c[0]*100:0,avg:c[0]?c[2]/c[0]:0,tn:t[0],twr:t[0]?t[1]/t[0]*100:0}}).sort((a,b)=>b.twr-a.twr);
+  const t=document.createElement('table');t.innerHTML='<tr><th>Muster</th><th>Fälle total</th><th>Treffer total</th><th>Ø nach '+H+' Kerzen</th><th>Treffer im Test</th></tr>';
+  for(const r of rows){const tr=document.createElement('tr');const cells=[PAT[r.k].n,r.n,r.wr.toFixed(1)+' %',(r.avg>=0?'+':'')+r.avg.toFixed(2)+' %',r.tn?r.twr.toFixed(1)+' % ('+r.tn+')':'–'];
+    cells.forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i)td.className='r';if(i===4&&r.tn)td.classList.add(r.twr>=52?'pos':r.twr<48?'neg':'');tr.append(td)});t.append(tr)}
+  $('#out').replaceChildren(t)}
+$('#go').addEventListener('click',()=>run().catch(e=>{log('Fehler: '+e.message);st.state='error'}));
+$('#dl').addEventListener('click',()=>{const b=new Blob([JSON.stringify(st.model)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='model.json';a.click()});
+}
+</script>
+</body>
+</html>
