@@ -1,0 +1,29 @@
+name: Grosses Training
+# Trainiert das Lernmodell auf jahrelangen Binance-Kursdaten und legt Modell + Bericht im Branch train-result ab.
+on:
+  push:
+    paths: ['bot/train.mjs', '.github/workflows/train.yml', 'train-request.txt']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: train
+  cancel-in-progress: true
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: node --max-old-space-size=12000 bot/train.mjs
+      - name: Ergebnis speichern
+        if: always()
+        run: |
+          mkdir -p out; cd out
+          git init -q; git checkout -q -b train-result
+          git config user.name "Training"; git config user.email "actions@users.noreply.github.com"
+          git add -A; git commit -q -m "Training $(date -u +%FT%TZ)" || exit 0
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:train-result
