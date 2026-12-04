@@ -359,7 +359,7 @@ const SYMNAME={AAPL:'Apple (AAPL)',TSLA:'Tesla (TSLA)',NVDA:'Nvidia (NVDA)',MSFT
 const TFS={'1m':{m:1,bn:'1m',td:'1min'},'5m':{m:5,bn:'5m',td:'5min'},'15m':{m:15,bn:'15m',td:'15min'},'1h':{m:60,bn:'1h',td:'1h'},'4h':{m:240,bn:'4h',td:'4h'},'1D':{m:1440,bn:'1d',td:'1day'}};
 const isCrypto=s=>/USDT$/.test(s);
 const PFX='lumsnap-chartroom/v1/';
-const VER=24,CID=Math.random().toString(36).slice(2,10);
+const VER=25,CID=Math.random().toString(36).slice(2,10);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 
 let me={n:store.get('cr.name')||'',col:store.get('cr.col')||COLS[Math.floor(Math.random()*COLS.length)]};
@@ -1209,7 +1209,7 @@ function renderBot(){
     else{const d=document.createElement('p');d.className='pt-note';d.textContent='Keine offene Position – wartet auf ein Signal.';pb.append(d)}
     renderRisk(st);
     const ck=$('#botCheck'),age=bot.checked?Math.round((Date.now()-bot.checked)/60000):null;
-    ck.textContent=age==null?'Der Server übernimmt in den nächsten 5–15 Minuten (GitHub startet den Job regelmässig).':'Zuletzt vom Server geprüft: vor '+age+' Min.'+(age>30?' – GitHub ist gerade verspätet, der Bot holt verpasste Kerzen nach.':'');
+    ck.textContent=age==null?(()=>{const m=TFS[bot.tf==='1D'?'1D':bot.tf].m*60000,nx=Math.ceil(Date.now()/m)*m;return 'Nächste Entscheidung bei Kerzenschluss um '+new Date(nx).toLocaleString('de-CH',{weekday:'short',hour:'2-digit',minute:'2-digit'})+'. Lass die Seite offen – der Server-Zeitplan von GitHub läuft noch nicht zuverlässig.'})():'Zuletzt vom Server geprüft: vor '+age+' Min.'+(age>30?' – GitHub ist gerade verspätet, der Bot holt verpasste Kerzen nach.':'');
   }
   const list=$('#botTrades');list.replaceChildren();
   for(const t of (bot.trades||[]).slice(-12).reverse()){const r=document.createElement('div');r.className='row2';const a=document.createElement('span');
