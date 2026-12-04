@@ -871,6 +871,7 @@ async function tradeAnswer(){
   else lines.push('Das trainierte Modell ist noch nicht geladen – Antwort nur aus der Marktlage.');
   if(d.dir){const stop=px-d.dir*1.5*atr,tgt=px+d.dir*2*atr;lines.push('Beispiel mit Risiko-Plan: Einstieg ~'+fmt(px)+', Stopp ~'+fmt(stop)+', Ziel ~'+fmt(tgt)+'.')}
   else lines.push('Ohne klares Muster ist es statistisch fast ein Münzwurf – besser auf ein Signal warten.');
+  if(!live)lines.push('Achtung: Das ist ein Demo-Kurs, keine echten Daten.');else if(Date.now()/60000-bars[n-1].t>TFS[tf].m+5)lines.push('Hinweis: Der Markt ist gerade geschlossen – das Signal bezieht sich auf die letzten Kurse.');
   lines.push('Keine Anlageberatung: Das ist Statistik aus der Vergangenheit, kein Versprechen.');
   chatSend(lines.join(' '),{ai:1,s:sym,src:MODEL?'Trainiertes Modell ('+thou(MODEL.occ)+' Muster)':'Marktlage'});
   if(d.dir){const t0=bars[i].t,t1=bars[i].t+TFS[tf].m*HZ,stop=px-d.dir*1.5*atr,tgt=px+d.dir*2*atr,ds=agDs();ds[sym]=[];agSave(ds);
