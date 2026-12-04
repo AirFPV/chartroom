@@ -158,10 +158,10 @@ function learn(st,model,now){
 function accept(sig,R,bars,i,st,model,lr){
   if(!sig||!sig.dir)return {ok:false,why:'Kein Signal'};
   if(st.mode==='strong'&&sig.tier!=='stark')return {ok:false,why:'Nur starke Signale eingestellt'};
-  if(lr&&lr.onlyStrong&&sig.tier!=='stark')return {ok:false,why:'Selbstlernen: nur starke Signale (nach Verlust)'};
+  if(lr&&lr.onlyStrong&&!st.fast&&sig.tier!=='stark')return {ok:false,why:'Selbstlernen: nur starke Signale (nach Verlust)'};
   if(lr&&lr.margin>0&&model&&model.lr){const p=sig.dir>0?sig.pL:sig.pS,th=sig.dir>0?model.lr.th.long:model.lr.th.short;if(p<th+lr.margin)return {ok:false,why:'Selbstlernen: Signal nicht sicher genug ('+Math.round(p*100)+' % < '+Math.round((th+lr.margin)*100)+' %)'}}
   const px=bars[i].c,ap=sig.atr/px;
-  if(2*RISK.fee>TP*ap/3)return {ok:false,why:'Bewegung zu klein – Gebühren würden zu viel vom Gewinn fressen'};
+  if(!st.fast&&2*RISK.fee>TP*ap/3)return {ok:false,why:'Bewegung zu klein – Gebühren würden zu viel vom Gewinn fressen'};
   const hist=[];for(let k=Math.max(1,i-100);k<i;k++)if(R.atr[k])hist.push(R.atr[k]/bars[k].c);
   if(hist.length>=30){hist.sort((a,b)=>a-b);const med=hist[hist.length>>1];if(ap>2.2*med)return {ok:false,why:'Markt gerade zu wild (Schwankung '+(ap/med).toFixed(1)+'× normal)'}}
   return {ok:true,why:''}}
