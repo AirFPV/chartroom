@@ -42,7 +42,8 @@ function detect(B){
     for(let k=Math.max(q2+K,q2+1);k<Math.min(n,q2+25);k++){if(dir>0?C[k]>neck:C[k]<neck){add(key,k,q1);break}if(dir>0?B[k].l<Math.min(p1,p2)-tol:B[k].h>Math.max(p1,p2)+tol)break}}};
   dbl(lows,'db',1);dbl(highs,'dt',-1);
   occ.sort((x,y)=>x.i-y.i);
-  return {C,m20,m50,rsi,atr,occ,n};
+  const byBar=new Array(n);for(const o of occ)(byBar[o.i]||(byBar[o.i]=[])).push(o.k);
+  return {C,m20,m50,rsi,atr,occ,n,byBar};
 }
 function ctxAt(R,i){const c=R.C[i],m20=R.m20[i],m50=R.m50[i],r=R.rsi[i];
   const tr=m50==null||m20==null?'side':(c>m50&&m20>m50?'up':(c<m50&&m20<m50?'down':'side'));
@@ -65,5 +66,37 @@ function decide(model,cls,tfg,R,i){
   const th=model&&model.th||.55;
   const dir=hasPat&&pUp>=th?1:hasPat&&pUp<=1-th?-1:0;
   return {pUp,dir,est,tr,rb,fresh,hasPat}}
-window.CR_CORE={PAT,H,MINN,detect,ctxAt,tfGroup,cell,decide};
+
+// ---------- Lernmodell: Merkmale, Trade-Ergebnis, Vorhersage ----------
+const PK=Object.keys(PAT);
+const FEATS=PK.map(k=>'pat_'+k).concat(['trend_up','trend_down','rsi','rsi_lt30','rsi_gt70','c_m20','m20_m50','ret5','ret20','to_high20','from_low20','atr_pct','body','wick_up','wick_dn','crypto','daily','pat_balance','bull_in_up','bear_in_down']);
+const clip=v=>Math.max(-10,Math.min(10,v));
+function featVec(R,B,i,cls,tfg){
+  const at=R.atr[i];if(!at||R.m50[i]==null||i<21)return null;
+  const c=R.C[i],x=[],has={};
+  for(let j=Math.max(0,i-2);j<=i;j++)if(R.byBar[j])for(const k of R.byBar[j])has[k]=1;
+  let bull=0,bear=0;for(const k of PK){x.push(has[k]?1:0);if(has[k]){if(PAT[k].d>0)bull++;else bear++}}
+  const {tr}=ctxAt(R,i),r=R.rsi[i];
+  x.push(tr==='up'?1:0,tr==='down'?1:0,r/100,r<30?1:0,r>70?1:0);
+  x.push(clip((c-R.m20[i])/at),clip((R.m20[i]-R.m50[i])/at),clip((c-R.C[i-5])/at),clip((c-R.C[i-20])/at));
+  let hh=-Infinity,ll=Infinity;for(let j=i-20;j<i;j++){if(B[j].h>hh)hh=B[j].h;if(B[j].l<ll)ll=B[j].l}
+  x.push(clip((hh-c)/at),clip((c-ll)/at),Math.min(10,at/c*100));
+  const b=B[i];x.push(clip((b.c-b.o)/at),clip((b.h-Math.max(b.o,b.c))/at),clip((Math.min(b.o,b.c)-b.l)/at));
+  x.push(cls==='crypto'?1:0,tfg==='day'?1:0,bull-bear,bull*(tr==='up'?1:0),bear*(tr==='down'?1:0));
+  return x}
+// Trade ab Schlusskurs i: Ziel 2 ATR, Stopp 1.5 ATR, max. 20 Kerzen. Stopp zählt zuerst, wenn beides in derselben Kerze.
+const TP=2,SL=1.5,MAXH=20;
+function outcome(B,R,i,dir){
+  const c=R.C[i],at=R.atr[i];if(!at||i+MAXH>=B.length)return null;const tp=c+dir*TP*at,sl=c-dir*SL*at;
+  for(let j=i+1;j<=i+MAXH;j++){const b=B[j];if(dir>0?b.l<=sl:b.h>=sl)return {win:0,R:-1};if(dir>0?b.h>=tp:b.l<=tp)return {win:1,R:TP/SL}}
+  return {win:0,R:dir*(R.C[i+MAXH]-c)/(SL*at)}}
+function predict(m,x){let z=m.b;for(let k=0;k<x.length;k++)z+=m.w[k]*(x[k]-m.mu[k])/(m.sd[k]||1);return 1/(1+Math.exp(-z))}
+function signal(model,R,B,i,cls,tfg){
+  if(!model||!model.lr)return null;const x=featVec(R,B,i,cls,tfg);if(!x)return null;
+  const lr=model.lr,pL=predict(lr.long,x),pS=predict(lr.short,x);let dir=0;
+  if(pL>=lr.th.long&&pL>=pS)dir=1;else if(pS>=lr.th.short&&pS>pL)dir=-1;
+  const c=R.C[i],at=R.atr[i];
+  return {pL,pS,dir,x,entry:c,stop:dir?c-dir*SL*at:null,target:dir?c+dir*TP*at:null,atr:at}}
+
+window.CR_CORE={PAT,H,MINN,detect,ctxAt,tfGroup,cell,decide,PK,FEATS,featVec,outcome,predict,signal,TP,SL,MAXH};
 })();

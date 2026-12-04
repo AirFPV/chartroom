@@ -22,7 +22,7 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin-top:12px}td,th{p
 <script src="core.js"></script>
 <script>
 {
-const {PAT,H,MINN,detect,ctxAt,tfGroup,decide}=window.CR_CORE;
+const {PAT,H,MINN,detect,ctxAt,tfGroup,decide,FEATS,featVec,outcome,predict,MAXH,TP,SL}=window.CR_CORE;
 const $=s=>document.querySelector(s);
 const st=window.__train={state:'idle',log:[],model:null,summary:null};
 function log(m){st.log.push(m);const l=$('#log');l.textContent+=m+'\n';l.scrollTop=l.scrollHeight}
@@ -64,14 +64,70 @@ function evaluate(model,series){
       const d=decide(model,s.cls,s.tfg,R,o.i);if(!d.dir)continue;const ret=d.dir*(R.C[o.i+H]-R.C[o.i])/R.C[o.i]*100;
       res.signals++;if(ret>0)res.hits++;res.ret+=ret;const b=d.dir>0?res.long:res.short;b[0]++;if(ret>0)b[1]++}}
   return res}
+
+// ---------- Lernmodell (logistische Regression) auf echten Trades ----------
+function buildSets(series){
+  const sets={train:[],val:[],test:[]};
+  for(const s of series){const R=s.R,B=s.B,n=R.n,b1=Math.floor(n*.6),b2=Math.floor(n*.8);
+    for(let i=60;i+MAXH<n;i+=2){
+      const part=i+MAXH<b1?'train':(i>=b1&&i+MAXH<b2)?'val':i>=b2?'test':null;if(!part)continue;
+      const x=featVec(R,B,i,s.cls,s.tfg);if(!x)continue;const oL=outcome(B,R,i,1),oS=outcome(B,R,i,-1);if(!oL||!oS)continue;
+      const ks=[];for(let j=i-2;j<=i;j++)if(R.byBar[j])ks.push(...R.byBar[j]);
+      sets[part].push({x,oL,oS,ks})}}
+  return sets}
+async function fitLR(set,key){
+  const N=set.length,d=set[0].x.length,mu=new Array(d).fill(0),sd=new Array(d).fill(0);
+  for(const s of set)for(let k=0;k<d;k++)mu[k]+=s.x[k]/N;
+  for(const s of set)for(let k=0;k<d;k++)sd[k]+=(s.x[k]-mu[k])**2/N;for(let k=0;k<d;k++)sd[k]=Math.sqrt(sd[k])||1;
+  const w=new Array(d).fill(0);let b=0;const mw=new Array(d).fill(0),vw=new Array(d).fill(0);let mb=0,vb=0,t=0;
+  const lr=.01,b1=.9,b2=.999,eps=1e-8,l2=1e-4,BS=512,idx=[...Array(N).keys()];
+  for(let ep=0;ep<8;ep++){
+    for(let i=N-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
+    for(let st=0;st<N;st+=BS){const gw=new Array(d).fill(0);let gb=0,m=0;
+      for(let q=st;q<Math.min(N,st+BS);q++){const s=set[idx[q]];let z=b;for(let k=0;k<d;k++)z+=w[k]*(s.x[k]-mu[k])/sd[k];
+        const p=1/(1+Math.exp(-z)),e=p-s[key].win;for(let k=0;k<d;k++)gw[k]+=e*(s.x[k]-mu[k])/sd[k];gb+=e;m++}
+      t++;for(let k=0;k<d;k++){const g=gw[k]/m+l2*w[k];mw[k]=b1*mw[k]+(1-b1)*g;vw[k]=b2*vw[k]+(1-b2)*g*g;w[k]-=lr*(mw[k]/(1-b1**t))/(Math.sqrt(vw[k]/(1-b2**t))+eps)}
+      const g=gb/m;mb=b1*mb+(1-b1)*g;vb=b2*vb+(1-b2)*g*g;b-=lr*(mb/(1-b1**t))/(Math.sqrt(vb/(1-b2**t))+eps)}
+    await sleep(0)}
+  const r=v=>+v.toFixed(5);return {w:w.map(r),b:r(b),mu:mu.map(r),sd:sd.map(r)}}
+function applyRule(m,th,s){const pL=predict(m.long,s.x),pS=predict(m.short,s.x);if(pL>=th.long&&pL>=pS)return 1;if(pS>=th.short&&pS>pL)return -1;return 0}
+function score(m,th,set){const r={n:0,w:0,R:0,long:[0,0,0],short:[0,0,0]};
+  for(const s of set){const d=applyRule(m,th,s);if(!d)continue;const o=d>0?s.oL:s.oS;r.n++;r.w+=o.win;r.R+=o.R;const b=d>0?r.long:r.short;b[0]++;b[1]+=o.win;b[2]+=o.R}
+  return r}
+function pickTh(m,val){
+  const pL=val.map(s=>predict(m.long,s.x)),pS=val.map(s=>predict(m.short,s.x)),minN=Math.max(150,Math.round(val.length*.004));
+  const best=(p,key)=>{let bt=1.01,bR=0;for(let th=.30;th<=.80;th+=.01){let n=0,R=0;for(let i=0;i<val.length;i++)if(p[i]>=th){n++;R+=val[i][key].R}
+      if(n>=minN&&R/n>.03&&R>bR){bR=R;bt=+th.toFixed(2)}}return bt};
+  return {long:best(pL,'oL'),short:best(pS,'oS')}}
+async function trainLR(series){
+  log('\nLernmodell: erstelle Trainingsbeispiele aus jeder 2. Kerze …');await sleep(0);
+  const sets=buildSets(series);log('Beispiele: Training '+sets.train.length+' · Validierung '+sets.val.length+' · Test '+sets.test.length);
+  const base=k=>{const a=sets.train.reduce((s,x)=>s+x[k].win,0)/sets.train.length;return (a*100).toFixed(1)};
+  log('Grundrate Ziel vor Stopp (Training): Long '+base('oL')+' %, Short '+base('oS')+' % (Break-even bei 42.9 %)');
+  log('Trainiere Long-Modell …');const long=await fitLR(sets.train,'oL');log('Trainiere Short-Modell …');const short=await fitLR(sets.train,'oS');
+  const m={long,short};const th=pickTh(m,sets.val);log('Schwellen (auf Validierung gewählt): Long '+th.long+' · Short '+th.short);
+  const v=score(m,th,sets.val),t=score(m,th,sets.test);
+  const f=r=>r.n?r.n+' Signale, Treffer '+(r.w/r.n*100).toFixed(1)+' %, Ø '+(r.R/r.n).toFixed(3)+' R':'keine Signale';
+  log('Validierung: '+f(v));log('TEST (nie gesehen): '+f(t));
+  log('  Long: '+(t.long[0]?t.long[0]+' / '+(t.long[1]/t.long[0]*100).toFixed(1)+' % / Ø '+(t.long[2]/t.long[0]).toFixed(3)+' R':'–')+' · Short: '+(t.short[0]?t.short[0]+' / '+(t.short[1]/t.short[0]*100).toFixed(1)+' % / Ø '+(t.short[2]/t.short[0]).toFixed(3)+' R':'–'));
+  const bl={n:0,w:0,R:0},bs={n:0,w:0,R:0};for(const s of sets.test){bl.n++;bl.w+=s.oL.win;bl.R+=s.oL.R;bs.n++;bs.w+=s.oS.win;bs.R+=s.oS.R}
+  log('Vergleich ohne Modell (jede Kerze traden): Long Ø '+(bl.R/bl.n).toFixed(3)+' R, Short Ø '+(bs.R/bs.n).toFixed(3)+' R');
+  // Muster als Trade in Musterrichtung, auf Testdaten
+  const patTrade={},patModel={};
+  for(const s of sets.test){const d=applyRule(m,th,s);for(const k of new Set(s.ks)){const dir=PAT[k].d,o=dir>0?s.oL:s.oS;
+    const a=patTrade[k]||(patTrade[k]=[0,0,0]);a[0]++;a[1]+=o.win;a[2]+=o.R;
+    if(d===dir){const b=patModel[k]||(patModel[k]=[0,0,0]);b[0]++;b[1]+=o.win;b[2]+=o.R}}}
+  for(const o of [patTrade,patModel])for(const k in o)o[k][2]=+o[k][2].toFixed(2);
+  return {lr:{feats:FEATS,long,short,th,TP,SL,MAXH},tradeTest:{val:{n:v.n,w:v.w,R:+v.R.toFixed(2)},test:{n:t.n,w:t.w,R:+t.R.toFixed(2),long:t.long.map(x=>+x.toFixed(2)),short:t.short.map(x=>+x.toFixed(2))},baseLongR:+(bl.R/bl.n).toFixed(4),baseShortR:+(bs.R/bs.n).toFixed(4),samples:{train:sets.train.length,val:sets.val.length,test:sets.test.length}},patTrade,patModel}}
+
 async function run(){
   st.state='running';$('#go').disabled=true;const series=[];let bars=0;
   for(const sym of CRYPTO)for(const iv of CTF){const B=await binance(sym,iv,iv==='1d'?3:3);if(B.length<200){log('– '+sym+' '+iv+': zu wenig Daten');continue}
-    const R=detect(B);series.push({sym,iv,cls:'crypto',tfg:tfGroup(iv),R});bars+=B.length;log(sym+' '+iv+': '+B.length+' Kerzen, '+R.occ.length+' Muster');await sleep(120)}
+    const R=detect(B);series.push({sym,iv,cls:'crypto',tfg:tfGroup(iv),R,B});bars+=B.length;log(sym+' '+iv+': '+B.length+' Kerzen, '+R.occ.length+' Muster');await sleep(120)}
   let key='';try{key=localStorage.getItem('cr.tdkey')||''}catch(e){}
   if(key){log('Aktien über Twelve Data (max. 8 Abfragen/Minute, bitte warten) …');let k=0;
     for(const sym of STOCKS)for(const [iv,tf] of STF){if(k++&&k%7===0){log('  … Pause wegen Limit');await sleep(62000)}
-      try{const B=await twelve(sym,iv,key);if(B.length<200){log('– '+sym+' '+tf+': zu wenig Daten');continue}const R=detect(B);series.push({sym,iv:tf,cls:'stock',tfg:tfGroup(tf),R});bars+=B.length;log(sym+' '+tf+': '+B.length+' Kerzen, '+R.occ.length+' Muster')}
+      try{const B=await twelve(sym,iv,key);if(B.length<200){log('– '+sym+' '+tf+': zu wenig Daten');continue}const R=detect(B);series.push({sym,iv:tf,cls:'stock',tfg:tfGroup(tf),R,B});bars+=B.length;log(sym+' '+tf+': '+B.length+' Kerzen, '+R.occ.length+' Muster')}
       catch(e){log('– '+sym+' '+tf+': '+e.message)}}}
   else log('Kein Twelve-Data-Key gefunden – Aktien werden übersprungen.');
   const occTotal=series.reduce((a,s)=>a+s.R.occ.length,0);
@@ -88,6 +144,7 @@ async function run(){
     markets:{crypto:CRYPTO,stocks:key?STOCKS:[]},tfs:{crypto:CTF,stocks:key?STF.map(x=>x[1]):[]},
     test:{occ:ev.occ,occWin:ev.occWin,signals:ev.signals,hits:ev.hits,avgRet:+(ev.ret/ev.signals||0).toFixed(4),long:ev.long,short:ev.short,perPat},
     cells:all.cells,base:all.base};
+  Object.assign(model,await trainLR(series));
   st.model=model;st.summary={series:series.length,bars,occ:occTotal,test:model.test};st.state='done';
   renderTable(model);$('#dl').hidden=false;log('\nFertig. model.json ist bereit.');
 }
