@@ -94,14 +94,15 @@ function applyRule(m,th,s){const pL=predict(m.long,s.x),pS=predict(m.short,s.x);
 function score(m,th,set){const r={n:0,w:0,R:0,long:[0,0,0],short:[0,0,0]};
   for(const s of set){const d=applyRule(m,th,s);if(!d)continue;const o=d>0?s.oL:s.oS;r.n++;r.w+=o.win;r.R+=o.R;const b=d>0?r.long:r.short;b[0]++;b[1]+=o.win;b[2]+=o.R}
   return r}
+// Strenge Auswahl: nur die stärksten Situationen. Ziel = Ø R × Wurzel(Anzahl), mind. 1.5 % der Validierungs-Kerzen, max. 12 %.
 function pickTh(m,val){
-  const pL=val.map(s=>predict(m.long,s.x)),pS=val.map(s=>predict(m.short,s.x)),minN=Math.max(150,Math.round(val.length*.004));
-  const best=(p,key)=>{let bt=1.01,bR=0;for(let th=.30;th<=.80;th+=.01){let n=0,R=0;for(let i=0;i<val.length;i++)if(p[i]>=th){n++;R+=val[i][key].R}
-      if(n>=minN&&R/n>.03&&R>bR){bR=R;bt=+th.toFixed(2)}}return bt};
+  const pL=val.map(s=>predict(m.long,s.x)),pS=val.map(s=>predict(m.short,s.x)),minN=Math.max(300,Math.round(val.length*.015)),maxN=Math.round(val.length*.12);
+  const best=(p,key)=>{let bt=1.01,bS=0;for(let th=.30;th<=.90;th+=.005){let n=0,R=0;for(let i=0;i<val.length;i++)if(p[i]>=th){n++;R+=val[i][key].R}
+      if(n<minN||n>maxN)continue;const avg=R/n,sc=avg*Math.sqrt(n);if(avg>.08&&sc>bS){bS=sc;bt=+th.toFixed(3)}}return bt};
   return {long:best(pL,'oL'),short:best(pS,'oS')}}
 async function trainLR(series){
   log('\nLernmodell: erstelle Trainingsbeispiele aus jeder 2. Kerze …');await sleep(0);
-  const sets=buildSets(series);log('Beispiele: Training '+sets.train.length+' · Validierung '+sets.val.length+' · Test '+sets.test.length);
+  const sets=buildSets(series);window.__sets=sets;log('Beispiele: Training '+sets.train.length+' · Validierung '+sets.val.length+' · Test '+sets.test.length);
   const base=k=>{const a=sets.train.reduce((s,x)=>s+x[k].win,0)/sets.train.length;return (a*100).toFixed(1)};
   log('Grundrate Ziel vor Stopp (Training): Long '+base('oL')+' %, Short '+base('oS')+' % (Break-even bei 42.9 %)');
   log('Trainiere Long-Modell …');const long=await fitLR(sets.train,'oL');log('Trainiere Short-Modell …');const short=await fitLR(sets.train,'oS');
