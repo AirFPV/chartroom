@@ -177,6 +177,7 @@ button{font:inherit;color:inherit}
         <p class="pt-note" id="botCheck"></p>
       </div>
       <div id="botSum" hidden></div>
+      <button type="button" class="resetbtn" data-reset>Geld zurücksetzen</button>
     </section>
     <section id="tabPat" class="pane" hidden>
       <div class="pt-note" id="patHead" style="margin:0 0 8px"></div>
@@ -191,6 +192,7 @@ button{font:inherit;color:inherit}
       <h3>Rangliste im Raum</h3>
       <div id="board"></div>
       <p class="pt-note">Nur Spielgeld: Jeder Trade zählt in Prozent. Long/Short oben in der Chart-Leiste.</p>
+      <button type="button" class="resetbtn" data-reset>Geld zurücksetzen</button>
     </section>
   </aside>
 </main>
@@ -237,6 +239,8 @@ button{font:inherit;color:inherit}
 .botgrid small{display:block;font-size:11px;color:var(--mute)}
 .botgrid b{font:500 18px 'JetBrains Mono',monospace;white-space:nowrap}
 .botpos{margin-top:10px;border-radius:10px;padding:10px;color:#fff;font-size:13px;font-weight:700}
+.resetbtn{width:100%;min-height:44px;margin-top:16px;border:1px solid var(--down);background:transparent;color:var(--down);border-radius:12px;font-weight:800;cursor:pointer}
+.resetbtn.arm{background:var(--down);color:#fff}
 .botsum{background:var(--bg);border-radius:12px;padding:14px;margin-top:10px}
 .botsum .big{font:500 30px 'JetBrains Mono',monospace}
 #tabPat{overflow-y:auto}
@@ -320,7 +324,7 @@ const SYMNAME={AAPL:'Apple (AAPL)',TSLA:'Tesla (TSLA)',NVDA:'Nvidia (NVDA)',MSFT
 const TFS={'1m':{m:1,bn:'1m',td:'1min'},'5m':{m:5,bn:'5m',td:'5min'},'15m':{m:15,bn:'15m',td:'15min'},'1h':{m:60,bn:'1h',td:'1h'},'4h':{m:240,bn:'4h',td:'4h'},'1D':{m:1440,bn:'1d',td:'1day'}};
 const isCrypto=s=>/USDT$/.test(s);
 const PFX='lumsnap-chartroom/v1/';
-const VER=16,CID=Math.random().toString(36).slice(2,10);
+const VER=17,CID=Math.random().toString(36).slice(2,10);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 
 let me={n:store.get('cr.name')||'',col:store.get('cr.col')||COLS[Math.floor(Math.random()*COLS.length)]};
@@ -1153,7 +1157,7 @@ function renderBot(){
   for(const t of (bot.trades||[]).slice(-12).reverse()){const r=document.createElement('div');r.className='row2';const a=document.createElement('span');
     a.textContent=(t.side>0?'LONG ':'SHORT ')+fmt(t.e)+' → '+fmt(t.x)+' · '+t.why;const v=document.createElement('span');v.className='v '+(t.pnl>=0?'pos':'neg');v.textContent=pp(t.pnl*100);r.append(a,v);list.append(r)}
   if(!(bot.trades||[]).length){const e=document.createElement('p');e.className='pt-note';e.textContent='Noch keine abgeschlossenen Trades.';list.append(e)}
-  const sm=$('#botSum');sm.hidden=bot.status!=='stopped';
+  const sm=$('#botSum');sm.hidden=bot.status!=='stopped';if(bot.status==='reset'){$('#botTrades').replaceChildren()}
   if(bot.status==='stopped'){sm.replaceChildren();const c=document.createElement('div');c.className='botsum';
     const h=document.createElement('div');h.style.cssText='font-size:13px;color:var(--mute)';h.textContent='Ergebnis der letzten Sitzung · '+(SYMNAME[bot.sym]||bot.sym)+' '+bot.tf;
     const big=document.createElement('div');big.className='big '+(st.profit>=0?'pos':'neg');big.textContent=chf(st.profit);
@@ -1188,6 +1192,19 @@ function drawBotPos(){if(!bot||bot.status!=='running'||!bot.pos||bot.sym!==sym||
   for(const [v,c] of [[p.sl,DN],[p.tp,UP]]){const yy=Y(v);ctx.strokeStyle=c;ctx.beginPath();ctx.moveTo(x0,yy);ctx.lineTo(PW,yy);ctx.stroke()}ctx.globalAlpha=1;ctx.setLineDash([]);
   const lbl='Auto-Trader '+(p.side>0?'LONG':'SHORT')+' '+pp(r);ctx.font="700 11px Manrope,sans-serif";const w=ctx.measureText(lbl).width+12,lx=Math.min(PW-w-4,Math.max(4,x0+10));ctx.fillStyle=pc;ctx.fillRect(lx,y+4,w,16);ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.fillText(lbl,lx+6,y+12);ctx.restore()}
 renderBot();
+
+
+/* ---------- Alles Geld zurücksetzen (Paper-Trading + Auto-Trader) ---------- */
+let resetT=null;
+for(const b of document.querySelectorAll('[data-reset]'))b.addEventListener('click',()=>{
+  if(!b.classList.contains('arm')){for(const x of document.querySelectorAll('[data-reset]')){x.classList.add('arm');x.textContent='Wirklich alles zurücksetzen? Nochmals tippen'}
+    clearTimeout(resetT);resetT=setTimeout(()=>{for(const x of document.querySelectorAll('[data-reset]')){x.classList.remove('arm');x.textContent='Geld zurücksetzen'}},4000);return}
+  clearTimeout(resetT);for(const x of document.querySelectorAll('[data-reset]')){x.classList.remove('arm');x.textContent='Geld zurücksetzen'}
+  ptr={o:{},c:[]};savePt();
+  bot={id:botId,status:'reset',capital:BOTCAP,equity:BOTCAP,trades:[],pos:null,rev:(bot&&bot.rev||0)+1,resetAt:Date.now()};botPublish();
+  renderTrades();renderBot();dirty=true;toast('Zurückgesetzt: 10’000 CHF Spielgeld, keine Trades');
+  if(code)chatSend('hat sein Spielgeld zurückgesetzt.',{tr:1});
+});
 
 /* ---------- chart toolbar ---------- */
 const symSel=$('#symSel');
