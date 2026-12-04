@@ -270,7 +270,7 @@ button{font:inherit;color:inherit}
   <small id="shareNote">Wer den Link öffnet, landet direkt in deinem Raum.</small>
 </div>
 
-<script src="core.js?v=9"></script>
+<script src="core.js?v=12"></script>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
 {
@@ -284,7 +284,7 @@ const SYMNAME={AAPL:'Apple (AAPL)',TSLA:'Tesla (TSLA)',NVDA:'Nvidia (NVDA)',MSFT
 const TFS={'1m':{m:1,bn:'1m',td:'1min'},'5m':{m:5,bn:'5m',td:'5min'},'15m':{m:15,bn:'15m',td:'15min'},'1h':{m:60,bn:'1h',td:'1h'},'4h':{m:240,bn:'4h',td:'4h'},'1D':{m:1440,bn:'1d',td:'1day'}};
 const isCrypto=s=>/USDT$/.test(s);
 const PFX='lumsnap-chartroom/v1/';
-const VER=11,CID=Math.random().toString(36).slice(2,10);
+const VER=12,CID=Math.random().toString(36).slice(2,10);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 
 let me={n:store.get('cr.name')||'',col:store.get('cr.col')||COLS[Math.floor(Math.random()*COLS.length)]};
@@ -883,15 +883,16 @@ function reasons(s){
   if(s.kind!=='lr'||!s.dir)return [];const m=s.dir>0?MODEL.lr.long:MODEL.lr.short,F=MODEL.lr.feats,out=[];
   for(let k=0;k<F.length;k++){const f=F[k];if(f.startsWith('pat_')&&!s.x[k])continue;if(f==='crypto'||f==='daily')continue;const c=m.w[k]*(s.x[k]-m.mu[k])/(m.sd[k]||1);if(c>.05)out.push({c,t:f.startsWith('pat_')?PAT[f.slice(4)].n:FNAME[f]||f})}
   return out.sort((a,b)=>b.c-a.c).slice(0,3).map(o=>o.t)}
+function tierOf(s){const t=MODEL&&MODEL.tiers;if(!t||!s.tier)return null;return t[s.tier==='stark'?'strong':'weak']}
 function testOf(dir){const t=MODEL&&MODEL.tradeTest&&MODEL.tradeTest.test;if(!t)return null;const a=dir>0?t.long:dir<0?t.short:null;
   const v=a&&a[0]?{n:a[0],w:a[1],R:a[2]}:t.n?{n:t.n,w:t.w,R:t.R}:null;return v&&{n:v.n,hit:Math.round(v.w/v.n*100),avg:v.R/v.n}}
 const rs=v=>(v>=0?'+':'')+v.toFixed(2)+' R';
 function agSignal(){
   const s=smart();if(!s)return null;const i=s.i;
   if(s.dir){const p=Math.round((s.dir>0?s.pL:s.pS)*100),t=testOf(s.dir);
-    ag.say=s.dir>0?'KAUFEN':'VERKAUFEN';ag.sk=s.dir>0?'b':'s';
-    ag.sub='Einstieg '+fmt(s.entry)+' · Stopp '+fmt(s.stop)+' · Ziel '+fmt(s.target)+'|Chance Ziel vor Stopp: '+p+' % (Gewinn ab '+BE+' %)'+(t?'|Im Test: '+t.hit+' % Treffer · Ø '+rs(t.avg)+' pro Trade':'')}
-  else{ag.say='KEIN TRADE';ag.sk='n';ag.sub=s.kind==='lr'?'Kein Vorteil erkannt – abwarten|Long '+Math.round(s.pL*100)+' % · Short '+Math.round(s.pS*100)+' % (Gewinn ab '+BE+' %)':'Kein Vorteil erkannt – abwarten|Kurs steigt mit '+Math.round(s.pL*100)+' %'}
+    const tr=tierOf(s);ag.say=(s.dir>0?'KAUFEN':'VERKAUFEN')+(s.tier?' · '+s.tier:'');ag.sk=s.dir>0?'b':'s';
+    ag.sub='Einstieg '+fmt(s.entry)+' · Stopp '+fmt(s.stop)+' · Ziel '+fmt(s.target)+'|Chance Ziel vor Stopp: '+p+' % (Gewinn ab '+BE+' %)'+(tr?'|Im Test ('+s.tier+'): '+Math.round(tr.hit)+' % Treffer · Ø '+rs(tr.avgR)+' pro Trade':t?'|Im Test: '+t.hit+' % Treffer · Ø '+rs(t.avg)+' pro Trade':'')}
+  else{ag.say='ABWARTEN';ag.sk='n';ag.sub=s.kind==='lr'?'Kein Vorteil erkannt – abwarten|Long '+Math.round(s.pL*100)+' % · Short '+Math.round(s.pS*100)+' % (Gewinn ab '+BE+' %)':'Kein Vorteil erkannt – abwarten|Kurs steigt mit '+Math.round(s.pL*100)+' %'}
   if(!live)ag.sub+='|Achtung: Demo-Kurs';else if(Date.now()/60000-bars[i].t>TFS[tf].m+5)ag.sub+='|Markt geschlossen – letzte Kurse';
   ag.sigOn=true;ag.sigKey=sym+'|'+tf+'|'+bars[i].t;ag.lastDir=s.dir;agIdle();agPub();dirty=true;return s}
 // Beste Muster der letzten 40 Kerzen einzeichnen (bewertet mit Testdaten des Modells)
@@ -922,12 +923,12 @@ async function tradeAnswer(){
   const best=await agDrawBest(d2,l2);await agDrawPlan(s,d2,l2);
   const lines=[];
   if(s.dir){const p=Math.round((s.dir>0?s.pL:s.pS)*100),t=testOf(s.dir),why=reasons(s);
-    lines.push('Klares Signal: '+(s.dir>0?'KAUFEN (Long)':'VERKAUFEN (Short)')+' bei '+fmt(s.entry)+'.');
+    lines.push('Signal: '+(s.dir>0?'KAUFEN (Long)':'VERKAUFEN (Short)')+(s.tier?' – '+s.tier.toUpperCase():'')+' bei '+fmt(s.entry)+'.');
     lines.push('Plan: Stopp '+fmt(s.stop)+', Ziel '+fmt(s.target)+', höchstens '+window.CR_CORE.MAXH+' Kerzen halten (Chance/Risiko 1.33 : 1).');
     lines.push('Das Lernmodell schätzt '+p+' % Chance, dass das Ziel vor dem Stopp kommt – ab '+BE+' % lohnt es sich.');
     if(why.length)lines.push('Hauptgründe: '+why.join(', ')+'.');
-    if(t)lines.push('Im Test auf ungesehenen Daten: '+t.hit+' % Treffer, Ø '+rs(t.avg)+' pro Trade ('+thou(t.n)+' Trades).')}
-  else{lines.push('Klares Signal: KEIN TRADE.');lines.push((s.kind==='lr'?'Weder Long ('+Math.round(s.pL*100)+' %) noch Short ('+Math.round(s.pS*100)+' %) erreicht die geprüfte Schwelle des Modells.':'Kein Muster mit klarem Vorteil.')+' Abwarten ist hier die beste Entscheidung – ich melde mich, sobald ein Signal kommt.')}
+    const tr=tierOf(s);if(tr)lines.push('So liefen '+s.tier+'e Signale im Test auf ungesehenen Daten: '+Math.round(tr.hit)+' % Treffer, Ø '+rs(tr.avgR)+' pro Trade.');else if(t)lines.push('Im Test auf ungesehenen Daten: '+t.hit+' % Treffer, Ø '+rs(t.avg)+' pro Trade ('+thou(t.n)+' Trades).')}
+  else{lines.push('Signal: ABWARTEN.');lines.push((s.kind==='lr'?'Long ('+Math.round(s.pL*100)+' %) und Short ('+Math.round(s.pS*100)+' %) sind beide zu schwach.':'Kein Muster mit klarem Vorteil.')+(MODEL&&MODEL.tiers?' In solchen Lagen hätte ein Trade im Test im Schnitt '+rs(MODEL.tiers.wait.avgR)+' gebracht – warten ist hier besser.':'')+' Ich melde mich, sobald ein Signal kommt.')}
   if(best.length)lines.push('Eingezeichnet: '+best.map(b=>PAT[b.o.k].n).join(', ')+'.');
   if(!live)lines.push('Achtung: Demo-Kurs, keine echten Daten.');else if(Date.now()/60000-bars[n-1].t>TFS[tf].m+5)lines.push('Markt ist geschlossen – Signal gilt für die letzten Kurse.');
   lines.push('Keine Anlageberatung.');
@@ -987,7 +988,7 @@ function refreshPatterns(force){
   if(!force&&k===patKey)return;patKey=k;pats=scanPatterns();dirty=true;
   if(!$('#side').hidden&&!$('#tabPat').hidden)renderPatterns();
   agentPatternWatch();
-  if(ag.sigOn&&code&&agentRunner()&&!ag.busy&&bars.length&&ag.sigKey!==sym+'|'+tf+'|'+bars[bars.length-1].t){const prev=ag.lastDir;const s=agSignal();if(s&&s.dir&&s.dir!==prev&&Date.now()-patLastPost>45000){patLastPost=Date.now();chatSend('Neues Signal: '+(s.dir>0?'KAUFEN':'VERKAUFEN')+' '+(SYMNAME[sym]||sym)+' '+tf+' bei '+fmt(s.entry)+' · Stopp '+fmt(s.stop)+' · Ziel '+fmt(s.target)+'. Keine Anlageberatung.',{ai:1,s:sym,src:'Lernmodell'})}}
+  if(ag.sigOn&&code&&agentRunner()&&!ag.busy&&bars.length&&ag.sigKey!==sym+'|'+tf+'|'+bars[bars.length-1].t){const prev=ag.lastDir;const s=agSignal();if(s&&s.dir&&s.dir!==prev&&Date.now()-patLastPost>45000){patLastPost=Date.now();chatSend('Neues Signal: '+(s.dir>0?'KAUFEN':'VERKAUFEN')+(s.tier?' ('+s.tier+')':'')+' '+(SYMNAME[sym]||sym)+' '+tf+' bei '+fmt(s.entry)+' · Stopp '+fmt(s.stop)+' · Ziel '+fmt(s.target)+'. Keine Anlageberatung.',{ai:1,s:sym,src:'Lernmodell'})}}
 }
 setInterval(()=>refreshPatterns(false),3000);
 function drawPatternMarks(){

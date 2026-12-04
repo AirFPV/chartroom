@@ -94,9 +94,11 @@ function predict(m,x){let z=m.b;for(let k=0;k<x.length;k++)z+=m.w[k]*(x[k]-m.mu[
 function signal(model,R,B,i,cls,tfg){
   if(!model||!model.lr)return null;const x=featVec(R,B,i,cls,tfg);if(!x)return null;
   const lr=model.lr,pL=predict(lr.long,x),pS=predict(lr.short,x);let dir=0;
-  if(pL>=lr.th.long&&pL>=pS)dir=1;else if(pS>=lr.th.short&&pS>pL)dir=-1;
+  let tier=null;
+  if(pL>=lr.th.long&&pL>=pS){dir=1;tier='stark'}else if(pS>=lr.th.short&&pS>pL){dir=-1;tier='stark'}
+  else if(lr.weak&&Math.max(pL,pS)>=lr.weak.th){dir=pL>=pS?1:-1;tier='schwach'}
   const c=R.C[i],at=R.atr[i];
-  return {pL,pS,dir,x,entry:c,stop:dir?c-dir*SL*at:null,target:dir?c+dir*TP*at:null,atr:at}}
+  return {pL,pS,dir,tier,x,entry:c,stop:dir?c-dir*SL*at:null,target:dir?c+dir*TP*at:null,atr:at}}
 
 window.CR_CORE={PAT,H,MINN,detect,ctxAt,tfGroup,cell,decide,PK,FEATS,featVec,outcome,predict,signal,TP,SL,MAXH};
 })();
