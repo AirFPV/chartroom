@@ -113,3 +113,21 @@ fs.mkdirSync('out',{recursive:true});
 fs.writeFileSync('out/model.json',JSON.stringify(model));
 fs.writeFileSync('out/report.json',JSON.stringify({better,newT,oldT,byTf,th,weak:wk,samples:model.samples,series:series.length,bars,secs:Math.round((Date.now()-t0)/1000)},null,1));
 fs.writeFileSync('out/log.txt',LOG.join('\n'));
+
+// ---------- Experiment: eigenes Modell pro Zeitrahmen, Schwellen nach Gebühren ----------
+function pickTh2(m,val,minFrac){
+  const pL=val.map(s=>predict(m.long,s.x)),pS=val.map(s=>predict(m.short,s.x)),minN=Math.max(150,Math.round(val.length*minFrac)),maxN=Math.round(val.length*.2);
+  const best=(p,key)=>{let bt=1.01,bS=0,bA=0;for(let th=.20;th<=.95;th+=.0025){let n=0,R=0;for(let i=0;i<val.length;i++)if(p[i]>=th){n++;R+=val[i][key].R-val[i].fR}
+      if(n<minN||n>maxN)continue;const avg=R/n,sc=avg*Math.sqrt(n);if(avg>.03&&sc>bS){bS=sc;bt=+th.toFixed(4);bA=avg}}return bt};
+  return {long:best(pL,'oL'),short:best(pS,'oS')}}
+const per={};
+for(const iv of CTF.map(x=>x[0])){
+  const trn=sets.train.filter(s=>s.tf===iv),val=sets.val.filter(s=>s.tf===iv),tst=sets.test.filter(s=>s.tf===iv);if(trn.length<2000)continue;
+  const L=fitLR(trn,'oL',8),S=fitLR(trn,'oS',8),th2=pickTh2({long:L,short:S},val,.005),lr2={feats:FEATS,long:L,short:S,th:th2,TP,SL,MAXH};
+  const wk2=(()=>{let best=null,bS=-1e9;for(let th=.25;th<=Math.min(th2.long,th2.short);th+=.0025){const t=tiers({...lr2,weak:{th}},val).weak;if(t.n<val.length*.05||t.netR<.02)continue;const sc=t.netR*Math.sqrt(t.n);if(sc>bS){bS=sc;best=+th.toFixed(4)}}return best})();
+  if(wk2)lr2.weak={th:wk2};
+  const vT=tiers(lr2,val),tT=tiers(lr2,tst);per[iv]={lr:lr2,val:vT,test:tT,n:{train:trn.length,val:val.length,test:tst.length}};
+  log('\n['+iv+'] Training '+trn.length+' · Schwellen L '+th2.long+' S '+th2.short+' schwach '+wk2);
+  log('  Validierung: '+f(vT));log('  TEST:        '+f(tT))}
+fs.writeFileSync('out/pertf.json',JSON.stringify(per));
+fs.writeFileSync('out/log.txt',LOG.join('\n'));
