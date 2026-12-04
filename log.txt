@@ -1,0 +1,192 @@
+BTCUSDT 15m: 20000 Kerzen, 4743 Muster
+BTCUSDT 1h: 20000 Kerzen, 4756 Muster
+BTCUSDT 4h: 15000 Kerzen, 3371 Muster
+BTCUSDT 1d: 3397 Kerzen, 787 Muster
+ETHUSDT 15m: 20000 Kerzen, 4534 Muster
+ETHUSDT 1h: 20000 Kerzen, 4624 Muster
+ETHUSDT 4h: 15000 Kerzen, 3427 Muster
+ETHUSDT 1d: 3397 Kerzen, 762 Muster
+SOLUSDT 15m: 20000 Kerzen, 4731 Muster
+SOLUSDT 1h: 20000 Kerzen, 4793 Muster
+SOLUSDT 4h: 13840 Kerzen, 3229 Muster
+SOLUSDT 1d: 2307 Kerzen, 530 Muster
+BNBUSDT 15m: 20000 Kerzen, 4834 Muster
+BNBUSDT 1h: 20000 Kerzen, 4887 Muster
+BNBUSDT 4h: 15000 Kerzen, 3333 Muster
+BNBUSDT 1d: 3316 Kerzen, 715 Muster
+XRPUSDT 15m: 20000 Kerzen, 4733 Muster
+XRPUSDT 1h: 20000 Kerzen, 4700 Muster
+XRPUSDT 4h: 15000 Kerzen, 3285 Muster
+XRPUSDT 1d: 3137 Kerzen, 631 Muster
+ADAUSDT 15m: 20000 Kerzen, 4755 Muster
+ADAUSDT 1h: 20000 Kerzen, 4840 Muster
+ADAUSDT 4h: 15000 Kerzen, 3417 Muster
+ADAUSDT 1d: 3154 Kerzen, 688 Muster
+DOGEUSDT 15m: 20000 Kerzen, 4617 Muster
+DOGEUSDT 1h: 20000 Kerzen, 4729 Muster
+DOGEUSDT 4h: 15000 Kerzen, 3207 Muster
+DOGEUSDT 1d: 2710 Kerzen, 528 Muster
+AVAXUSDT 15m: 20000 Kerzen, 4644 Muster
+AVAXUSDT 1h: 20000 Kerzen, 4852 Muster
+AVAXUSDT 4h: 13588 Kerzen, 3159 Muster
+AVAXUSDT 1d: 2265 Kerzen, 515 Muster
+LINKUSDT 15m: 20000 Kerzen, 4749 Muster
+LINKUSDT 1h: 20000 Kerzen, 4818 Muster
+LINKUSDT 4h: 15000 Kerzen, 3473 Muster
+LINKUSDT 1d: 2880 Kerzen, 666 Muster
+DOTUSDT 15m: 20000 Kerzen, 4480 Muster
+DOTUSDT 1h: 20000 Kerzen, 4709 Muster
+DOTUSDT 4h: 13794 Kerzen, 3192 Muster
+DOTUSDT 1d: 2300 Kerzen, 516 Muster
+LTCUSDT 15m: 20000 Kerzen, 4841 Muster
+LTCUSDT 1h: 20000 Kerzen, 4823 Muster
+LTCUSDT 4h: 15000 Kerzen, 3422 Muster
+LTCUSDT 1d: 3279 Kerzen, 703 Muster
+TRXUSDT 15m: 20000 Kerzen, 3861 Muster
+TRXUSDT 1h: 20000 Kerzen, 4743 Muster
+TRXUSDT 4h: 15000 Kerzen, 3548 Muster
+TRXUSDT 1d: 3099 Kerzen, 667 Muster
+ATOMUSDT 15m: 20000 Kerzen, 4766 Muster
+ATOMUSDT 1h: 20000 Kerzen, 4905 Muster
+ATOMUSDT 4h: 15000 Kerzen, 3455 Muster
+ATOMUSDT 1d: 2777 Kerzen, 629 Muster
+NEARUSDT 15m: 20000 Kerzen, 4897 Muster
+NEARUSDT 1h: 20000 Kerzen, 4907 Muster
+NEARUSDT 4h: 13456 Kerzen, 3201 Muster
+NEARUSDT 1d: 2243 Kerzen, 523 Muster
+UNIUSDT 15m: 20000 Kerzen, 4780 Muster
+UNIUSDT 1h: 20000 Kerzen, 4592 Muster
+UNIUSDT 4h: 13619 Kerzen, 3150 Muster
+UNIUSDT 1d: 2270 Kerzen, 495 Muster
+BCHUSDT 15m: 20000 Kerzen, 4742 Muster
+BCHUSDT 1h: 20000 Kerzen, 4671 Muster
+BCHUSDT 4h: 15000 Kerzen, 3386 Muster
+BCHUSDT 1d: 2564 Kerzen, 556 Muster
+ETCUSDT 15m: 20000 Kerzen, 4076 Muster
+ETCUSDT 1h: 20000 Kerzen, 4729 Muster
+ETCUSDT 4h: 15000 Kerzen, 3279 Muster
+ETCUSDT 1d: 3098 Kerzen, 660 Muster
+XLMUSDT 15m: 20000 Kerzen, 4684 Muster
+XLMUSDT 1h: 20000 Kerzen, 4732 Muster
+XLMUSDT 4h: 15000 Kerzen, 3412 Muster
+XLMUSDT 1d: 3110 Kerzen, 691 Muster
+FILUSDT 15m: 20000 Kerzen, 4559 Muster
+FILUSDT 1h: 20000 Kerzen, 4606 Muster
+FILUSDT 4h: 13447 Kerzen, 2934 Muster
+FILUSDT 1d: 2242 Kerzen, 460 Muster
+APTUSDT 15m: 20000 Kerzen, 4409 Muster
+APTUSDT 1h: 20000 Kerzen, 4804 Muster
+APTUSDT 4h: 9047 Kerzen, 2020 Muster
+APTUSDT 1d: 1508 Kerzen, 317 Muster
+ARBUSDT 15m: 20000 Kerzen, 4625 Muster
+ARBUSDT 1h: 20000 Kerzen, 4691 Muster
+ARBUSDT 4h: 8114 Kerzen, 1902 Muster
+ARBUSDT 1d: 1353 Kerzen, 304 Muster
+OPUSDT 15m: 20000 Kerzen, 4628 Muster
+OPUSDT 1h: 20000 Kerzen, 4758 Muster
+OPUSDT 4h: 9885 Kerzen, 2337 Muster
+OPUSDT 1d: 1648 Kerzen, 408 Muster
+INJUSDT 15m: 20000 Kerzen, 4770 Muster
+INJUSDT 1h: 20000 Kerzen, 4752 Muster
+INJUSDT 4h: 13414 Kerzen, 2995 Muster
+INJUSDT 1d: 2236 Kerzen, 503 Muster
+SUIUSDT 15m: 20000 Kerzen, 4862 Muster
+SUIUSDT 1h: 20000 Kerzen, 4686 Muster
+SUIUSDT 4h: 7868 Kerzen, 1806 Muster
+SUIUSDT 1d: 1312 Kerzen, 283 Muster
+AAVEUSDT 15m: 20000 Kerzen, 4735 Muster
+AAVEUSDT 1h: 20000 Kerzen, 4611 Muster
+AAVEUSDT 4h: 13451 Kerzen, 3080 Muster
+AAVEUSDT 1d: 2242 Kerzen, 520 Muster
+ALGOUSDT 15m: 20000 Kerzen, 4542 Muster
+ALGOUSDT 1h: 20000 Kerzen, 4834 Muster
+ALGOUSDT 4h: 15000 Kerzen, 3501 Muster
+ALGOUSDT 1d: 2723 Kerzen, 611 Muster
+ICPUSDT 15m: 20000 Kerzen, 4778 Muster
+ICPUSDT 1h: 20000 Kerzen, 4711 Muster
+ICPUSDT 4h: 12203 Kerzen, 2676 Muster
+ICPUSDT 1d: 2034 Kerzen, 437 Muster
+HBARUSDT 15m: 20000 Kerzen, 4822 Muster
+HBARUSDT 1h: 20000 Kerzen, 4673 Muster
+HBARUSDT 4h: 15000 Kerzen, 3361 Muster
+HBARUSDT 1d: 2624 Kerzen, 570 Muster
+VETUSDT 15m: 20000 Kerzen, 4583 Muster
+VETUSDT 1h: 20000 Kerzen, 4714 Muster
+VETUSDT 4h: 15000 Kerzen, 3465 Muster
+VETUSDT 1d: 3055 Kerzen, 668 Muster
+SANDUSDT 15m: 20000 Kerzen, 4616 Muster
+SANDUSDT 1h: 20000 Kerzen, 4616 Muster
+SANDUSDT 4h: 13820 Kerzen, 3018 Muster
+SANDUSDT 1d: 2304 Kerzen, 491 Muster
+MANAUSDT 15m: 20000 Kerzen, 4271 Muster
+MANAUSDT 1h: 20000 Kerzen, 4679 Muster
+MANAUSDT 4h: 13869 Kerzen, 3058 Muster
+MANAUSDT 1d: 2312 Kerzen, 501 Muster
+AXSUSDT 15m: 20000 Kerzen, 4546 Muster
+AXSUSDT 1h: 20000 Kerzen, 4653 Muster
+AXSUSDT 4h: 13328 Kerzen, 3038 Muster
+AXSUSDT 1d: 2222 Kerzen, 485 Muster
+EGLDUSDT 15m: 20000 Kerzen, 4117 Muster
+EGLDUSDT 1h: 20000 Kerzen, 4648 Muster
+EGLDUSDT 4h: 13703 Kerzen, 3057 Muster
+EGLDUSDT 1d: 2284 Kerzen, 495 Muster
+THETAUSDT 15m: 20000 Kerzen, 4369 Muster
+THETAUSDT 1h: 20000 Kerzen, 4522 Muster
+THETAUSDT 4h: 15000 Kerzen, 3371 Muster
+THETAUSDT 1d: 2796 Kerzen, 647 Muster
+SHIBUSDT 15m: 20000 Kerzen, 3511 Muster
+SHIBUSDT 1h: 20000 Kerzen, 4466 Muster
+SHIBUSDT 4h: 12207 Kerzen, 2579 Muster
+SHIBUSDT 1d: 2035 Kerzen, 416 Muster
+PEPEUSDT 15m: 20000 Kerzen, 3393 Muster
+PEPEUSDT 1h: 20000 Kerzen, 4299 Muster
+PEPEUSDT 4h: 7855 Kerzen, 1707 Muster
+PEPEUSDT 1d: 1310 Kerzen, 287 Muster
+TONUSDT 15m: 20000 Kerzen, 4486 Muster
+TONUSDT 1h: 16577 Kerzen, 3886 Muster
+TONUSDT 4h: 4145 Kerzen, 944 Muster
+TONUSDT 1d: 692 Kerzen, 147 Muster
+RUNEUSDT 15m: 20000 Kerzen, 3781 Muster
+RUNEUSDT 1h: 20000 Kerzen, 4640 Muster
+RUNEUSDT 4h: 13696 Kerzen, 3320 Muster
+RUNEUSDT 1d: 2283 Kerzen, 531 Muster
+GRTUSDT 15m: 20000 Kerzen, 4648 Muster
+GRTUSDT 1h: 20000 Kerzen, 4715 Muster
+GRTUSDT 4h: 13068 Kerzen, 3025 Muster
+GRTUSDT 1d: 2179 Kerzen, 487 Muster
+CRVUSDT 15m: 20000 Kerzen, 4768 Muster
+CRVUSDT 1h: 20000 Kerzen, 4701 Muster
+CRVUSDT 4h: 13816 Kerzen, 3275 Muster
+CRVUSDT 1d: 2303 Kerzen, 519 Muster
+
+Total: 160 Kursreihen, 2223810 Kerzen, 510525 Musterfunde (501 s)
+Beispiele: Training 660746 · Validierung 220781 · Test 220792
+Long-Modell fertig
+Short-Modell fertig
+Schwellen: Long 1.01 · Short 1.01 · schwach null
+
+TEST (ungesehen, 220792 Situationen):
+NEU: stark 0 (0 %) Treffer 0 % Ø 0 R / netto 0 R · schwach 0 Treffer 0 % netto 0 R · abwarten netto -0.125 R
+ALT: stark 32287 (14.6 %) Treffer 42.1 % Ø 0.078 R / netto -0.142 R · schwach 125400 Treffer 40.4 % netto -0.134 R · abwarten netto -0.115 R
+  15m: NEU stark netto 0 R (0) · ALT stark netto -0.234 R (14562)
+  1h: NEU stark netto 0 R (0) · ALT stark netto -0.084 R (12204)
+  4h: NEU stark netto 0 R (0) · ALT stark netto -0.04 R (5119)
+  1d: NEU stark netto 0 R (0) · ALT stark netto 0.121 R (402)
+
+Ergebnis: NEUES MODELL IST BESSER
+
+[15m] Training 238400 · Schwellen L 1.01 S 1.01 schwach null
+  Validierung: stark 0 (0 %) Treffer 0 % Ø 0 R / netto 0 R · schwach 0 Treffer 0 % netto 0 R · abwarten netto -0.305 R
+  TEST:        stark 0 (0 %) Treffer 0 % Ø 0 R / netto 0 R · schwach 0 Treffer 0 % netto 0 R · abwarten netto -0.247 R
+
+[1h] Training 237373 · Schwellen L 1.01 S 1.01 schwach null
+  Validierung: stark 0 (0 %) Treffer 0 % Ø 0 R / netto 0 R · schwach 0 Treffer 0 % netto 0 R · abwarten netto -0.085 R
+  TEST:        stark 0 (0 %) Treffer 0 % Ø 0 R / netto 0 R · schwach 0 Treffer 0 % netto 0 R · abwarten netto -0.108 R
+
+[4h] Training 157470 · Schwellen L 1.01 S 1.01 schwach null
+  Validierung: stark 0 (0 %) Treffer 0 % Ø 0 R / netto 0 R · schwach 0 Treffer 0 % netto 0 R · abwarten netto -0.018 R
+  TEST:        stark 0 (0 %) Treffer 0 % Ø 0 R / netto 0 R · schwach 0 Treffer 0 % netto 0 R · abwarten netto -0.041 R
+
+[1d] Training 27503 · Schwellen L 0.61 S 1.01 schwach 0.535
+  Validierung: stark 343 (3.7 %) Treffer 46.6 % Ø 0.122 R / netto 0.091 R · schwach 2448 Treffer 43 % netto 0.023 R · abwarten netto 0.002 R
+  TEST:        stark 317 (3.4 %) Treffer 42 % Ø 0.065 R / netto 0.028 R · schwach 2616 Treffer 38.2 % netto -0.06 R · abwarten netto -0.007 R
