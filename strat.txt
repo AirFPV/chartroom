@@ -1,0 +1,25 @@
+Kursreihen: 160, Kerzen: 2223810
+
+[15m] beste Parameter (nur Training): {"don":100,"ma":200,"stop":2,"trail":5,"short":false}
+  Training: {"n":2126,"win":19.4,"avgR":0.091,"sumR":193.5,"maxDD":127.1}
+  Validierung: {"n":782,"win":23.3,"avgR":0.139,"sumR":108.9,"maxDD":62.9}
+  TEST: {"n":599,"win":14.2,"avgR":-0.693,"sumR":-415.2,"maxDD":415.5}
+  Varianten im Test im Plus: 0/72
+
+[1h] beste Parameter (nur Training): {"don":20,"ma":200,"stop":2,"trail":5,"short":false}
+  Training: {"n":3791,"win":26.3,"avgR":0.177,"sumR":671.5,"maxDD":57.7}
+  Validierung: {"n":1329,"win":19.8,"avgR":-0.27,"sumR":-359.4,"maxDD":363.8}
+  TEST: {"n":1273,"win":18.9,"avgR":0.118,"sumR":150.4,"maxDD":52.4}
+  Varianten im Test im Plus: 57/72
+
+[4h] beste Parameter (nur Training): {"don":20,"ma":100,"stop":2,"trail":5,"short":false}
+  Training: {"n":2819,"win":24.1,"avgR":0.918,"sumR":2588.5,"maxDD":32.9}
+  Validierung: {"n":1039,"win":25.6,"avgR":0.616,"sumR":640.2,"maxDD":34.3}
+  TEST: {"n":1024,"win":17.9,"avgR":-0.173,"sumR":-177.2,"maxDD":202.9}
+  Varianten im Test im Plus: 39/72
+
+[1d] beste Parameter (nur Training): {"don":20,"ma":100,"stop":2,"trail":5,"short":false}
+  Training: {"n":481,"win":27.4,"avgR":2.971,"sumR":1429.1,"maxDD":14.3}
+  Validierung: {"n":201,"win":23.4,"avgR":0.889,"sumR":178.6,"maxDD":24.5}
+  TEST: {"n":159,"win":20.1,"avgR":-0.253,"sumR":-40.2,"maxDD":59.8}
+  Varianten im Test im Plus: 39/72
