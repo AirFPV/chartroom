@@ -338,7 +338,7 @@ const SYMNAME={AAPL:'Apple (AAPL)',TSLA:'Tesla (TSLA)',NVDA:'Nvidia (NVDA)',MSFT
 const TFS={'1m':{m:1,bn:'1m',td:'1min'},'5m':{m:5,bn:'5m',td:'5min'},'15m':{m:15,bn:'15m',td:'15min'},'1h':{m:60,bn:'1h',td:'1h'},'4h':{m:240,bn:'4h',td:'4h'},'1D':{m:1440,bn:'1d',td:'1day'}};
 const isCrypto=s=>/USDT$/.test(s);
 const PFX='lumsnap-chartroom/v1/';
-const VER=21,CID=Math.random().toString(36).slice(2,10);
+const VER=22,CID=Math.random().toString(36).slice(2,10);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 
 let me={n:store.get('cr.name')||'',col:store.get('cr.col')||COLS[Math.floor(Math.random()*COLS.length)]};
@@ -995,7 +995,7 @@ async function tradeAnswer(){
     lines.push('Plan: Stopp '+fmt(s.stop)+', Ziel '+fmt(s.target)+', höchstens '+window.CR_CORE.MAXH+' Kerzen halten (Chance/Risiko 1.33 : 1).');
     lines.push('Das Lernmodell schätzt '+p+' % Chance, dass das Ziel vor dem Stopp kommt – ab '+BE+' % lohnt es sich.');
     if(why.length)lines.push('Hauptgründe: '+why.join(', ')+'.');
-    const tr=tierOf(s);if(tr)lines.push('So liefen '+s.tier+'e Signale im Test auf ungesehenen Daten: '+Math.round(tr.hit)+' % Treffer, Ø '+rs(tr.avgR)+' pro Trade.');else if(t)lines.push('Im Test auf ungesehenen Daten: '+t.hit+' % Treffer, Ø '+rs(t.avg)+' pro Trade ('+thou(t.n)+' Trades).')}
+    const tr=tierOf(s);if(tr)lines.push('So liefen '+s.tier+'e Signale im Test auf ungesehenen Daten: '+Math.round(tr.hit)+' % Treffer, Ø '+rs(tr.avgR)+' pro Trade'+(tr.netR!=null?', nach Gebühren '+rs(tr.netR):'')+'.');else if(t)lines.push('Im Test auf ungesehenen Daten: '+t.hit+' % Treffer, Ø '+rs(t.avg)+' pro Trade ('+thou(t.n)+' Trades).')}
   else{lines.push('Signal: ABWARTEN.');lines.push((s.kind==='lr'?'Long ('+Math.round(s.pL*100)+' %) und Short ('+Math.round(s.pS*100)+' %) sind beide zu schwach.':'Kein Muster mit klarem Vorteil.')+(MODEL&&MODEL.tiers?' In solchen Lagen hätte ein Trade im Test im Schnitt '+rs(MODEL.tiers.wait.avgR)+' gebracht – warten ist hier besser.':'')+' Ich melde mich, sobald ein Signal kommt.')}
   if(best.length)lines.push('Eingezeichnet: '+best.map(b=>PAT[b.o.k].n).join(', ')+'.');
   if(!live)lines.push('Achtung: Demo-Kurs, keine echten Daten.');else if(Date.now()/60000-bars[n-1].t>TFS[tf].m+5)lines.push('Markt ist geschlossen – Signal gilt für die letzten Kurse.');
