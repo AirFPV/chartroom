@@ -284,7 +284,7 @@ const SYMNAME={AAPL:'Apple (AAPL)',TSLA:'Tesla (TSLA)',NVDA:'Nvidia (NVDA)',MSFT
 const TFS={'1m':{m:1,bn:'1m',td:'1min'},'5m':{m:5,bn:'5m',td:'5min'},'15m':{m:15,bn:'15m',td:'15min'},'1h':{m:60,bn:'1h',td:'1h'},'4h':{m:240,bn:'4h',td:'4h'},'1D':{m:1440,bn:'1d',td:'1day'}};
 const isCrypto=s=>/USDT$/.test(s);
 const PFX='lumsnap-chartroom/v1/';
-const VER=10,CID=Math.random().toString(36).slice(2,10);
+const VER=11,CID=Math.random().toString(36).slice(2,10);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 
 let me={n:store.get('cr.name')||'',col:store.get('cr.col')||COLS[Math.floor(Math.random()*COLS.length)]};
@@ -414,14 +414,17 @@ function shape(d,col,alpha){
   ctx.restore();
 }
 function tag(x,y,txt,col,fg){ctx.font="500 11px 'JetBrains Mono',monospace";ctx.fillStyle=col;ctx.fillRect(x+2,y-9,AX-4,18);ctx.fillStyle=fg||'#fff';ctx.textBaseline='middle';ctx.fillText(txt,x+7,y)}
+function agLabel(x,y,t,placed){ctx.save();ctx.font="700 11px Manrope,sans-serif";const w=ctx.measureText(t).width+12;const lx=Math.min(PW-w-2,Math.max(2,x));let ly=Math.max(2,y-20);
+  if(placed){let moved=true,g=0;while(moved&&g++<12){moved=false;for(const b of placed)if(lx<b.x+b.w&&lx+w>b.x&&ly<b.y+19&&ly+19>b.y){ly=b.y+20;moved=true}}placed.push({x:lx,y:ly,w})}
+  ctx.fillStyle=AGC;ctx.beginPath();ctx.roundRect?ctx.roundRect(lx,ly,w,17,5):ctx.rect(lx,ly,w,17);ctx.fill();ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.fillText(t,lx+6,ly+9);ctx.restore()}
 function bubble(x,y,say,sub,sk){
-  const bg=sk==='b'?UP:sk==='s'?DN:'#61717c';
-  ctx.save();ctx.font="800 16px Manrope,sans-serif";const w1=ctx.measureText(say).width;ctx.font="600 11px Manrope,sans-serif";const w2=sub?ctx.measureText(sub).width:0;
-  const w=Math.max(w1,w2)+24,h=sub?50:32;let bx=x-w-14,by=y-h-16;if(bx<6)bx=Math.min(PW-w-6,x+18);if(by<44)by=y+22;if(by+h>PH-4)by=Math.max(44,PH-h-4);
-  ctx.shadowColor='rgba(0,0,0,.25)';ctx.shadowBlur=12;ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect?ctx.roundRect(bx,by,w,h,10):ctx.rect(bx,by,w,h);ctx.fill();ctx.shadowBlur=0;
+  const bg=sk==='b'?UP:sk==='s'?DN:'#4b5963',lines=sub?String(sub).split('|').map(t=>t.trim()).filter(Boolean):[];
+  ctx.save();ctx.font="800 18px Manrope,sans-serif";let w=ctx.measureText(say).width;ctx.font="600 11px Manrope,sans-serif";for(const l of lines)w=Math.max(w,ctx.measureText(l).width);
+  w+=26;const h=34+lines.length*15;let bx=x-w-14,by=y-h-16;if(bx<6)bx=Math.min(PW-w-6,x+18);if(by<44)by=y+22;if(by+h>PH-4)by=Math.max(44,PH-h-4);
+  ctx.shadowColor='rgba(0,0,0,.28)';ctx.shadowBlur=14;ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect?ctx.roundRect(bx,by,w,h,10):ctx.rect(bx,by,w,h);ctx.fill();ctx.shadowBlur=0;
   ctx.beginPath();const tx=Math.min(Math.max(x,bx+12),bx+w-12),ty=by+h>y?by:by+h;ctx.moveTo(tx-7,ty);ctx.lineTo(x,y);ctx.lineTo(tx+7,ty);ctx.fill();
-  ctx.fillStyle='#fff';ctx.textBaseline='top';ctx.font="800 16px Manrope,sans-serif";ctx.fillText(say,bx+12,by+8);
-  if(sub){ctx.font="600 11px Manrope,sans-serif";ctx.globalAlpha=.92;ctx.fillText(sub,bx+12,by+30)}ctx.restore()}
+  ctx.fillStyle='#fff';ctx.textBaseline='top';ctx.font="800 18px Manrope,sans-serif";ctx.fillText(say,bx+13,by+9);
+  ctx.font="600 11px Manrope,sans-serif";ctx.globalAlpha=.95;lines.forEach((l,k)=>ctx.fillText(l,bx+13,by+33+k*15));ctx.restore()}
 function cursor(x,y,col,name){
   ctx.save();ctx.translate(x,y);ctx.fillStyle=col;ctx.strokeStyle='#fff';ctx.lineWidth=1.5;
   ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,17);ctx.lineTo(4.5,13);ctx.lineTo(8,20);ctx.lineTo(10.5,19);ctx.lineTo(7,12);ctx.lineTo(12.5,12);ctx.closePath();ctx.fill();ctx.stroke();
@@ -462,6 +465,7 @@ function draw(){
   for(const d of M())shape(d,me.col,1);
   for(const [id,u] of users)if(id!==ID&&!(id===AG&&!ind.ai)&&(!u.s||u.s===sym)&&okD(u.w))shape(u.w,colOf(u),.6);
   if(wip)shape(wip,me.col,.7);
+  {const o=others.get(AG),placed=[];if(ind.ai&&o&&o.lb&&Array.isArray(o.lb[sym]))for(const l of o.lb[sym].slice(0,12).sort((a,b)=>Y(a[1])-Y(b[1])))if(Array.isArray(l)&&Number.isFinite(l[0])&&Number.isFinite(l[1])&&typeof l[2]==='string')agLabel(XT(l[0]),Y(l[1]),l[2].slice(0,48),placed)}
   if(cur&&!panning){ctx.strokeStyle=th.mute;ctx.globalAlpha=.55;ctx.setLineDash([2,4]);const x=XT(cur[0]),y=Y(cur[1]);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(PW,y);ctx.moveTo(x,0);ctx.lineTo(x,PH);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;tag(PW,y,fmt(cur[1]),th.ink,th.tag);
     ctx.restore();ctx.save();ctx.font="500 11px 'JetBrains Mono',monospace";const tl=tLabel(cur[0],true),tw=ctx.measureText(tl).width+12;ctx.fillStyle=th.ink;ctx.fillRect(Math.min(PW-tw,Math.max(0,x-tw/2)),PH+2,tw,TX-4);ctx.fillStyle=th.tag;ctx.textBaseline='middle';ctx.fillText(tl,Math.min(PW-tw,Math.max(0,x-tw/2))+6,PH+TX/2);ctx.restore();ctx.save();ctx.beginPath();ctx.rect(0,0,PW+AX,PH);ctx.clip()}
   for(const [id,u] of users){if(id===ID||(u.s&&u.s!==sym)||(id===AG&&!ind.ai))continue;const c=u.c;if(Array.isArray(c)&&Number.isFinite(c[0])&&Number.isFinite(c[1])){cursor(XT(c[0]),Y(c[1]),colOf(u),nameOf(u));if(id===AG&&u.say)bubble(XT(c[0]),Y(c[1]),u.say,u.sub,u.sk)}}
@@ -496,14 +500,14 @@ function onMsg(topic,buf){
   if(kind==='p'){
     if(id===ID){if(m&&m.cid&&m.cid!==CID&&!m.left)newIdentity();return}
     if(m&&!m.left&&Number(m.v||0)!==VER)verWarn(Number(m.v||0),m.n);
-    if(!m||m.left)users.delete(id);else users.set(id,{say:typeof m.say==='string'?m.say.slice(0,40):null,sub:typeof m.sub==='string'?m.sub.slice(0,70):null,sk:m.sk,v:Number(m.v)||0,n:typeof m.n==='string'?m.n:'',a:!!m.a,vw:m.vw,vc:!!m.vc,mu:!!m.mu,k:!!m.k,s:m.s,col:m.col,c:m.c,w:m.w,seen:Date.now()});
+    if(!m||m.left)users.delete(id);else users.set(id,{say:typeof m.say==='string'?m.say.slice(0,40):null,sub:typeof m.sub==='string'?m.sub.slice(0,220):null,sk:m.sk,v:Number(m.v)||0,n:typeof m.n==='string'?m.n:'',a:!!m.a,vw:m.vw,vc:!!m.vc,mu:!!m.mu,k:!!m.k,s:m.s,col:m.col,c:m.c,w:m.w,seen:Date.now()});
     renderPeople();dirty=true;syncPeers();
   }else if(kind==='chat'){onChat(id,m);return
   }else if(kind==='ping'){if(id!==ID&&m&&Number.isFinite(m.t)&&Number.isFinite(m.p)){const u=users.get(id);pings.push({t:m.t,p:m.p,col:colOf(u),n:nameOf(u),at:performance.now()});dirty=true}return
   }else if(kind==='sig'){if(id===ID&&m)onSig(m);return
   }else if(kind==='s'){
     if(id===ID){if(m&&m.ds&&typeof m.ds==='object'&&!stateLoaded&&!Object.values(allMine).some(a=>a.length)){for(const k in m.ds)if(SYMNAME[k]&&Array.isArray(m.ds[k]))allMine[k]=m.ds[k].filter(okD)}stateLoaded=true;dirty=true;return}
-    if(!m)others.delete(id);else others.set(id,{n:m.n,col:m.col,ds:m.ds&&typeof m.ds==='object'?m.ds:{},pt:okPt(m.pt)?m.pt:null});dirty=true;
+    if(!m)others.delete(id);else others.set(id,{n:m.n,col:m.col,lb:id===AG&&m.lb&&typeof m.lb==='object'?m.lb:null,ds:m.ds&&typeof m.ds==='object'?m.ds:{},pt:okPt(m.pt)?m.pt:null});dirty=true;
   }
 }
 function renderPeople(force){
@@ -781,7 +785,9 @@ function agentRunner(){let list=[{id:ID,a:!!aiKey}];for(const [id,u] of users)if
   if(list.some(x=>x.a))list=list.filter(x=>x.a);list.sort((x,y)=>x.id<y.id?-1:1);return list[0].id===ID}
 function agPub(){if(code)pub(T()+'p/'+AG,{v:VER,cid:'agent',n:AGN,col:AGC,s:sym,c:ag.c,w:ag.w,say:ag.say||null,sub:ag.sub||null,sk:ag.sk||null})}
 function agDs(){const o=others.get(AG);const ds=o&&o.ds&&typeof o.ds==='object'?JSON.parse(JSON.stringify(o.ds)):{};return ds}
-function agSave(ds){for(const k of Object.keys(ds))if(!Array.isArray(ds[k])||!ds[k].length)delete ds[k];others.set(AG,{n:AGN,col:AGC,ds,pt:null});pub(T()+'s/'+AG,{n:AGN,col:AGC,ds},true);dirty=true}
+function agLb(){const o=others.get(AG);return o&&o.lb&&typeof o.lb==='object'?JSON.parse(JSON.stringify(o.lb)):{}}
+function agSave(ds,lb){if(!lb)lb=agLb();for(const k of Object.keys(ds))if(!Array.isArray(ds[k])||!ds[k].length)delete ds[k];for(const k of Object.keys(lb))if(!Array.isArray(lb[k])||!lb[k].length)delete lb[k];
+  others.set(AG,{n:AGN,col:AGC,ds,lb,pt:null});pub(T()+'s/'+AG,{n:AGN,col:AGC,ds,lb},true);dirty=true}
 function agIdle(){if(!bars.length)return;const b=bars[bars.length-1];ag.c=[rk(b.t+TFS[tf].m*.5),rp(b.c)];ag.w=null}
 setInterval(()=>{if(code&&agentRunner()&&!ag.busy){agIdle();agPub()}},2500);
 async function agMove(t,p,ms){
@@ -865,41 +871,68 @@ async function agentDraw(a,qt){
   agIdle();agPub();return list}
 
 
-/* ---------- Signal am Cursor des Agenten ---------- */
+/* ---------- Klares Signal aus dem Lernmodell ---------- */
+const BE=Math.round(window.CR_CORE.SL/(window.CR_CORE.TP+window.CR_CORE.SL)*100);
+const FNAME={trend_up:'Aufwärtstrend',trend_down:'Abwärtstrend',rsi:'RSI-Niveau',rsi_lt30:'RSI überverkauft',rsi_gt70:'RSI überkauft',c_m20:'Abstand zum MA20',m20_m50:'MA20 gegenüber MA50',ret5:'Bewegung der letzten 5 Kerzen',ret20:'Bewegung der letzten 20 Kerzen',to_high20:'Abstand zum 20-Kerzen-Hoch',from_low20:'Abstand zum 20-Kerzen-Tief',atr_pct:'Volatilität',body:'letzte Kerze',wick_up:'oberer Docht',wick_dn:'unterer Docht',crypto:'Markttyp',daily:'Zeiteinheit',pat_balance:'Musterbilanz',bull_in_up:'bullisches Muster im Aufwärtstrend',bear_in_down:'bärisches Muster im Abwärtstrend'};
+function smart(){
+  if(!bars.length)return null;refreshPatterns(false);const R=pats.R;if(!R)return null;const i=bars.length-1;
+  const sg=MODEL&&MODEL.lr?window.CR_CORE.signal(MODEL,R,bars,i,mCls(),mTfg()):null;if(sg)return Object.assign(sg,{kind:'lr',R,i});
+  const d=window.CR_CORE.decide(MODEL,mCls(),mTfg(),R,i),c=R.C[i],at=R.atr[i]||c*.01;
+  return {kind:'pat',dir:d.dir,pL:d.pUp,pS:1-d.pUp,entry:c,stop:d.dir?c-d.dir*1.5*at:null,target:d.dir?c+d.dir*2*at:null,atr:at,R,i}}
+function reasons(s){
+  if(s.kind!=='lr'||!s.dir)return [];const m=s.dir>0?MODEL.lr.long:MODEL.lr.short,F=MODEL.lr.feats,out=[];
+  for(let k=0;k<F.length;k++){const f=F[k];if(f.startsWith('pat_')&&!s.x[k])continue;if(f==='crypto'||f==='daily')continue;const c=m.w[k]*(s.x[k]-m.mu[k])/(m.sd[k]||1);if(c>.05)out.push({c,t:f.startsWith('pat_')?PAT[f.slice(4)].n:FNAME[f]||f})}
+  return out.sort((a,b)=>b.c-a.c).slice(0,3).map(o=>o.t)}
+function testOf(dir){const t=MODEL&&MODEL.tradeTest&&MODEL.tradeTest.test;if(!t)return null;const a=dir>0?t.long:dir<0?t.short:null;
+  const v=a&&a[0]?{n:a[0],w:a[1],R:a[2]}:t.n?{n:t.n,w:t.w,R:t.R}:null;return v&&{n:v.n,hit:Math.round(v.w/v.n*100),avg:v.R/v.n}}
+const rs=v=>(v>=0?'+':'')+v.toFixed(2)+' R';
 function agSignal(){
-  if(!bars.length)return null;refreshPatterns(false);const R=pats.R;if(!R)return null;const n=bars.length,i=n-1;
-  const d=window.CR_CORE.decide(MODEL,mCls(),mTfg(),R,i),px=R.C[i],atr=R.atr[i]||px*.01,p=Math.round(d.pUp*100);
-  if(d.dir>0){ag.say='KAUFEN · '+p+' %';ag.sk='b';ag.sub='Stopp '+fmt(px-1.5*atr)+' · Ziel '+fmt(px+2*atr)}
-  else if(d.dir<0){ag.say='VERKAUFEN · '+(100-p)+' %';ag.sk='s';ag.sub='Stopp '+fmt(px+1.5*atr)+' · Ziel '+fmt(px-2*atr)}
-  else{ag.say='NEUTRAL – abwarten';ag.sk='n';const lean=p>=51?'Tendenz leicht steigend ('+p+' %)':p<=49?'Tendenz leicht fallend ('+(100-p)+' %)':'keine Tendenz';ag.sub=lean+(d.hasPat?' · Muster ohne klaren Vorteil':' · kein frisches Muster')}
-  if(!live)ag.sub+=' · Demo-Kurs';else if(Date.now()/60000-bars[i].t>TFS[tf].m+5)ag.sub+=' · Markt zu';
-  ag.sigOn=true;ag.sigKey=sym+'|'+tf+'|'+bars[i].t;agIdle();agPub();dirty=true;return d}
-
-/* ---------- Kaufen / Verkaufen: Antwort aus dem trainierten Modell ---------- */
-const TRN={up:'Aufwärtstrend',down:'Abwärtstrend',side:'Seitwärtsphase'},RBN={low:'RSI tief (überverkauft)',high:'RSI hoch (überkauft)',mid:'RSI neutral'};
+  const s=smart();if(!s)return null;const i=s.i;
+  if(s.dir){const p=Math.round((s.dir>0?s.pL:s.pS)*100),t=testOf(s.dir);
+    ag.say=s.dir>0?'KAUFEN':'VERKAUFEN';ag.sk=s.dir>0?'b':'s';
+    ag.sub='Einstieg '+fmt(s.entry)+' · Stopp '+fmt(s.stop)+' · Ziel '+fmt(s.target)+'|Chance Ziel vor Stopp: '+p+' % (Gewinn ab '+BE+' %)'+(t?'|Im Test: '+t.hit+' % Treffer · Ø '+rs(t.avg)+' pro Trade':'')}
+  else{ag.say='KEIN TRADE';ag.sk='n';ag.sub=s.kind==='lr'?'Kein Vorteil erkannt – abwarten|Long '+Math.round(s.pL*100)+' % · Short '+Math.round(s.pS*100)+' % (Gewinn ab '+BE+' %)':'Kein Vorteil erkannt – abwarten|Kurs steigt mit '+Math.round(s.pL*100)+' %'}
+  if(!live)ag.sub+='|Achtung: Demo-Kurs';else if(Date.now()/60000-bars[i].t>TFS[tf].m+5)ag.sub+='|Markt geschlossen – letzte Kurse';
+  ag.sigOn=true;ag.sigKey=sym+'|'+tf+'|'+bars[i].t;ag.lastDir=s.dir;agIdle();agPub();dirty=true;return s}
+// Beste Muster der letzten 40 Kerzen einzeichnen (bewertet mit Testdaten des Modells)
+function patScore(k){const t=MODEL&&(MODEL.patModel&&MODEL.patModel[k]&&MODEL.patModel[k][0]>=30?MODEL.patModel[k]:MODEL.patTrade&&MODEL.patTrade[k]);
+  if(t&&t[0]>=30)return {avg:t[2]/t[0],hit:Math.round(t[1]/t[0]*100),n:t[0],src:'test'};const s=pats.stats[k];return s&&s.cnt>=3?{avg:s.avg/100,hit:Math.round(s.wr),n:s.cnt,src:'local'}:null}
+async function agDrawBest(ds,lb){
+  const n=bars.length,cand=[];const seen=new Set();
+  for(const o of pats.sig){if(o.i<n-40||seen.has(o.k))continue;seen.add(o.k);const sc=patScore(o.k);if(sc)cand.push({o,sc})}
+  cand.sort((a,b)=>b.sc.avg-a.sc.avg);const best=cand.filter(c=>c.sc.avg>0).slice(0,2);const pick=best.length?best:cand.slice(0,1);
+  for(const {o,sc} of pick){const from=Math.max(0,o.from),to=o.i;let hh=-Infinity,ll=Infinity;for(let j=from;j<=to;j++){hh=Math.max(hh,bars[j].h);ll=Math.min(ll,bars[j].l)}
+    const t0=bars[from].t,t1=bars[to].t+TFS[tf].m,P=PAT[o.k];
+    const d=await agStroke('r',t0,hh,t1,ll,650);(ds[sym]=ds[sym]||[]).push(d);
+    if(o.k==='bo'||o.k==='bd'||o.k==='db'||o.k==='dt'){let lvl=o.k==='bo'?-Infinity:Infinity;
+      for(let j=Math.max(0,o.i-20);j<o.i;j++)lvl=(o.k==='bo'||o.k==='db')?Math.max(lvl,bars[j].h):Math.min(lvl,bars[j].l);
+      if(Number.isFinite(lvl)){const l=await agStroke('l',t0,lvl,bars[to].t+TFS[tf].m*4,lvl,500);(ds[sym]=ds[sym]||[]).push(l)}}
+    (lb[sym]=lb[sym]||[]).push([t0,hh,(P.d>0?'▲ ':'▼ ')+P.n+(sc.src==='test'?' · '+sc.hit+'% · Ø '+rs(sc.avg):'')]);agSave(ds,lb);await sleep(120)}
+  return pick}
+async function agDrawPlan(s,ds,lb){
+  if(!s||!s.dir)return;const i=s.i,t0=bars[i].t,t1=bars[i].t+TFS[tf].m*window.CR_CORE.MAXH;
+  const z=await agStroke('r',t0,s.entry,t1,s.target,700);(ds[sym]=ds[sym]||[]).push(z);
+  const st=await agStroke('l',t0,s.stop,t1,s.stop,500);(ds[sym]=ds[sym]||[]).push(['h',st[2]]);
+  (lb[sym]=lb[sym]||[]).push([t0,s.target,'Ziel '+fmt(s.target)],[t0,s.stop,'Stopp '+fmt(s.stop)]);agSave(ds,lb)}
 async function tradeAnswer(){
-  refreshPatterns(true);const R=pats.R,n=bars.length;
-  if(!R||n<60){chatSend('Für ein Signal brauche ich mindestens 60 Kerzen. Wechsle die Zeiteinheit oder warte kurz.',{ai:1,s:sym,src:'Trainiertes Modell'});return}
-  const i=n-1,d=window.CR_CORE.decide(MODEL,mCls(),mTfg(),R,i),px=R.C[i],atr=R.atr[i]||px*.01,p=Math.round(d.pUp*100);
-  const verdict=d.dir>0?'KAUFEN (Long)':d.dir<0?'VERKAUFEN (Short)':'NEUTRAL – abwarten';
-  const pats_=d.est.filter(e=>e.src==='pattern').sort((a,b)=>b.n-a.n);
-  const why=pats_.length?pats_.map(e=>PAT[e.k].n+' ('+thou(e.n)+' echte Fälle, '+Math.round(e.p*100)+' % Treffer)').join(', '):'kein frisches Muster in den letzten 3 Kerzen';
-  const lines=['Signal: '+verdict+'.',
-    (d.dir<0?'Wahrscheinlichkeit, dass der Kurs in den nächsten '+HZ+' Kerzen fällt: '+(100-p)+' %.':'Wahrscheinlichkeit, dass der Kurs in den nächsten '+HZ+' Kerzen steigt: '+p+' %.'),
-    'Grundlage: '+why+'; Marktlage '+TRN[d.tr]+', '+RBN[d.rb]+'.'];
-  if(MODEL&&MODEL.test&&MODEL.test.signals){const t=MODEL.test;lines.push('Im Test auf ungesehenen Daten trafen solche Signale in '+Math.round(t.hits/t.signals*100)+' % der Fälle ('+thou(t.signals)+' Signale).')}
-  else lines.push('Das trainierte Modell ist noch nicht geladen – Antwort nur aus der Marktlage.');
-  if(d.dir){const stop=px-d.dir*1.5*atr,tgt=px+d.dir*2*atr;lines.push('Beispiel mit Risiko-Plan: Einstieg ~'+fmt(px)+', Stopp ~'+fmt(stop)+', Ziel ~'+fmt(tgt)+'.')}
-  else lines.push('Ohne klares Muster ist es statistisch fast ein Münzwurf – besser auf ein Signal warten.');
-  if(!live)lines.push('Achtung: Das ist ein Demo-Kurs, keine echten Daten.');else if(Date.now()/60000-bars[n-1].t>TFS[tf].m+5)lines.push('Hinweis: Der Markt ist gerade geschlossen – das Signal bezieht sich auf die letzten Kurse.');
-  lines.push('Keine Anlageberatung: Das ist Statistik aus der Vergangenheit, kein Versprechen.');
-  agSignal();
-  chatSend(lines.join(' '),{ai:1,s:sym,src:MODEL?'Trainiertes Modell ('+thou(MODEL.occ)+' Muster)':'Marktlage'});
-  if(d.dir){const t0=bars[i].t,t1=bars[i].t+TFS[tf].m*HZ,stop=px-d.dir*1.5*atr,tgt=px+d.dir*2*atr,ds=agDs();ds[sym]=[];agSave(ds);
-    const z=await agStroke('r',t0,px,t1,tgt,800);(ds[sym]=ds[sym]||[]).push(z);agSave(ds);
-    const s1=await agStroke('l',t0,stop,t1,stop,600);(ds[sym]=ds[sym]||[]).push(['h',s1[2]]);agSave(ds)}
+  refreshPatterns(true);const n=bars.length;
+  if(!pats.R||n<60){chatSend('Für ein Signal brauche ich mindestens 60 Kerzen. Wechsle die Zeiteinheit oder warte kurz.',{ai:1,s:sym,src:'Lernmodell'});return}
+  const s=agSignal();const ds={},lb={};ds[sym]=[];lb[sym]=[];agSave(Object.assign(agDs(),{[sym]:[]}),Object.assign(agLb(),{[sym]:[]}));
+  const d2=agDs(),l2=agLb();d2[sym]=[];l2[sym]=[];
+  const best=await agDrawBest(d2,l2);await agDrawPlan(s,d2,l2);
+  const lines=[];
+  if(s.dir){const p=Math.round((s.dir>0?s.pL:s.pS)*100),t=testOf(s.dir),why=reasons(s);
+    lines.push('Klares Signal: '+(s.dir>0?'KAUFEN (Long)':'VERKAUFEN (Short)')+' bei '+fmt(s.entry)+'.');
+    lines.push('Plan: Stopp '+fmt(s.stop)+', Ziel '+fmt(s.target)+', höchstens '+window.CR_CORE.MAXH+' Kerzen halten (Chance/Risiko 1.33 : 1).');
+    lines.push('Das Lernmodell schätzt '+p+' % Chance, dass das Ziel vor dem Stopp kommt – ab '+BE+' % lohnt es sich.');
+    if(why.length)lines.push('Hauptgründe: '+why.join(', ')+'.');
+    if(t)lines.push('Im Test auf ungesehenen Daten: '+t.hit+' % Treffer, Ø '+rs(t.avg)+' pro Trade ('+thou(t.n)+' Trades).')}
+  else{lines.push('Klares Signal: KEIN TRADE.');lines.push((s.kind==='lr'?'Weder Long ('+Math.round(s.pL*100)+' %) noch Short ('+Math.round(s.pS*100)+' %) erreicht die geprüfte Schwelle des Modells.':'Kein Muster mit klarem Vorteil.')+' Abwarten ist hier die beste Entscheidung – ich melde mich, sobald ein Signal kommt.')}
+  if(best.length)lines.push('Eingezeichnet: '+best.map(b=>PAT[b.o.k].n).join(', ')+'.');
+  if(!live)lines.push('Achtung: Demo-Kurs, keine echten Daten.');else if(Date.now()/60000-bars[n-1].t>TFS[tf].m+5)lines.push('Markt ist geschlossen – Signal gilt für die letzten Kurse.');
+  lines.push('Keine Anlageberatung.');
+  chatSend(lines.join(' ').slice(0,700),{ai:1,s:sym,src:MODEL&&MODEL.lr?'Lernmodell ('+thou(MODEL.tradeTest.samples.train)+' Trainings-Trades)':'Mustermodell'});
 }
-
 function drawAiLevels(){}
 function anyAi(){return true}
 function maybeAnswer(fromId,q){
@@ -924,8 +957,8 @@ async function runAgent(q){
     const lt=await textP;
     const text=lt?lt.t:builtinText(a,qt);
     const lv=a.res.map(z=>({p:+z.p.toPrecision(7),k:'r'})).concat(a.sup.map(z=>({p:+z.p.toPrecision(7),k:'s'})));
-    const sg=agSignal();const sl=ag.say?' → Mein Signal am Cursor: '+ag.say+(ag.sub?' ('+ag.sub+')':'')+'. Keine Anlageberatung.':'';
-    chatSend((text+sl).slice(0,700),{ai:1,s:sym,lv,re:q.ts,src:lt?lt.src:'eingebaute Analyse'});
+    chatSend(text.slice(0,700),{ai:1,s:sym,lv,re:q.ts,src:lt?lt.src:'eingebaute Analyse'});
+    if(qt==='all')await tradeAnswer();else agSignal();
   }catch(e){console.error('agent',e);chatSend('Da ist bei mir etwas schiefgelaufen – frag nochmals.',{ai:1,s:sym})}
   finally{ag.busy=false;$('#aiState').textContent='';agIdle();agPub();dirty=true}
 }
@@ -954,7 +987,7 @@ function refreshPatterns(force){
   if(!force&&k===patKey)return;patKey=k;pats=scanPatterns();dirty=true;
   if(!$('#side').hidden&&!$('#tabPat').hidden)renderPatterns();
   agentPatternWatch();
-  if(ag.sigOn&&code&&agentRunner()&&!ag.busy&&bars.length&&ag.sigKey!==sym+'|'+tf+'|'+bars[bars.length-1].t)agSignal();
+  if(ag.sigOn&&code&&agentRunner()&&!ag.busy&&bars.length&&ag.sigKey!==sym+'|'+tf+'|'+bars[bars.length-1].t){const prev=ag.lastDir;const s=agSignal();if(s&&s.dir&&s.dir!==prev&&Date.now()-patLastPost>45000){patLastPost=Date.now();chatSend('Neues Signal: '+(s.dir>0?'KAUFEN':'VERKAUFEN')+' '+(SYMNAME[sym]||sym)+' '+tf+' bei '+fmt(s.entry)+' · Stopp '+fmt(s.stop)+' · Ziel '+fmt(s.target)+'. Keine Anlageberatung.',{ai:1,s:sym,src:'Lernmodell'})}}
 }
 setInterval(()=>refreshPatterns(false),3000);
 function drawPatternMarks(){
