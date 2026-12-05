@@ -43,6 +43,9 @@ async function klines(sym, tf) {
   }
   return null;
 }
+let FG = null;
+try { const r = await fetch('https://api.alternative.me/fng/?limit=1'); const j = await r.json(); FG = +j.data[0].value; if (!(FG >= 0 && FG <= 100)) FG = null; } catch (e) {}
+console.log('Fear & Greed:', FG);
 for (const id of ids) {
   let file = null; try { file = JSON.parse(fs.readFileSync(`${DIR}/${id}.json`)); } catch (e) {}
   const mq = fromMqtt[id];
@@ -50,6 +53,7 @@ for (const id of ids) {
   if (!st || typeof st !== 'object') continue;
   if (!Array.isArray(st.trades)) st.trades = [];
   const before = sig(st);
+  if (FG != null && st.status === 'running') st.fg = FG;
   if (st.status === 'running' && st.multi && TFS[st.tf] && Array.isArray(st.syms)) {
     const data = {}; let got = 0;
     for (const s of st.syms.slice(0, 30)) if (/^[A-Z0-9]{3,12}USDT$/.test(s)) { data[s] = await klines(s, st.tf); if (data[s]) got++; }
