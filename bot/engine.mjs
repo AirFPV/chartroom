@@ -19,7 +19,7 @@ function openPos(st, s, b, C, MODEL, now, R, bars, i) {
   if (!ok.ok) { st.skip = { why: ok.why, at: b.t }; return; }
   const sz = C.riskSize(s, st, MODEL, a, b.c, lr); if (!sz) return;
   st.skip = null;
-  st.pos = { side: s.dir, e: b.c, t: b.t, sl: s.stop, tp: s.target, atr: s.atr, tier: s.tier, p: +(s.dir > 0 ? s.pL : s.pS).toFixed(3), size: sz.size, risk: sz.risk, why: sz.why.concat(a.mult !== 1 ? a.reasons : []) };
+  st.pos = { side: s.dir, e: b.c, t: b.t, sl: s.stop, tp: s.target, atr: s.atr, tier: s.tier, p: +(s.dir > 0 ? s.pL : s.pS).toFixed(3), size: sz.size, risk: sz.risk, why: sz.why.concat(a.mult !== 1 ? a.reasons : [], ok.team || []) };
 }
 // Stopp/Ziel prüfen. Gefüllt wird wie eine echte Stopp-Order: zum Stoppkurs, bei einer Kurslücke zum Eröffnungskurs.
 function exitCheck(st, b, C, onlyPrice, now) {
