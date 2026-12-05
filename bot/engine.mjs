@@ -18,7 +18,7 @@ export function openPos(st, s, b, C, MODEL, now, R, bars, i) {
   st.assess = { mode: a.setPause ? 'pause' : a.mode, reasons: a.reasons, at: now };
   if (a.mode === 'pause' || a.setPause) return;
   const ok = C.accept(s, R, bars, i, st, MODEL, lr);
-  if (!ok.ok) { st.skip = { why: ok.why, at: b.t }; return; }
+  if (!ok.ok) { st.skip = { why: ok.why, at: b.t }; if (st.onBlock) st.onBlock({ t: b.t, sym: st.sym, dir: s.dir, why: ok.why, i, nextOpen: st.nextOpen, atr: s.atr }); return; }
   if (st.conv > 1) { const p = s.dir > 0 ? s.pL : s.pS, th = MODEL && MODEL.lr ? (s.dir > 0 ? MODEL.lr.th.long : MODEL.lr.th.short) : .45; s = { ...s, conv: (ok.agree || 0) + (p >= th + .05 ? 1 : 0) }; }
   const e = st.legacyEntry ? b.c : (st.bt ? (st.nextOpen || b.c) : (st.livePx || b.c));
   const s0 = s; s = { ...s, atr: st.slx ? s.atr * st.slx / C.SL : s.atr, stop: +(e - s.dir * (st.slx || C.SL) * s0.atr).toFixed(8) };

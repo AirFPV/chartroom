@@ -133,7 +133,8 @@ function riskSize(sig,st,model,assess,price,lr){
   const tier=model&&model.tiers?model.tiers[sig.tier==='stark'?'strong':'weak']:null,expR=tier?tier.avgR:.1;
   const p=sig.dir>0?sig.pL:sig.pS,th=model&&model.lr?(sig.dir>0?model.lr.th.long:model.lr.th.short):.45;
   let f=RISK.base*Math.max(.25,Math.min(1.5,expR/.15))*(1+Math.max(-.3,Math.min(.3,(p-th)*3)))*assess.mult;
-  const why=[(sig.tier==='stark'?'starkes':'schwaches')+' Signal (Test Ø '+(expR>=0?'+':'')+expR.toFixed(2)+' R)','Chance '+Math.round(p*100)+' %'];
+  if(st&&st.fixedRisk)f=st.fixedRisk*assess.mult;
+  const why=st&&st.fixedRisk?['Festes Risikobudget '+(st.fixedRisk*100).toFixed(2)+' % × Lage '+assess.mult.toFixed(2)]:[(sig.tier==='stark'?'starkes':'schwaches')+' Signal (Test Ø '+(expR>=0?'+':'')+expR.toFixed(2)+' R)','Chance '+Math.round(p*100)+' %'];
   if(lr&&lr.mult!==1){f*=lr.mult;why.push('Selbstlernen: Risiko ×'+lr.mult.toFixed(2))}
   let cap=RISK.max;
   // Überzeugung: stimmen Modell, Trend und Risiko-Agent überein, darf er mehr riskieren (bis st.conv × 1 %)
@@ -177,7 +178,7 @@ function accept(sig,R,bars,i,st,model,lr){
 function teamCheck(sig,R,bars,i,st){
   const d=sig.dir,c=bars[i].c,notes=[];let agree=0;
   // Quant-Agent: Trend über 200 Kerzen und MA20/MA50
-  if(i>=200){let s=0;for(let k=i-199;k<=i;k++)s+=bars[k].c;const ma=s/200,up=c>ma&&R.m20[i]>R.m50[i],dn=c<ma&&R.m20[i]<R.m50[i];
+  if(i>=200&&!st.noTrendAgent){let s=0;for(let k=i-199;k<=i;k++)s+=bars[k].c;const ma=s/200,up=c>ma&&R.m20[i]>R.m50[i],dn=c<ma&&R.m20[i]<R.m50[i];
     if(d>0&&dn)return {ok:false,why:'Team/Quant: Abwärtstrend (unter MA200, MA20 < MA50) – kein Long'};
     if(d<0&&up)return {ok:false,why:'Team/Quant: Aufwärtstrend (über MA200, MA20 > MA50) – kein Short'};
     notes.push('Quant: Trend '+(up?'aufwärts':dn?'abwärts':'gemischt'));if((d>0&&up)||(d<0&&dn))agree++}
@@ -187,7 +188,7 @@ function teamCheck(sig,R,bars,i,st){
     if(d<0&&c>ma)return {ok:false,why:'Team/Quant: grosser Trend aufwärts (über 50-Tage-Schnitt) – kein Short'};
     notes.push('Quant: passt zum grossen Trend')}
   // Risiko-Agent: Schwankung der letzten 20 Kerzen gegenüber den letzten 200
-  if(i>=201){const r=k=>Math.log(bars[k].c/bars[k-1].c),sd=(a,b)=>{let m=0,n=0;for(let k=a;k<=b;k++){m+=r(k);n++}m/=n;let v=0;for(let k=a;k<=b;k++)v+=(r(k)-m)**2;return Math.sqrt(v/n)};
+  if(i>=201&&!st.noVolAgent){const r=k=>Math.log(bars[k].c/bars[k-1].c),sd=(a,b)=>{let m=0,n=0;for(let k=a;k<=b;k++){m+=r(k);n++}m/=n;let v=0;for(let k=a;k<=b;k++)v+=(r(k)-m)**2;return Math.sqrt(v/n)};
     const q=sd(i-19,i)/(sd(i-199,i)||1e-9);if(q>1.6)return {ok:false,why:'Team/Risiko: gerade '+q.toFixed(1)+'× unruhiger als üblich'};notes.push('Risiko: Schwankung '+q.toFixed(1)+'× normal');if(q<1)agree++}
   // Bärenmarkt-Schutz: liegt Bitcoin unter seinem 200-Tage-Schnitt, keine neuen Longs (ausser auf BTC selbst, falls st.btcOwn)
   const bu=typeof st.btcUpAt==='function'?st.btcUpAt(bars[i].t):st.btcUp;
@@ -202,7 +203,8 @@ function teamCheck(sig,R,bars,i,st){
     if(nw.level!=='normal')agree=-9;notes.push('News: '+nw.level)}
   // Stimmungs-Agent: Fear & Greed (nur Krypto)
   const fg=typeof st.fgAt==='function'?st.fgAt(bars[i].t):st.fg;
-  if(fg!=null){if(d>0&&fg>=80)return {ok:false,why:'Team/Stimmung: extreme Gier ('+fg+') – kein Long'};if(d<0&&fg<=20)return {ok:false,why:'Team/Stimmung: extreme Angst ('+fg+') – kein Short'};notes.push('Stimmung: Fear & Greed '+fg)}
+  if(fg!=null&&st.fgMode!=='off'){if(st.fgMode==='inv'){if(d>0&&fg<=20)return {ok:false,why:'Team/Stimmung: extreme Angst ('+fg+') – kein Long'};if(d<0&&fg>=80)return {ok:false,why:'Team/Stimmung: extreme Gier ('+fg+') – kein Short'}}
+    else{if(d>0&&fg>=80)return {ok:false,why:'Team/Stimmung: extreme Gier ('+fg+') – kein Long'};if(d<0&&fg<=20)return {ok:false,why:'Team/Stimmung: extreme Angst ('+fg+') – kein Short'}}notes.push('Stimmung: Fear & Greed '+fg)}
   return {ok:true,notes,agree}}
 
 window.CR_CORE={teamCheck,learn,accept,rOf,RISK,riskAssess,riskSize,tradeEff,lossStreak,PAT,H,MINN,detect,ctxAt,tfGroup,cell,decide,PK,FEATS,featVec,outcome,predict,signal,TP,SL,MAXH};
