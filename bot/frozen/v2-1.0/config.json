@@ -1,0 +1,30 @@
+{
+ "version": "v2-1.0",
+ "name": "v2 Trendfolge (eingefroren)",
+ "code": "main, Commit 0a8d5a0 (core.js, bot/engine.mjs, model.json)",
+ "frozen": "2026-12-06",
+ "notes": "Regeln exakt wie Audit-Variante V2: Schlusskurs über 50-Tage-Hoch und über MA200 → Long, gespiegelt Short; Stopp 1.5 ATR, Einstand ab +2 ATR, Nachziehen 2 ATR, max. 60 Tage; 0.5 % Risiko je Trade; Not-Aus ab 15 % Rückgang (realisiert). Keine News-Trades, kein News-Veto (wie im Backtest). Slippage 0.05 % je Seite wird zusätzlich zur Gebühr 0.1 % abgezogen.",
+ "state": {
+  "tf": "1D",
+  "mode": "strong",
+  "sig": "trend",
+  "don": 50,
+  "team": false,
+  "bear": false,
+  "fixedRisk": 0.005,
+  "slip": 0.0005,
+  "trail": 2,
+  "beAt": 2,
+  "noLearn": true,
+  "noPause": true,
+  "ddStop": 0.15,
+  "newsTrades": false,
+  "newsBudget": 0,
+  "maxOpen": 5,
+  "maxHeat": 0.06,
+  "maxSide": 3,
+  "multi": true,
+  "sym": "MULTI",
+  "style": "trend-v2"
+ }
+}

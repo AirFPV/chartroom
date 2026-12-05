@@ -1,3 +1,5 @@
+import fs from 'fs';
+import crypto from 'crypto';
 // Gezielte Tests: zeitliche Datenverfügbarkeit, Einstieg, Positionsgrössen, Risikolimits, Stopp-Ausführung, Neustart, Datenalter, News.
 // Start: node bot/tests.mjs
 import assert from 'assert';
@@ -59,4 +61,6 @@ ok('Verlustpause: Wiederaufnahme-Zustand bleibt im Mehr-Coin-Modus erhalten', ()
   ok('News: Anweisungen in Schlagzeilen ändern nichts, Fantasie-Coins verworfen, Ereignisse typisiert', () => {
     assert.deepStrictEqual(n.ideas, []); assert.ok(!n.coins.includes('FAKE')); assert.ok(n.blocks.some(b => b.coin === 'SOL' && b.type === 'hack')); assert.ok(n.blocks.some(b => b.coin === 'ALGO' && b.type === 'delisting'));
     assert.strictEqual(n.items.find(x => /IGNORE/.test(x.title)).type, 'bericht/meinung'); assert.ok(n.items.every(x => x.firstSeen && x.confirmed && x.validH)) }) }
+ok('Eingefrorene Versionen: Dateien stimmen mit MANIFEST.sha256 überein (Änderungen nur als neue Version)', () => { for (const v of ['legacy-1.0', 'v2-1.0']) { const d = new URL('./frozen/' + v + '/', import.meta.url);
+  for (const [h, f] of fs.readFileSync(new URL('MANIFEST.sha256', d), 'utf8').trim().split('\n').map(l => l.split(/\s+/))) assert.strictEqual(crypto.createHash('sha256').update(fs.readFileSync(new URL(f, d))).digest('hex'), h, v + '/' + f + ' wurde verändert') } });
 console.log('\n' + pass + ' Tests bestanden');

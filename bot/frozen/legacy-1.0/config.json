@@ -1,0 +1,22 @@
+{
+ "version": "legacy-1.0",
+ "name": "Bisheriger Bot (eingefroren)",
+ "code": "Branch referenz-v1, Commit 13530166 (core.js, bot/engine.mjs, model.json)",
+ "frozen": "2026-12-06",
+ "notes": "Einstellungen des alten 1D-Swing-Bots: tunedFor('1D') + Multi-Coin wie in referenz-v1/index.html. Signal: Lernmodell model.json (Live-Modell, kennt die Historie). Agenten-Team inkl. Angst/Gier und BTC-200-Tage-Filter. Ohne News-Eingang (wie im Backtest).",
+ "state": {
+  "tf": "1D",
+  "mode": "strong",
+  "trail": 2,
+  "beAt": 2,
+  "noLearn": true,
+  "conv": 2,
+  "team": true,
+  "bear": true,
+  "maxOpen": 5,
+  "maxHeat": 0.06,
+  "maxSide": 3,
+  "multi": true,
+  "sym": "MULTI"
+ }
+}

@@ -5,7 +5,7 @@ on:
     - cron: '*/5 * * * *'
   workflow_dispatch:
   push:
-    paths: ['bot/news.mjs', 'bot/run.mjs', 'bot/tick.txt']
+    paths: ['bot/news.mjs', 'bot/run.mjs', 'bot/tick.txt', 'bot/paper.mjs']
 permissions:
   contents: write
 concurrency:
@@ -26,6 +26,9 @@ jobs:
           node-version: '20'
       - run: npm i mqtt@5.10.1 --no-save --no-audit --no-fund --silent
       - run: node bot/run.mjs
+      - name: Eingefrorener Paper-Vergleich (legacy-1.0 und v2-1.0)
+        continue-on-error: true
+        run: node bot/paper.mjs
       - name: Zustand speichern
         run: |
           if [ -f state/.changed ]; then

@@ -184,6 +184,10 @@ button{font:inherit;color:inherit}
         <h3>Trades</h3><div id="botTrades"></div>
         <p class="pt-note" id="botCheck"></p>
       </div>
+      <details class="btbox" id="frzBox"><summary>🧊 Eingefrorener Vergleich – bisheriger Bot gegen v2 (Spielgeld)</summary>
+        <p class="btnote" style="margin-top:8px">Beide Versionen laufen unverändert auf dem Server mit je 10'000 Spielgeld (Start 6.12.2026). Jedes Signal, jede Ausführung und jeder Ausstieg wird protokolliert. Regeländerungen gibt es nur als neue Version.</p>
+        <div id="frzOut"></div>
+      </details>
       <details class="btbox" id="tmBox"><summary>🔮 Zeitmaschine – 10'000 mögliche Jahre</summary>
         <p class="btnote" style="margin-top:8px">Spielt das nächste Jahr 10'000 Mal durch – aus den echten Trades des ehrlichen Tests (Jahr für Jahr nur mit Vergangenheit trainiert, 2021–2026, 1 Tag, 40 Kryptos, Gebühren eingerechnet). Ganze Monate werden zufällig gemischt, damit gute und schlechte Phasen zusammenbleiben.</p>
         <button type="button" class="botgo" id="tmRun">Zeitmaschine starten</button>
@@ -383,7 +387,7 @@ button{font:inherit;color:inherit}
   <small id="shareNote">Wer den Link öffnet, landet direkt in deinem Raum.</small>
 </div>
 
-<script src="core.js?v=44"></script>
+<script src="core.js?v=45"></script>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
 {
@@ -397,7 +401,7 @@ const SYMNAME={MULTI:'Multi-Coin',AAPL:'Apple (AAPL)',TSLA:'Tesla (TSLA)',NVDA:'
 const TFS={'1m':{m:1,bn:'1m',td:'1min'},'5m':{m:5,bn:'5m',td:'5min'},'15m':{m:15,bn:'15m',td:'15min'},'1h':{m:60,bn:'1h',td:'1h'},'4h':{m:240,bn:'4h',td:'4h'},'1D':{m:1440,bn:'1d',td:'1day'}};
 const isCrypto=s=>/USDT$/.test(s);
 const PFX='lumsnap-chartroom/v1/';
-const VER=44,CID=Math.random().toString(36).slice(2,10);
+const VER=45,CID=Math.random().toString(36).slice(2,10);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 
 let me={n:store.get('cr.name')||'',col:store.get('cr.col')||COLS[Math.floor(Math.random()*COLS.length)]};
@@ -1466,6 +1470,14 @@ $('#logoutBtn').addEventListener('click',()=>{const id=(Math.random().toString(3
   let n=0;const iv=setInterval(()=>{if(++n>200){clearInterval(iv);return}if(!clients.some(c=>c.connected))return;clearInterval(iv);
     setTimeout(()=>{store.set('cr.migrate','');if(!bot||bot.id!==botId){bot=mv;botPublish();toast('Laufender Bot ins Konto übernommen')}},5000)},1500)})();
 
+/* ---------- Eingefrorener Paper-Vergleich (legacy-1.0 vs. v2-1.0), Daten aus dem Branch bot-state ---------- */
+$('#frzBox').addEventListener('toggle',async()=>{if(!$('#frzBox').open)return;const out=$('#frzOut');out.textContent='Lade …';
+  try{const j=await (await fetch('https://raw.githubusercontent.com/AirFPV/chartroom/bot-state/paper/summary.json?'+Date.now())).json();out.replaceChildren();
+    const g=document.createElement('div');g.className='botgrid';
+    for(const [v,x] of Object.entries(j.versions||{})){if(x.error){g.append(cell(v,'⛔ '+x.error,'neg'));continue}
+      g.append(cell((x.name||v)+' · '+v,pp(x.rendite*100)+' · '+x.trades+' Trades · '+x.offen.length+' offen'+(x.notAus?' · ⛔ Not-Aus':''),x.rendite>=0?'pos':'neg'))}
+    const p=document.createElement('p');p.className='btnote';p.textContent='Stand '+new Date(j.at).toLocaleString('de-CH')+' · Protokoll: github.com/AirFPV/chartroom/tree/bot-state/paper';out.append(g,p)}
+  catch(e){out.textContent='Noch keine Daten (erster Lauf folgt beim nächsten Server-Durchgang).'}});
 /* ---------- Zeitmaschine: 10'000 Jahre aus echten Walk-Forward-Trades (Monats-Bootstrap) ---------- */
 let TMD=null;
 $('#tmRun').addEventListener('click',async()=>{const out=$('#tmOut'),btn=$('#tmRun');btn.disabled=true;btn.textContent='Rechne 10’000 Jahre …';out.replaceChildren();
