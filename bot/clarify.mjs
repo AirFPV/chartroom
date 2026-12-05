@@ -139,17 +139,17 @@ function simulate(code, uni, sigKind, cfg, modelSrc, eng, symsOv) {
   const blocks = [];
   const st = { id: 'audit', sym: 'MULTI', multi: true, syms, status: 'running', capital: 1e4, equity: 1e4, peak: 1e4, trades: [], subs: {}, bt: true, barMs: 864e5, fgAt, ...cfg,
     onBlock: code === 'A' ? b => blocks.push(b) : undefined };
-  const eq = [], gross = []; let invested = 0, haltDays = 0, rdd = 0;
+  const eq = [], gross = []; let invested = 0, haltDays = 0, rdd = 0, haltFrom = null;
   for (const t of DAYS) { const y = new Date(t).getUTCFullYear(), M = modelSrc === 'live' ? LIVE : MODELS[uni === 'NEU' ? 'U40' : uni][y]; const data = {};
     for (const s of syms) { const j = IDX[s].get(t); if (j == null || j < 260) continue; const B = DATA[s]; data[s] = B.slice(j - WIN + 1 < 0 ? 0 : j - WIN + 1, j + 1).concat([B[j + 1] || B[j]]) }
     if (!DATA.BTCUSDT || IDX.BTCUSDT.get(t) == null) continue; { const j = IDX.BTCUSDT.get(t), B = DATA.BTCUSDT; if (!data.BTCUSDT) data.BTCUSDT = B.slice(Math.max(0, j - WIN + 1), j + 1).concat([B[j + 1] || B[j]]) }
-    const Mx = M || (/^trend(30|100|Long)?$/.test(sigKind) ? LIVE : null); if (Mx) SM(st, data, C, Mx, t + 864e5); if (st.halted) haltDays++; rdd = Math.max(rdd, 1 - st.equity / Math.max(st.peak || 1e4, st.equity));
+    const Mx = M || (/^trend(30|100|Long)?$/.test(sigKind) ? LIVE : null); if (Mx) SM(st, data, C, Mx, t + 864e5); if (st.halted) { haltDays++; if (!haltFrom) haltFrom = t } rdd = Math.max(rdd, 1 - st.equity / Math.max(st.peak || 1e4, st.equity));
     // Bewertung zum Tagesschluss (Mark-to-Market inkl. Ausstiegskosten)
     let open = 0, g = 0; for (const [s, v] of Object.entries(st.subs)) if (v && v.pos) { const j = IDX[s].get(t); if (j == null) continue; const c = DATA[s][j].c, p = v.pos; open += C0.tradeEff(p.side, p.size, p.e, c) - 2 * (cfg.slip || 0) * p.size; g += p.size }
     eq.push([t, st.equity * (1 + open)]); gross.push(g); if (g > 0) invested++ }
   // offene Positionen am Ende schliessen
   for (const [s, v] of Object.entries(st.subs)) if (v && v.pos) { const B = DATA[s]; let j = B.length - 1; while (j > 0 && B[j].t > END) j--; const w = { ...st, sym: s, pos: v.pos, trades: st.trades }; CP(w, B[j].c, B[j].t, 'Ende', OLD ? C_OLD : C0); st.equity = w.equity; v.pos = null }
-  return { st, eq, gross, invested, blocks, haltDays, rdd } }
+  return { st, eq, gross, invested, blocks, haltDays, rdd, haltFrom } }
 
 // ---------- Kennzahlen ----------
 function metrics(eq, trades, gross, invested, cfg) {
@@ -204,14 +204,18 @@ const EXTRA = [
   ['C2-c60', 'C2 Kosten 0.60 % je Seite', 'U40', 'trendModel', { ...V2C, slip: .005 }],
   ['V2-neu', 'v2 auf 40 nie benutzten Coins (NEU)', 'NEU', 'trend', V2C],
   ['C2-neu', 'C2 auf NEU (Modell nur mit U40-Coins trainiert)', 'NEU', 'trendModel', V2C],
-  ['A0-neu', 'bisheriger Bot auf NEU', 'NEU', 'model', LEGACY]];
+  ['A0-neu', 'bisheriger Bot auf NEU', 'NEU', 'model', LEGACY],
+  ['V2-neu-x', 'v2 auf NEU ohne Not-Aus (zeigt den Effekt des Not-Aus)', 'NEU', 'trend', { ...V2C, ddStop: 0 }],
+  ['C2-neu-x', 'C2 auf NEU ohne Not-Aus', 'NEU', 'trendModel', { ...V2C, ddStop: 0 }],
+  ['V2-x', 'v2 ohne Not-Aus (U40)', 'U40', 'trend', { ...V2C, ddStop: 0 }]];
+log('NEU-Coins ab: ' + UNI.NEU.map(s => s.replace('USDT', '') + ' ' + iso(DATA[s][0].t)).join(', '));
 const ALLV = VARIANTS.concat(EXTRA);
 const OUT = { meta: { start: iso(DAYS[0]), end: iso(DAYS[DAYS.length - 1]), coins: UNI.U40.length, hist: UNI.HIST.length, neu: UNI.NEU, fee: FEE, delisted: delistInfo }, variants: {}, refs: {} };
 const refs = btcRefs();
 for (const [k, curve, tr] of [['BTC-Halten', refs.hold.filter(x => x[0] <= END), []], ['BTC-Trend (MA200)', refs.trend.filter(x => x[0] <= END), refs.trendTrades]]) { const m = metrics(curve, tr, curve.map(() => 1), curve.length, { slip: .0005 }); m.uw = underwater(curve); OUT.refs[k] = { m } }
 const RUN = {}, csv = [['code', 'name', 'universum', 'coins', 'start', 'ende', 'erster_trade', 'letzter_trade', 'cagr', 'gesamt', 'max_drawdown', 'dd_von', 'dd_bis', 'dd_dauer_tage', 'laengste_verlustphase_tage', 'verlustphase_von', 'verlustphase_bis', 'trades', 'trefferquote', 'erwartung_R', 'R_ki_unten', 'R_ki_oben', 'investiert_anteil_tage', 'brutto_investiert_mittel', 'umschlag_pa', 'gebuehren_chf', 'slippage_chf', 'kosten_chf', 'kosten_pct_pa', 'kosten_je_seite', 'notaus_tage', 'max_realisierter_dd', 'volatilitaet', 'sharpe', 'calmar', 'endkapital'].join(',')];
 for (const [code, name, uni, sigKind, cfg, modelSrc, eng] of ALLV) { const r = simulate(code, uni, sigKind, cfg, modelSrc, eng); const m = metrics(r.eq, r.st.trades, r.gross, r.invested, cfg);
-  m.uw = underwater(r.eq); const c = costs(r.eq, r.st.trades, cfg); m.feeCHF = c.fee; m.slipCHF = c.slip; m.haltDays = r.haltDays; m.realDD = r.rdd; m.costSide = FEE + (cfg.slip || 0);
+  m.uw = underwater(r.eq); const c = costs(r.eq, r.st.trades, cfg); m.feeCHF = c.fee; m.slipCHF = c.slip; m.haltDays = r.haltDays; m.haltFrom = r.haltFrom ? iso(r.haltFrom) : null; m.realDD = r.rdd; m.costSide = FEE + (cfg.slip || 0);
   const tr = r.st.trades; m.first = tr.length ? iso(Math.min(...tr.map(t => t.t0))) : null; m.last = tr.length ? iso(Math.max(...tr.map(t => t.t1))) : null;
   m.byCoin = byGroup(tr, t => t.sym); m.w2021 = winCAGR(r.eq, Date.UTC(2021, 0, 1), Date.UTC(2026, 10, 30));
   RUN[code] = { r, m, cfg }; OUT.variants[code] = { name, uni, m: { ...m, byCoin: undefined }, eq: r.eq.filter((_, i) => i % 7 === 0 || i === r.eq.length - 1) };
