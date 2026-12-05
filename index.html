@@ -383,7 +383,7 @@ button{font:inherit;color:inherit}
   <small id="shareNote">Wer den Link öffnet, landet direkt in deinem Raum.</small>
 </div>
 
-<script src="core.js?v=43"></script>
+<script src="core.js?v=44"></script>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
 {
@@ -397,7 +397,7 @@ const SYMNAME={MULTI:'Multi-Coin',AAPL:'Apple (AAPL)',TSLA:'Tesla (TSLA)',NVDA:'
 const TFS={'1m':{m:1,bn:'1m',td:'1min'},'5m':{m:5,bn:'5m',td:'5min'},'15m':{m:15,bn:'15m',td:'15min'},'1h':{m:60,bn:'1h',td:'1h'},'4h':{m:240,bn:'4h',td:'4h'},'1D':{m:1440,bn:'1d',td:'1day'}};
 const isCrypto=s=>/USDT$/.test(s);
 const PFX='lumsnap-chartroom/v1/';
-const VER=43,CID=Math.random().toString(36).slice(2,10);
+const VER=44,CID=Math.random().toString(36).slice(2,10);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 
 let me={n:store.get('cr.name')||'',col:store.get('cr.col')||COLS[Math.floor(Math.random()*COLS.length)]};
@@ -1276,6 +1276,9 @@ function renderRisk(st){
   const mode=bot.pauseUntil&&Date.now()<bot.pauseUntil?'pause':(srv&&srv.mode)||a.mode,reasons=bot.pauseUntil&&Date.now()<bot.pauseUntil?[bot.pauseWhy||'Pause']:(srv&&srv.reasons)||a.reasons;
   const m=document.createElement('span');m.className='mode';m.style.background=mode==='pause'?'var(--down)':mode==='vorsichtig'?'#ffb020':'var(--up)';
   m.textContent='Selbsteinschätzung: '+(mode==='pause'?'Pause':mode==='vorsichtig'?'Vorsichtig':'Normal');box.append(m);
+  const warn=[];if(bot.halted)warn.push('⛔ Not-Aus aktiv: Rückgang ≥ '+((bot.ddStop||.15)*100).toFixed(0)+' % – keine neuen Trades');
+  const stl=Object.keys(bot.stale||{});if(stl.length)warn.push('⚠️ Veraltete Kursdaten bei '+stl.length+' Coin(s): '+stl.slice(0,6).join(', ')+(stl.length>6?' …':'')+' – dort keine neuen Trades');
+  for(const w of warn){const d=document.createElement('div');d.className='warn';d.style.cssText='margin:6px 0;padding:6px 8px;border-radius:6px;background:rgba(255,80,80,.15);color:var(--down);font-weight:600';d.textContent=w;box.append(d)}
   const ul=document.createElement('ul');
   if(bot.pos&&bot.pos.risk){const eq0=bot.equity||BOTCAP;const li=document.createElement('li');li.textContent='Aktueller Trade: Einsatz '+chf(eq0*(bot.pos.size||1)).replace('+','')+', riskiert '+chf(eq0*bot.pos.risk).replace('+','')+' ('+(bot.pos.risk*100).toFixed(2)+' % des Kapitals)';ul.append(li);
     for(const w of (bot.pos.why||[])){const l2=document.createElement('li');l2.textContent=w;ul.append(l2)}}
