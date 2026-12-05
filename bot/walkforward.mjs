@@ -78,13 +78,14 @@ function runYear(model, y0, y1, extra, rec) { const res = { n: 0, w: 0, R: 0, eq
     const origDetect = C.detect; C.detect = (bars) => { const r = origDetect(bars); if (model.lr.ext) r.ext = s.R.ext.slice(0, bars.length); return r };
     step(st, B.concat([B[B.length - 1]]), C, model, B[B.length - 1].t); C.detect = origDetect;
     const L = B[B.length - 1]; if (st.pos) closePos(st, L.c, L.t, 'Ende', C);
-    res.eq.push(st.equity / 10000 - 1); for (const t of st.trades) { if (rec) rec.push({ m: new Date(t.t1).toISOString().slice(0, 7), e: +t.eff.toFixed(5), r: t.risk ? +(t.eff / t.risk).toFixed(3) : 0 }); res.n++; if (t.eff > 0) res.w++; res.R += t.risk ? t.eff / t.risk : 0 } }
+    res.eq.push(st.equity / 10000 - 1); for (const t of st.trades) { if (rec) rec.push({ d: Math.round((t.t1 - t.t0) / 864e5), m: new Date(t.t1).toISOString().slice(0, 7), e: +t.eff.toFixed(5), r: t.risk ? +(t.eff / t.risk).toFixed(3) : 0 }); res.n++; if (t.eff > 0) res.w++; res.R += t.risk ? t.eff / t.risk : 0 } }
   return res }
 const fmtR = (name, r) => name.padEnd(28) + ' Trades ' + String(r.n).padStart(4) + ' · WinRate ' + (r.n ? (r.w / r.n * 100).toFixed(1) : '-') + ' % · Ø ' + (r.n ? (r.R / r.n).toFixed(3) : '-') + ' R · Summe ' + r.R.toFixed(0) + ' R · Ø Konto/Coin ' + (r.eq.length ? (r.eq.reduce((a, b) => a + b, 0) / r.eq.length * 100).toFixed(2) : '-') + ' % · im Plus ' + r.eq.filter(v => v > 0).length + '/' + r.eq.length;
-const tot = {}; const REC = { base: [], bear: [] };
+const tot = {}; const REC = { bear: [], p1: [], p2: [], p3: [] };
 for (let y = 2021; y <= 2026; y++) { const y0 = Date.UTC(y, 0, 1), y1 = Date.UTC(y + 1, 0, 1); log('\n=== Jahr ' + y + ' (Training nur mit Daten vor ' + y + ') ===');
   const m = trainModel(false, y0); if (!m) { log('zu wenig Daten'); continue }
-  for (const [name, ex, rk] of [['Basis', {}, 'base'], ['+ Bärenmarkt-Schutz', { bear: true, btcUpAt }, 'bear']]) { const r = runYear(m, y0, y1, ex, REC[rk]); log(fmtR(name, r)); const T = tot[name] = tot[name] || { n: 0, w: 0, R: 0, eq: [] }; T.n += r.n; T.w += r.w; T.R += r.R; T.eq.push(...r.eq) } }
+  for (const [name, ex, rk] of [['Swing (jetzt)', { bear: true, btcUpAt }, 'bear'], ['Position: Trail 3, bis 120 T.', { bear: true, btcUpAt, trail: 3, maxh: 120, beAt: 3 }, 'p1'], ['Position: Trail 4, bis 180 T.', { bear: true, btcUpAt, trail: 4, maxh: 180, beAt: 3, slx: 2.5 }, 'p2'], ['Position: Trail 5, bis 250 T.', { bear: true, btcUpAt, trail: 5, maxh: 250, beAt: 4, slx: 3 }, 'p3']]) { const r = runYear(m, y0, y1, ex, REC[rk]); log(fmtR(name, r)); const T = tot[name] = tot[name] || { n: 0, w: 0, R: 0, eq: [] }; T.n += r.n; T.w += r.w; T.R += r.R; T.eq.push(...r.eq) } }
 log('\n=== Summe 2021–2026 ==='); for (const [k, r] of Object.entries(tot)) log(fmtR(k, r));
+for (const [k, a] of Object.entries(REC)) if (a.length) { const ds = a.map(x => x.d).sort((x, y) => x - y); log(k + ': Haltedauer Median ' + ds[ds.length >> 1] + ' Tage, längster ' + ds[ds.length - 1] + ' Tage'); }
 fs.mkdirSync('out', { recursive: true }); fs.writeFileSync('out/wf-trades.json', JSON.stringify(REC));
 fs.mkdirSync('out', { recursive: true }); fs.writeFileSync('out/wf.txt', LOG.join('\n'));
