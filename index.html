@@ -165,7 +165,7 @@ button{font:inherit;color:inherit}
       <div id="botSum" hidden></div>
       <div id="botSetup">
         <p class="pt-note" style="margin-top:0">Der AI Co-Trader handelt selbständig mit <b>10'000 CHF Spielgeld</b> nach dem Lernmodell: Long, Short, Stopp, Ziel, Schliessen – mit eigenem <b>Risiko-Management</b>: verliert pro Trade <b>höchstens 1 % des Kapitals inkl. Gebühren</b>, zieht den Stopp bei Gewinn auf Einstand und pausiert bei 2 % Tagesverlust oder 10 % Drawdown. <b>Selbstlernen:</b> Er wertet seine eigenen Trades aus, wird nach Verlusten strenger (nur noch starke, sicherere Signale), passt sein Risiko an seine echte Bilanz an und lässt Trades aus, wenn der Markt zu wild ist oder die Gebühren den Gewinn auffressen würden. Er läuft auf einem Server weiter, auch wenn dein Computer aus ist; solange die Seite offen ist, prüft er zusätzlich alle 20 Sek. Gebühren von 0.1 % pro Kauf/Verkauf sind eingerechnet.</p>
-        <label class="bl">Markt<select id="botSym"><option value="MULTI" selected>🌐 20 Kryptos gleichzeitig (max. 3 Positionen)</option><option value="BTCUSDT">Bitcoin (BTC/USDT)</option><option value="ETHUSDT">Ethereum (ETH/USDT)</option><option value="SOLUSDT">Solana (SOL/USDT)</option></select></label>
+        <label class="bl">Markt<select id="botSym"><option value="MULTI" selected>🌐 40 Kryptos gleichzeitig (max. 3 Positionen)</option><option value="BTCUSDT">Bitcoin (BTC/USDT)</option><option value="ETHUSDT">Ethereum (ETH/USDT)</option><option value="SOLUSDT">Solana (SOL/USDT)</option></select></label>
         <label class="bl">Zeiteinheit<select id="botTf"><option value="5m">⚡ Sehr schnell – 5 Minuten</option><option value="15m">⚡ Schnell – 15 Minuten</option><option value="1h">1 Stunde</option><option value="4h" selected>4 Stunden (empfohlen)</option><option value="1D">1 Tag</option></select></label>
         <p class="btnote" id="fastWarn" hidden>⚡ Schnell-Modus: viele Trades, aber im grossen Test nach Gebühren im Minus (15m: Ø −0.23 R pro Trade). Gut zum Zuschauen und Lernen – nur Spielgeld. Er nimmt hier auch schwache Signale.</p>
         <label class="bl">Signale<select id="botMode"><option value="strong" selected>nur stark (weniger, bessere Trades)</option><option value="all">stark + schwach (mehr Trades)</option></select></label>
@@ -356,11 +356,11 @@ const COLS=['#ff5c8a','#3fa7ff','#ffb020','#2ec4a0','#a07cff','#ff7a45','#7bd34f
 const isCol=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let ID=null;try{ID=sessionStorage.getItem('cr.id')}catch(e){}if(!ID||!/^[a-z0-9]{8,20}$/.test(ID)){ID=(Math.random().toString(36).slice(2,10)+Date.now().toString(36)).slice(0,14);try{sessionStorage.setItem('cr.id',ID)}catch(e){}}
-const SYMNAME={MULTI:'20 Kryptos',AAPL:'Apple (AAPL)',TSLA:'Tesla (TSLA)',NVDA:'Nvidia (NVDA)',MSFT:'Microsoft (MSFT)',AMZN:'Amazon (AMZN)',META:'Meta (META)',GOOGL:'Alphabet (GOOGL)',SPY:'S&P 500 ETF (SPY)',QQQ:'Nasdaq-100 ETF (QQQ)',BTCUSDT:'Bitcoin (BTC/USDT)',ETHUSDT:'Ethereum (ETH/USDT)',SOLUSDT:'Solana (SOL/USDT)'};
+const SYMNAME={MULTI:'Multi-Coin',AAPL:'Apple (AAPL)',TSLA:'Tesla (TSLA)',NVDA:'Nvidia (NVDA)',MSFT:'Microsoft (MSFT)',AMZN:'Amazon (AMZN)',META:'Meta (META)',GOOGL:'Alphabet (GOOGL)',SPY:'S&P 500 ETF (SPY)',QQQ:'Nasdaq-100 ETF (QQQ)',BTCUSDT:'Bitcoin (BTC/USDT)',ETHUSDT:'Ethereum (ETH/USDT)',SOLUSDT:'Solana (SOL/USDT)'};
 const TFS={'1m':{m:1,bn:'1m',td:'1min'},'5m':{m:5,bn:'5m',td:'5min'},'15m':{m:15,bn:'15m',td:'15min'},'1h':{m:60,bn:'1h',td:'1h'},'4h':{m:240,bn:'4h',td:'4h'},'1D':{m:1440,bn:'1d',td:'1day'}};
 const isCrypto=s=>/USDT$/.test(s);
 const PFX='lumsnap-chartroom/v1/';
-const VER=27,CID=Math.random().toString(36).slice(2,10);
+const VER=28,CID=Math.random().toString(36).slice(2,10);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 
 let me={n:store.get('cr.name')||'',col:store.get('cr.col')||COLS[Math.floor(Math.random()*COLS.length)]};
@@ -1203,7 +1203,7 @@ function renderBot(){
   const st=botStats(bot,botPx);
   if(run){
     const hd=$('#botHead');hd.replaceChildren();const dot=document.createElement('span');dot.className='live';const tx=document.createElement('span');
-    tx.textContent='Läuft · '+(SYMNAME[bot.sym]||bot.sym)+' · '+bot.tf+' · '+(bot.mode==='strong'?'nur starke Signale':'stark + schwach');hd.append(dot,tx);
+    tx.textContent='Läuft · '+(bot.multi?(bot.syms||[]).length+' Kryptos':(SYMNAME[bot.sym]||bot.sym))+' · '+bot.tf+' · '+(bot.mode==='strong'?'nur starke Signale':'stark + schwach');hd.append(dot,tx);
     $('#botRuntime').textContent=botRunTxt();
     const g=$('#botGrid');g.replaceChildren(cell('Profit',chf(st.profit),st.profit>=0?'pos':'neg'),cell('Rendite',pp(st.pct),st.pct>=0?'pos':'neg'),cell('WinRate',st.n?Math.round(st.wr)+' %':'–'),cell('Trades',String(st.n)));
     const pb=$('#botPos');pb.replaceChildren();
@@ -1339,7 +1339,7 @@ $('#botStart').addEventListener('click',async()=>{
   const s=$('#botSym').value,t=$('#botTf').value,mode=$('#botMode').value;$('#botStart').disabled=true;$('#botStart').textContent='Starte …';
   if(s==='MULTI'){try{ENG=ENG||await import('./bot/engine.mjs?v='+VER);
       bot={id:botId,owner:me.n,sym:'MULTI',multi:true,syms:ENG.MULTI.slice(),maxOpen:3,subs:{},tf:t,mode,fast:['5m','15m'].includes(t),status:'running',capital:BOTCAP,equity:BOTCAP,peak:BOTCAP,trades:[],pos:null,start:Date.now(),rev:(bot&&bot.rev||0)+1};
-      botPublish();$('#botStart').textContent='Prüfe 20 Kryptos …';await botLocalStep(true);botPublish();botAnnounce();const n=posList(bot).length;toast(n?'Auto-Trader gestartet – '+n+' Position(en) eröffnet':'Auto-Trader gestartet – überwacht 20 Kryptos')}
+      botPublish();$('#botStart').textContent='Prüfe 40 Kryptos …';await botLocalStep(true);botPublish();botAnnounce();const n=posList(bot).length;toast(n?'Auto-Trader gestartet – '+n+' Position(en) eröffnet':'Auto-Trader gestartet – überwacht 40 Kryptos')}
     catch(e){toast('Start nicht möglich: '+e.message)}
     $('#botStart').disabled=false;$('#botStart').textContent='Auto-Trader starten';return}
   try{const all=await botKlines(s,t);if(!all||all.length<80)throw new Error('Kursdaten nicht erreichbar');
