@@ -5,7 +5,7 @@ on:
     - cron: '*/5 * * * *'
   workflow_dispatch:
   push:
-    paths: ['bot/news.mjs', 'bot/run.mjs']
+    paths: ['bot/news.mjs', 'bot/run.mjs', 'bot/tick.txt']
 permissions:
   contents: write
 concurrency:
