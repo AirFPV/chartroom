@@ -1,0 +1,11 @@
+Fear & Greed Tage: 3226
+
+VAL = 60–80 %, TEST = letzte 20 % je Coin, gleiche Engine wie der Bot, Gebühren eingerechnet
+1d|Basis 1 %|VAL                     Trades   264 · WinRate 45.8 % · Ø 0.121 R · Summe 32 R · Ø Konto +0.22 % · im Plus 18/36 · Ø grösster Rückgang 1.14 % · schlimmster 2.9 %
+1d|Basis 1 %|TEST                    Trades   256 · WinRate 57.4 % · Ø 0.701 R · Summe 179 R · Ø Konto +2.13 % · im Plus 32/36 · Ø grösster Rückgang 0.79 % · schlimmster 2.3 %
+1d|bis 1.5 % wenn Team einig|VAL     Trades   264 · WinRate 45.8 % · Ø 0.120 R · Summe 32 R · Ø Konto +0.31 % · im Plus 19/36 · Ø grösster Rückgang 1.31 % · schlimmster 3.1 %
+1d|bis 1.5 % wenn Team einig|TEST    Trades   256 · WinRate 57.4 % · Ø 0.703 R · Summe 180 R · Ø Konto +2.46 % · im Plus 33/36 · Ø grösster Rückgang 0.96 % · schlimmster 2.6 %
+1d|bis 2 % wenn Team einig|VAL       Trades   264 · WinRate 45.8 % · Ø 0.121 R · Summe 32 R · Ø Konto +0.40 % · im Plus 20/36 · Ø grösster Rückgang 1.49 % · schlimmster 3.3 %
+1d|bis 2 % wenn Team einig|TEST      Trades   256 · WinRate 57.4 % · Ø 0.702 R · Summe 180 R · Ø Konto +2.78 % · im Plus 33/36 · Ø grösster Rückgang 1.13 % · schlimmster 3.0 %
+1d|bis 3 % wenn Team einig|VAL       Trades   264 · WinRate 45.8 % · Ø 0.121 R · Summe 32 R · Ø Konto +0.58 % · im Plus 21/36 · Ø grösster Rückgang 1.86 % · schlimmster 4.0 %
+1d|bis 3 % wenn Team einig|TEST      Trades   256 · WinRate 57.4 % · Ø 0.702 R · Summe 180 R · Ø Konto +3.44 % · im Plus 31/36 · Ø grösster Rückgang 1.48 % · schlimmster 4.3 %
