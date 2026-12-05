@@ -1,13 +1,14 @@
 // Handelslogik des Auto-Traders (ohne Netzwerk) – mit Risiko-Management und Selbsteinschätzung.
 export const FEE = 0.001;
-export const TFS = { '15m': 15, '1h': 60, '4h': 240, '1D': 1440 };
+export const TFS = { '5m': 5, '15m': 15, '1h': 60, '4h': 240, '1D': 1440 };
 export function closePos(st, px, t, reason, C) {
   const p = st.pos, size = p.size || 1, move = p.side * (px - p.e) / p.e;
   const eff = C.tradeEff(p.side, size, p.e, px);
-  st.trades.push({ side: p.side, e: p.e, x: px, t0: p.t, t1: t, pnl: +(move - 2 * FEE).toFixed(5), eff: +eff.toFixed(5), size, risk: p.risk || null, why: reason, tier: p.tier || null });
+  st.trades.push({ sym: st.sym || null, side: p.side, e: p.e, x: px, t0: p.t, t1: t, pnl: +(move - 2 * FEE).toFixed(5), eff: +eff.toFixed(5), size, risk: p.risk || null, why: reason, tier: p.tier || null });
   st.equity = +(st.equity * (1 + eff)).toFixed(2); st.peak = Math.max(st.peak || st.capital, st.equity); st.pos = null;
 }
 function openPos(st, s, b, C, MODEL, now, R, bars, i) {
+  if (st.blockOpen) { st.skip = { why: 'Schon ' + st.maxOpen + ' Positionen offen', at: b.t }; return; }
   const a = C.riskAssess(st, MODEL, now), lr = C.learn(st, MODEL, now);
   st.learn = { notes: lr.notes, mult: lr.mult, onlyStrong: lr.onlyStrong, margin: lr.margin, at: now };
   if (lr.pause && !a.setPause && a.mode !== 'pause') { a.setPause = lr.pause; a.reasons = [lr.notes[lr.notes.length - 1]]; }
@@ -62,4 +63,21 @@ export function step(st, all, C, MODEL, now = Date.now()) {
   st.lastPx = cur.c;
   return st;
 }
-export const sig = st => JSON.stringify({ ...st, checked: 0, lastPx: 0, note: 0, assess: st.assess ? { mode: st.assess.mode, reasons: st.assess.reasons } : 0, learn: st.learn ? st.learn.notes : 0 });
+export const sig = st => JSON.stringify({ ...st, checked: 0, lastPx: 0, note: 0, subs: st.subs ? Object.fromEntries(Object.entries(st.subs).map(([k, v]) => [k, v && v.pos])) : 0, assess: st.assess ? { mode: st.assess.mode, reasons: st.assess.reasons } : 0, learn: st.learn ? st.learn.notes : 0 });
+
+// ---------- Multi-Coin: mehrere Kryptos, gemeinsames Konto, höchstens maxOpen Positionen ----------
+export const MULTI = ['BTCUSDT','ETHUSDT','SOLUSDT','BNBUSDT','XRPUSDT','ADAUSDT','DOGEUSDT','AVAXUSDT','LINKUSDT','DOTUSDT','LTCUSDT','TRXUSDT','ATOMUSDT','NEARUSDT','UNIUSDT','BCHUSDT','ETCUSDT','XLMUSDT','SUIUSDT','AAVEUSDT'];
+const SHARED = ['equity', 'peak', 'pauseUntil', 'pauseWhy', 'assess', 'learn', 'skip'];
+export function stepMulti(st, data, C, MODEL, now = Date.now()) {
+  st.subs = st.subs || {}; const maxOpen = st.maxOpen || 3;
+  for (const sym of st.syms || []) {
+    const all = data[sym]; if (!all || all.length < 80) continue;
+    const sub = st.subs[sym] || {}, open = Object.entries(st.subs).filter(([k, v]) => k !== sym && v && v.pos).length;
+    const v = { ...st, sym, pos: sub.pos || null, lastBar: sub.lastBar || 0, blockOpen: open >= maxOpen, maxOpen, subs: undefined, syms: undefined };
+    v.trades = st.trades;
+    step(v, all, C, MODEL, now);
+    st.subs[sym] = { pos: v.pos, lastBar: v.lastBar, px: v.lastPx };
+    for (const k of SHARED) { if (v[k] === undefined) delete st[k]; else st[k] = v[k]; }
+  }
+  return st;
+}

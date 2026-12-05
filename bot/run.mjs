@@ -2,14 +2,14 @@
 // Zustand: Datei state/bots/<id>.json (Branch bot-state) + MQTT retained "lumsnap-chartroom/v1/bots/<id>/state".
 import fs from 'fs';
 import mqtt from 'mqtt';
-import { step, sig, TFS } from './engine.mjs';
+import { step, stepMulti, sig, TFS } from './engine.mjs';
 globalThis.window = globalThis;
 await import('../core.js');
 const C = globalThis.CR_CORE;
 const MODEL = JSON.parse(fs.readFileSync(new URL('../model.json', import.meta.url)));
 const PFX = 'lumsnap-chartroom/v1/bots/';
 const BROKERS = ['mqtts://broker.emqx.io:8883', 'mqtts://broker.hivemq.com:8883'];
-const BN = { '15m': '15m', '1h': '1h', '4h': '4h', '1D': '1d' };
+const BN = { '5m': '5m', '15m': '15m', '1h': '1h', '4h': '4h', '1D': '1d' };
 const DIR = 'state/bots';
 fs.mkdirSync(DIR, { recursive: true });
 const okId = s => typeof s === 'string' && /^[a-z0-9]{12,32}$/.test(s);
@@ -50,7 +50,12 @@ for (const id of ids) {
   if (!st || typeof st !== 'object') continue;
   if (!Array.isArray(st.trades)) st.trades = [];
   const before = sig(st);
-  if (st.status === 'running' && TFS[st.tf] && /^[A-Z0-9]{3,12}USDT$/.test(st.sym || '')) {
+  if (st.status === 'running' && st.multi && TFS[st.tf] && Array.isArray(st.syms)) {
+    const data = {}; let got = 0;
+    for (const s of st.syms.slice(0, 30)) if (/^[A-Z0-9]{3,12}USDT$/.test(s)) { data[s] = await klines(s, st.tf); if (data[s]) got++; }
+    if (got) { stepMulti(st, data, C, MODEL); delete st.note } else st.note = 'Kursdaten nicht erreichbar';
+    st.checked = Date.now();
+  } else if (st.status === 'running' && TFS[st.tf] && /^[A-Z0-9]{3,12}USDT$/.test(st.sym || '')) {
     const all = await klines(st.sym, st.tf);
     if (all) { step(st, all, C, MODEL); delete st.note } else st.note = 'Kursdaten nicht erreichbar';
     st.checked = Date.now();
