@@ -184,6 +184,11 @@ button{font:inherit;color:inherit}
         <h3>Trades</h3><div id="botTrades"></div>
         <p class="pt-note" id="botCheck"></p>
       </div>
+      <details class="btbox" id="tmBox"><summary>🔮 Zeitmaschine – 10'000 mögliche Jahre</summary>
+        <p class="btnote" style="margin-top:8px">Spielt das nächste Jahr 10'000 Mal durch – aus den echten Trades des ehrlichen Tests (Jahr für Jahr nur mit Vergangenheit trainiert, 2021–2026, 1 Tag, 40 Kryptos, Gebühren eingerechnet). Ganze Monate werden zufällig gemischt, damit gute und schlechte Phasen zusammenbleiben.</p>
+        <button type="button" class="botgo" id="tmRun">Zeitmaschine starten</button>
+        <div id="tmOut"></div>
+      </details>
       <details class="btbox" id="btBox"><summary>Backtest – wie wäre der Bot in der Vergangenheit gelaufen?</summary>
         <div class="btform">
           <label class="bl">Markt<select id="btSym"><option value="BTCUSDT">Bitcoin</option><option value="ETHUSDT">Ethereum</option><option value="SOLUSDT">Solana</option><option value="BNBUSDT">BNB</option><option value="XRPUSDT">XRP</option><option value="DOGEUSDT">Dogecoin</option><option value="ADAUSDT">Cardano</option><option value="AVAXUSDT">Avalanche</option><option value="LINKUSDT">Chainlink</option></select></label>
@@ -378,7 +383,7 @@ button{font:inherit;color:inherit}
   <small id="shareNote">Wer den Link öffnet, landet direkt in deinem Raum.</small>
 </div>
 
-<script src="core.js?v=36"></script>
+<script src="core.js?v=38"></script>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
 {
@@ -392,7 +397,7 @@ const SYMNAME={MULTI:'Multi-Coin',AAPL:'Apple (AAPL)',TSLA:'Tesla (TSLA)',NVDA:'
 const TFS={'1m':{m:1,bn:'1m',td:'1min'},'5m':{m:5,bn:'5m',td:'5min'},'15m':{m:15,bn:'15m',td:'15min'},'1h':{m:60,bn:'1h',td:'1h'},'4h':{m:240,bn:'4h',td:'4h'},'1D':{m:1440,bn:'1d',td:'1day'}};
 const isCrypto=s=>/USDT$/.test(s);
 const PFX='lumsnap-chartroom/v1/';
-const VER=37,CID=Math.random().toString(36).slice(2,10);
+const VER=38,CID=Math.random().toString(36).slice(2,10);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 
 let me={n:store.get('cr.name')||'',col:store.get('cr.col')||COLS[Math.floor(Math.random()*COLS.length)]};
@@ -1453,6 +1458,27 @@ $('#logoutBtn').addEventListener('click',()=>{const id=(Math.random().toString(3
 (()=>{let mv=null;try{mv=JSON.parse(store.get('cr.migrate')||'null')}catch(e){}if(!mv||mv.id!==botId)return;
   let n=0;const iv=setInterval(()=>{if(++n>200){clearInterval(iv);return}if(!clients.some(c=>c.connected))return;clearInterval(iv);
     setTimeout(()=>{store.set('cr.migrate','');if(!bot||bot.id!==botId){bot=mv;botPublish();toast('Laufender Bot ins Konto übernommen')}},5000)},1500)})();
+
+/* ---------- Zeitmaschine: 10'000 Jahre aus echten Walk-Forward-Trades (Monats-Bootstrap) ---------- */
+let TMD=null;
+$('#tmRun').addEventListener('click',async()=>{const out=$('#tmOut'),btn=$('#tmRun');btn.disabled=true;btn.textContent='Rechne 10’000 Jahre …';out.replaceChildren();
+  try{TMD=TMD||await (await fetch('bot/wf-trades.json?v='+VER)).json();const M=TMD.months.map(k=>TMD.t[k]||[]),N=10000,res=new Float64Array(N);let seed=19;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+    const start=+($('#tmCap')&&$('#tmCap').value)||100;
+    const CAP=Math.round((+$('#botMax').value||5)*30/12);// ~ so viele Trades pro Monat passen bei max. Positionen und ~12 Tagen Haltedauer
+    for(let k=0;k<N;k++){let e=1;for(let m=0;m<12;m++){let tr=M[Math.floor(rnd()*M.length)];if(tr.length>CAP){const c=tr.slice();for(let j=c.length-1;j>0;j--){const r=Math.floor(rnd()*(j+1));[c[j],c[r]]=[c[r],c[j]]}tr=c.slice(0,CAP)}for(const x of tr)e*=1+x}res[k]=e-1}
+    const so=Array.from(res).sort((a,b)=>a-b),q=f=>so[Math.min(N-1,Math.floor(f*N))]*100,pos=so.filter(v=>v>0).length/N*100,bad=so.filter(v=>v<-.1).length/N*100;
+    const big=document.createElement('div');big.className='big '+(q(.5)>=0?'pos':'neg');big.textContent='Mittel: '+pp(q(.5))+' pro Jahr';
+    const g=document.createElement('div');g.className='botgrid';g.append(cell('Chance auf Plus',pos.toFixed(0)+' %',pos>=50?'pos':'neg'),cell('Schlechteste 10 %','≤ '+pp(q(.1)),q(.1)>=0?'pos':'neg'),cell('Beste 10 %','≥ '+pp(q(.9)),'pos'),cell('Mehr als −10 %',bad.toFixed(1)+' %',bad>5?'neg':''),cell('Schlimmstes 1 %','≤ '+pp(q(.01)),'neg'),cell('Aus 100 CHF (Mittel)',(100*(1+q(.5)/100)).toFixed(0)+' CHF'));
+    const cv=document.createElement('canvas');cv.style.cssText='width:100%;height:130px;display:block;margin:10px 0 4px;border-radius:8px;background:var(--panel)';
+    const note=document.createElement('p');note.className='btnote';note.textContent='Quelle: '+TMD.src+'. Positionslimit näherungsweise berücksichtigt (höchstens ~'+Math.round((+$('#botMax').value||5)*30/12)+' Trades pro Monat). Vergangenheit garantiert nichts; Coinbase-Gebühren wären höher.';
+    out.append(big,g,cv,note);
+    const dpr=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;cv.width=w*dpr;cv.height=h*dpr;const c=cv.getContext('2d');c.scale(dpr,dpr);
+    const lo=q(.005),hi=q(.995),nb=40,bins=new Array(nb).fill(0);for(const v of so){const x=v*100;if(x<lo||x>hi)continue;bins[Math.min(nb-1,Math.floor((x-lo)/(hi-lo||1)*nb))]++}
+    const mx=Math.max(...bins),bw=(w-16)/nb;bins.forEach((b,i)=>{const x0=lo+(hi-lo)*(i+.5)/nb;c.fillStyle=x0>=0?'#1fa38a':'#e5484d';const bh=(h-24)*b/mx;c.fillRect(8+i*bw,h-14-bh,bw-1,bh)});
+    const z=8+(0-lo)/(hi-lo)*(w-16);if(z>8&&z<w-8){c.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--mute');c.setLineDash([3,3]);c.beginPath();c.moveTo(z,4);c.lineTo(z,h-12);c.stroke()}
+    c.font='11px system-ui';c.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--mute');c.fillText(pp(lo),8,h-2);const t2=pp(hi);c.fillText(t2,w-8-c.measureText(t2).width,h-2)}
+  catch(e){const p=document.createElement('p');p.className='btnote';p.textContent='Zeitmaschine nicht möglich: '+e.message;out.append(p)}
+  btn.disabled=false;btn.textContent='Zeitmaschine starten'});
 function botAnnounce(){if(!bot||!code)return;const k=bot.start;const a=botAnn[k]||{n:0,pos:''};const tr=bot.trades||[];
   if(bot.multi){for(const t of tr.slice(a.n))chatSend('Auto-Trader: '+(t.side>0?'LONG':'SHORT')+' '+(SYMNAME[t.sym]||t.sym)+' geschlossen ('+t.why+') · Konto '+pp((t.eff!=null?t.eff:t.pnl)*100),{ai:1,s:t.sym,src:'Auto-Trader'});
     const ps=posList(bot),pk=ps.map(x=>x.sym+x.p.t).join(','),old=a.pos||'';for(const x of ps)if(!old.includes(x.sym+x.p.t))chatSend('Auto-Trader: '+(x.p.side>0?'LONG':'SHORT')+' '+(SYMNAME[x.sym]||x.sym)+' '+bot.tf+' @ '+fmt(x.p.e)+' · Stopp '+fmt(x.p.sl)+(x.p.tp!=null?' · Ziel '+fmt(x.p.tp):' · Stopp läuft mit')+(x.p.risk?' · riskiert '+(x.p.risk*100).toFixed(2)+' %':''),{ai:1,s:x.sym,src:'Auto-Trader'});
@@ -1465,7 +1491,7 @@ $('#botStart').addEventListener('click',async()=>{
   if(!clients.some(c=>c.connected)){toast('Keine Live-Verbindung – bitte kurz warten');return}
   const s=$('#botSym').value,mid=$('#botTf').value==='4hM',t=mid?'4h':$('#botTf').value,mode=mid?'all':$('#botMode').value,htf=mid?300:0;$('#botStart').disabled=true;$('#botStart').textContent='Starte …';
   if(s==='MULTI'){try{ENG=ENG||await import('./bot/engine.mjs?v='+VER);
-      bot={id:botId,owner:me.n,sym:'MULTI',...tunedFor(t),multi:true,htf,trail:['4h','1D'].includes(t)?2:0,maxSide:Math.max(2,Math.ceil((+$('#botMax').value||5)*.6)),team:['4h','1D'].includes(t),fg:FGNOW,syms:ENG.MULTI.slice(),maxOpen:+$('#botMax').value||5,subs:{},tf:t,mode,fast:['5m','15m'].includes(t),status:'running',capital:BOTCAP,equity:BOTCAP,peak:BOTCAP,trades:[],pos:null,start:Date.now(),rev:(bot&&bot.rev||0)+1};
+      bot={id:botId,owner:me.n,sym:'MULTI',...tunedFor(t),bear:['4h','1D'].includes(t),multi:true,htf,trail:['4h','1D'].includes(t)?2:0,maxSide:Math.max(2,Math.ceil((+$('#botMax').value||5)*.6)),team:['4h','1D'].includes(t),fg:FGNOW,syms:ENG.MULTI.slice(),maxOpen:+$('#botMax').value||5,subs:{},tf:t,mode,fast:['5m','15m'].includes(t),status:'running',capital:BOTCAP,equity:BOTCAP,peak:BOTCAP,trades:[],pos:null,start:Date.now(),rev:(bot&&bot.rev||0)+1};
       botPublish();$('#botStart').textContent='Prüfe 40 Kryptos …';await botLocalStep(true);botPublish();botAnnounce();const n=posList(bot).length;toast(n?'Auto-Trader gestartet – '+n+' Position(en) eröffnet':'Auto-Trader gestartet – überwacht 40 Kryptos')}
     catch(e){toast('Start nicht möglich: '+e.message)}
     $('#botStart').disabled=false;$('#botStart').textContent='Auto-Trader starten';return}
