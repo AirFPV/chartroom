@@ -174,6 +174,11 @@ function teamCheck(sig,R,bars,i,st){
     if(d>0&&dn)return {ok:false,why:'Team/Quant: Abwärtstrend (unter MA200, MA20 < MA50) – kein Long'};
     if(d<0&&up)return {ok:false,why:'Team/Quant: Aufwärtstrend (über MA200, MA20 > MA50) – kein Short'};
     notes.push('Quant: Trend '+(up?'aufwärts':dn?'abwärts':'gemischt'))}
+  // Mittelweg: Richtung muss zum grossen Trend passen (Ø der letzten st.htf Kerzen, auf 4h: 300 ≈ 50 Tage)
+  if(st.htf&&i>=st.htf){let s=0;for(let k=i-st.htf+1;k<=i;k++)s+=bars[k].c;const ma=s/st.htf;
+    if(d>0&&c<ma)return {ok:false,why:'Team/Quant: grosser Trend abwärts (unter 50-Tage-Schnitt) – kein Long'};
+    if(d<0&&c>ma)return {ok:false,why:'Team/Quant: grosser Trend aufwärts (über 50-Tage-Schnitt) – kein Short'};
+    notes.push('Quant: passt zum grossen Trend')}
   // Risiko-Agent: Schwankung der letzten 20 Kerzen gegenüber den letzten 200
   if(i>=201){const r=k=>Math.log(bars[k].c/bars[k-1].c),sd=(a,b)=>{let m=0,n=0;for(let k=a;k<=b;k++){m+=r(k);n++}m/=n;let v=0;for(let k=a;k<=b;k++)v+=(r(k)-m)**2;return Math.sqrt(v/n)};
     const q=sd(i-19,i)/(sd(i-199,i)||1e-9);if(q>1.6)return {ok:false,why:'Team/Risiko: gerade '+q.toFixed(1)+'× unruhiger als üblich'};notes.push('Risiko: Schwankung '+q.toFixed(1)+'× normal')}
