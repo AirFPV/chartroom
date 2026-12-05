@@ -153,7 +153,7 @@ button{font:inherit;color:inherit}
   </div>
   </div>
   <aside class="side" id="side" hidden>
-    <div class="tabs" role="tablist"><button type="button" role="tab" data-tab="chat" aria-selected="true">Chat</button><button type="button" role="tab" data-tab="trades" aria-selected="false">Trading</button><button type="button" role="tab" data-tab="pat" aria-selected="false">Muster</button><button type="button" role="tab" data-tab="bot" aria-selected="false">Auto</button><button type="button" class="x" id="sideX" aria-label="Seitenleiste schliessen">×</button></div>
+    <div class="tabs" role="tablist"><button type="button" role="tab" data-tab="chat" aria-selected="true">Chat</button><button type="button" role="tab" data-tab="trades" aria-selected="false">Trading</button><button type="button" role="tab" data-tab="pat" aria-selected="false">Muster</button><button type="button" role="tab" data-tab="team" aria-selected="false">Team</button><button type="button" role="tab" data-tab="bot" aria-selected="false">Auto</button><button type="button" class="x" id="sideX" aria-label="Seitenleiste schliessen">×</button></div>
     <section id="tabChat" class="pane">
       <div class="msgs" id="msgs" aria-live="polite"></div>
       <form class="send" id="sendF"><input id="msgIn" maxlength="400" autocomplete="off" placeholder="Nachricht … (@ai für den AI Co-Trader)" aria-label="Nachricht"><button type="submit" class="sb">Senden</button></form>
@@ -191,6 +191,12 @@ button{font:inherit;color:inherit}
         <div id="btOut"></div>
       </details>
       <button type="button" class="resetbtn" data-reset>Geld zurücksetzen</button>
+    </section>
+    <section id="tabTeam" class="pane" hidden>
+      <h3 style="margin-top:0">AI Analyse-Team</h3>
+      <p class="pt-note" style="margin:0 0 10px">Drei Spezial-Agenten prüfen den aktuellen Markt – Chart & Kennzahlen, Risiko und Stimmung – mit echten Zahlen und Quellen. Danach fasst der Lead-Agent zusammen. Methode nach dem Open-Source-Projekt TradingAgents (Tauric Research, Apache-2.0).</p>
+      <button type="button" class="botgo" id="teamRun">Team-Analyse starten</button>
+      <div id="teamOut"></div>
     </section>
     <section id="tabPat" class="pane" hidden>
       <div class="pt-note" id="patHead" style="margin:0 0 8px"></div>
@@ -259,6 +265,12 @@ button{font:inherit;color:inherit}
 .botrisk ul{margin:4px 0 0;padding-left:18px}.botrisk li{margin:2px 0}
 .bot-rt{font-size:12.5px;color:var(--mute);margin:-4px 0 10px;font-variant-numeric:tabular-nums}
 .botrisk .lrn{font-weight:700;font-size:12px;margin-top:10px}
+.tcard{background:var(--bg);border-radius:12px;padding:10px 12px;margin:10px 0}
+.tcard h4{margin:0 0 6px;font-size:13.5px;display:flex;gap:6px;align-items:center}
+.tcard h4 i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.tcard ul{margin:0;padding-left:18px;font-size:12.8px;line-height:1.5}
+.tcard .src{font-size:11px;color:var(--mute);margin-top:6px}
+.tlead{border:2px solid var(--accent,#1fa38a)}
 .btbox{margin:16px 0;background:var(--bg);border-radius:12px;padding:10px 12px}
 .btbox summary{cursor:pointer;font-weight:700;font-size:13.5px}
 .btform{display:grid;gap:8px;margin-top:10px}
@@ -360,7 +372,7 @@ const SYMNAME={MULTI:'Multi-Coin',AAPL:'Apple (AAPL)',TSLA:'Tesla (TSLA)',NVDA:'
 const TFS={'1m':{m:1,bn:'1m',td:'1min'},'5m':{m:5,bn:'5m',td:'5min'},'15m':{m:15,bn:'15m',td:'15min'},'1h':{m:60,bn:'1h',td:'1h'},'4h':{m:240,bn:'4h',td:'4h'},'1D':{m:1440,bn:'1d',td:'1day'}};
 const isCrypto=s=>/USDT$/.test(s);
 const PFX='lumsnap-chartroom/v1/';
-const VER=28,CID=Math.random().toString(36).slice(2,10);
+const VER=29,CID=Math.random().toString(36).slice(2,10);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 
 let me={n:store.get('cr.name')||'',col:store.get('cr.col')||COLS[Math.floor(Math.random()*COLS.length)]};
@@ -943,7 +955,7 @@ function builtinText(a,qt){
   return lines.join(' ')}
 async function llmText(question,a){
   const sys='Du bist der „AI Co-Trader“ in einem gemeinsamen Live-Chart unter Freunden. Antworte auf Deutsch mit Schweizer Schreibweise (kein ß), locker, höchstens 90 Wörter, ohne Markdown. Stütze dich NUR auf die gegebenen Fakten, erfinde keine Zahlen. Keine Kauf-/Verkaufsempfehlung; bei solchen Fragen kurz erwähnen, dass es keine Anlageberatung ist.';
-  const usr='Frage: '+question+'\n\nFakten aus dem Chart:\n'+factText(a);
+  const usr='Frage: '+question+'\n\nFakten:\n'+(a&&a.__facts?a.__facts:factText(a));
   const cut=s=>String(s||'').replace(/[*#_`]/g,'').trim().slice(0,680);
   if(aiKey){try{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':aiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:AI_MODEL,max_tokens:400,system:sys,messages:[{role:'user',content:usr}]})});
     if(r.ok){const j=await r.json();const t=(j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');if(t.trim())return {t:cut(t),src:'Claude'}}}catch(e){}}
@@ -1133,7 +1145,7 @@ function patternSummary(){
     (list.length?'Am besten lief hier bisher: '+list.map(s=>PAT[s.k].n+' '+Math.round(s.wr)+' % Treffer, Ø '+pct(s.avg)).join('; ')+'.':'Noch kein Muster mit klar positiver Bilanz auf diesem Markt.')+' Details im Tab „Muster“. Keine Garantie.'}
 
 /* ---------- Seitenleiste ---------- */
-function openSide(tab){$('#side').hidden=false;for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-selected',String(b.dataset.tab===tab));$('#tabChat').hidden=tab!=='chat';$('#tabTrades').hidden=tab!=='trades';$('#tabPat').hidden=tab!=='pat';$('#tabBot').hidden=tab!=='bot';if(tab==='bot'){const o=[...$('#botSym').options].map(x=>x.value);if(o.includes(sym))$('#botSym').value=sym;if(BOTTF[tf])$('#botTf').value=tf;botPrice().then(renderBot);if(!bot)botFallback()}if(tab==='pat'){refreshPatterns(true);renderPatterns()}
+function openSide(tab){$('#side').hidden=false;for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-selected',String(b.dataset.tab===tab));$('#tabChat').hidden=tab!=='chat';$('#tabTrades').hidden=tab!=='trades';$('#tabPat').hidden=tab!=='pat';$('#tabBot').hidden=tab!=='bot';$('#tabTeam').hidden=tab!=='team';if(tab==='bot'){const o=[...$('#botSym').options].map(x=>x.value);if(o.includes(sym))$('#botSym').value=sym;if(BOTTF[tf])$('#botTf').value=tf;botPrice().then(renderBot);if(!bot)botFallback()}if(tab==='pat'){refreshPatterns(true);renderPatterns()}
   if(tab==='chat'){renderChat();setTimeout(()=>$('#msgIn').focus(),30)}else renderTrades();requestAnimationFrame(()=>resize())}
 $('#sideBtn').addEventListener('click',()=>{if($('#side').hidden)openSide('chat');else{$('#side').hidden=true;requestAnimationFrame(()=>resize())}});
 $('#sideX').addEventListener('click',()=>{$('#side').hidden=true;requestAnimationFrame(()=>resize())});
@@ -1326,6 +1338,64 @@ function renderRoomBots(){const box=$('#roomBots');if(!box)return;box.replaceChi
 setInterval(()=>{if(bot)rbPublish(false);if(!$('#tabBot').hidden)renderRoomBots()},5000);
 
 $('#botTf').addEventListener('change',()=>{const f=['5m','15m'].includes($('#botTf').value);$('#fastWarn').hidden=!f;if(f)$('#botMode').value='all'});
+
+/* ---------- AI Analyse-Team (Quant, Risiko, Stimmung, Lead) ---------- */
+const tN=(v,d=2)=>(v>=0?'+':'')+v.toFixed(d);
+function ema(a,n){const k=2/(n+1),o=[];let e=a[0];for(let i=0;i<a.length;i++){e=i?a[i]*k+e*(1-k):a[i];o.push(e)}return o}
+function smaA(a,n){return a.map((_,i)=>i<n-1?null:a.slice(i-n+1,i+1).reduce((x,y)=>x+y,0)/n)}
+function rsiA(c,n=14){let g=0,l=0;const o=new Array(c.length).fill(null);for(let i=1;i<c.length;i++){const d=c[i]-c[i-1],up=Math.max(d,0),dn=Math.max(-d,0);if(i<=n){g+=up/n;l+=dn/n;if(i===n)o[i]=100-100/(1+g/(l||1e-9))}else{g=(g*(n-1)+up)/n;l=(l*(n-1)+dn)/n;o[i]=100-100/(1+g/(l||1e-9))}}return o}
+const fdt=t=>new Date(t).toLocaleDateString('de-CH',{day:'2-digit',month:'2-digit',year:'2-digit'});
+async function teamDaily(s){if(isCrypto(s)){const r=await btKlines(s,'1D',400);return r&&r.length>60?{B:r,src:'Binance Tageskerzen'}:null}
+  if(tf==='1D'&&bars.length>60)return {B:bars.map(b=>({t:b.t,o:b.o,h:b.h,l:b.l,c:b.c})),src:'Twelve Data Tageskerzen'};return null}
+function quantAgent(B){const c=B.map(b=>b.c),n=c.length,L=c[n-1],out=[];
+  const ret=k=>n>k?(L/c[n-1-k]-1)*100:null;const r7=ret(7),r30=ret(30),r90=ret(90);
+  out.push('Rendite: 7 T. '+tN(r7,1)+' %, 30 T. '+tN(r30,1)+' %'+(r90!=null?', 90 T. '+tN(r90,1)+' %':''));
+  const m50=smaA(c,50),m200=smaA(c,200);let trend=0;
+  if(m200[n-1]){const a50=L>m50[n-1],a200=L>m200[n-1];trend=(a50?1:-1)+(a200?1:-1);out.push('Kurs '+(a50?'über':'unter')+' MA50 ('+fmt(m50[n-1])+') und '+(a200?'über':'unter')+' MA200 ('+fmt(m200[n-1])+')');
+    for(let i=n-1;i>n-200&&i>200;i--){if(m50[i-1]!=null&&m200[i-1]!=null&&(m50[i]>m200[i])!==(m50[i-1]>m200[i-1])){out.push((m50[i]>m200[i]?'Golden Cross':'Death Cross')+' (MA50 kreuzt MA200) am '+fdt(B[i].t));break}}}
+  else if(m50[n-1]){trend=L>m50[n-1]?1:-1;out.push('Kurs '+(L>m50[n-1]?'über':'unter')+' MA50 ('+fmt(m50[n-1])+')')}
+  const rs=rsiA(c),rv=rs[n-1];out.push('RSI(14): '+rv.toFixed(0)+(rv>70?' – überkauft (in starken Trends kann das lange so bleiben)':rv<30?' – überverkauft':' – neutral'));
+  const e12=ema(c,12),e26=ema(c,26),mac=e12.map((v,i)=>v-e26[i]),sig=ema(mac,9);let cx=null;for(let i=n-1;i>n-60;i--)if((mac[i]>sig[i])!==(mac[i-1]>sig[i-1])){cx={up:mac[i]>sig[i],t:B[i].t};break}
+  out.push('MACD '+(mac[n-1]>sig[n-1]?'über':'unter')+' Signallinie'+(cx?' (Kreuzung '+(cx.up?'nach oben':'nach unten')+' am '+fdt(cx.t)+')':''));
+  let s=null;try{s=smart()}catch(e){}if(s&&s.dir)out.push('Lernmodell ('+tf+'): '+(s.dir>0?'LONG':'SHORT')+' '+(s.tier||'')+' · Long '+Math.round(s.pL*100)+' % / Short '+Math.round(s.pS*100)+' %');else if(s)out.push('Lernmodell ('+tf+'): kein klares Signal');
+  const mom=(r30>0?1:-1)+(mac[n-1]>sig[n-1]?1:-1);return {lines:out,score:trend+mom,rsi:rv,r30,model:s&&s.dir?s.dir:0}}
+function riskAgent(B){const c=B.map(b=>b.c),n=c.length,L=c[n-1],out=[];const rets=[];for(let i=1;i<n;i++)rets.push(c[i]/c[i-1]-1);
+  const sd=a=>{const m=a.reduce((x,y)=>x+y,0)/a.length;return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)};const ann=isCrypto(sym)?365:252;
+  const v20=sd(rets.slice(-20))*Math.sqrt(ann)*100,vY=sd(rets.slice(-365))*Math.sqrt(ann)*100;out.push('Schwankung (annualisiert): letzte 20 T. '+v20.toFixed(0)+' % vs. Jahr '+vY.toFixed(0)+' %'+(v20>vY*1.3?' – gerade unruhiger als sonst':v20<vY*.7?' – gerade ruhiger als sonst':''));
+  const w=c.slice(-365),wt=B.slice(-365);let pk=w[0],pkI=0,dd=0,ddS=0,ddE=0;for(let i=0;i<w.length;i++){if(w[i]>pk){pk=w[i];pkI=i}const d=1-w[i]/pk;if(d>dd){dd=d;ddS=pkI;ddE=i}}
+  const rec=w.slice(ddE).some(v=>v>=w[ddS]);out.push('Tiefster Rückgang im Jahr: −'+(dd*100).toFixed(0)+' % ('+fdt(wt[ddS].t)+' → '+fdt(wt[ddE].t)+(rec?', wieder aufgeholt)':', noch nicht aufgeholt)'));
+  const hi=Math.max(...w),cur=(1-L/hi)*100;out.push('Abstand zum Jahreshoch: −'+cur.toFixed(1)+' %');
+  const sr=rets.slice(-365).slice().sort((a,b)=>a-b),k=Math.floor(sr.length*.05),VaR=-sr[k]*100,ES=-sr.slice(0,k+1).reduce((a,b)=>a+b,0)/(k+1)*100;
+  out.push('1-Tages-VaR (95 %): −'+VaR.toFixed(1)+' % · an den 5 % schlechtesten Tagen im Schnitt −'+ES.toFixed(1)+' %');
+  let a=0;for(let i=n-14;i<n;i++)a+=Math.max(B[i].h-B[i].l,Math.abs(B[i].h-B[i-1].c),Math.abs(B[i].l-B[i-1].c));const atrP=a/14/L*100,stopP=1.5*atrP,size=Math.min(100,1/(stopP/100+.002));
+  out.push('Stopp 1.5×ATR = '+stopP.toFixed(1)+' % unter/über Einstieg → für 1 % Risiko höchstens '+size.toFixed(0)+' % des Kontos einsetzen');
+  return {lines:out,score:(v20>vY*1.3?-1:0)+(cur>30?-1:0),v20,vY,dd}}
+async function moodAgent(){const out=[],src=[];let score=0,fg=null;
+  if(isCrypto(sym)){try{const r=await fetch('https://api.alternative.me/fng/?limit=31');if(r.ok){const j=await r.json(),d=j.data||[];if(d.length){fg=+d[0].value;const m=d[30]?+d[30].value:null;
+    const DE={'Extreme Fear':'extreme Angst','Fear':'Angst','Neutral':'neutral','Greed':'Gier','Extreme Greed':'extreme Gier'};out.push('Fear & Greed Index: '+fg+'/100 ('+(DE[d[0].value_classification]||d[0].value_classification)+')'+(m!=null?' · vor 30 T.: '+m:''));src.push('alternative.me');
+    out.push(fg<=25?'Viel Angst im Markt – historisch oft nahe an Tiefs, aber kein Zeitpunkt-Signal':fg>=75?'Viel Gier im Markt – Rücksetzer werden wahrscheinlicher, Trend kann aber weiterlaufen':'Stimmung ohne Extrem');score=fg<=25?1:fg>=75?-1:0}}}catch(e){}
+    if(fg==null)out.push('Fear & Greed Index gerade nicht erreichbar')}
+  try{const r=await fetch('https://min-api.cryptocompare.com/data/v2/news/?lang=EN&categories='+(isCrypto(sym)?sym.replace('USDT',''):'Market'));if(r.ok){const j=await r.json(),d=(j.Data||[]).slice(0,4);if(d.length){src.push('CryptoCompare News');for(const x of d)out.push('News '+new Date(x.published_on*1000).toLocaleString('de-CH',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+': '+String(x.title).slice(0,110))}}}catch(e){}
+  if(!out.length)out.push('Für diesen Markt keine Stimmungsdaten verfügbar');return {lines:out,score,src,fg}}
+function tCard(title,col,lines,src,lead){const c=document.createElement('div');c.className='tcard'+(lead?' tlead':'');const h=document.createElement('h4');const i=document.createElement('i');i.style.background=col;h.append(i,document.createTextNode(title));c.append(h);
+  const ul=document.createElement('ul');for(const l of lines){const li=document.createElement('li');li.textContent=l;ul.append(li)}c.append(ul);if(src){const s=document.createElement('div');s.className='src';s.textContent='Quelle: '+src;c.append(s)}return c}
+let teamBusy=false;
+async function runTeam(){if(teamBusy)return null;teamBusy=true;const out=$('#teamOut'),btn=$('#teamRun');btn.disabled=true;btn.textContent='Team arbeitet …';out.replaceChildren();
+  try{const D=await teamDaily(sym);if(!D){const p=document.createElement('p');p.className='pt-note';p.textContent=isCrypto(sym)?'Tageskerzen nicht erreichbar.':'Für Aktien bitte im Chart auf 1D wechseln – dann hat das Team genug Tagesdaten.';out.append(p);return null}
+    const h=document.createElement('div');h.className='pt-note';h.style.margin='10px 0 0';h.textContent=(SYMNAME[sym]||sym)+' · Stand '+new Date().toLocaleString('de-CH',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+D.B.length+' Tageskerzen';out.append(h);
+    const q=quantAgent(D.B);out.append(tCard('Quant-Agent · Chart & Kennzahlen','#3b82f6',q.lines,D.src+', eigene Berechnung'));
+    const r=riskAgent(D.B);out.append(tCard('Risiko-Agent · Was schiefgehen kann','#e5484d',r.lines,D.src+', eigene Berechnung'));
+    const m=await moodAgent();out.append(tCard('Stimmungs-Agent · Angst, Gier & News','#f5a524',m.lines,m.src.join(', ')||'–'));
+    const tot=q.score+r.score+m.score,bias=tot>=2?'eher positiv':tot<=-2?'eher negativ':'gemischt';
+    const pro=[],con=[];(q.score>0?pro:con).push(q.score>0?'Trend und Momentum zeigen nach oben':'Trend und/oder Momentum schwach');if(r.v20>r.vY*1.3)con.push('Schwankung höher als üblich');if(m.fg!=null)(m.fg<=25?pro:m.fg>=75?con:[]).push('Stimmung: Fear & Greed '+m.fg);if(q.rsi>70)con.push('RSI überkauft');if(q.rsi<30)pro.push('RSI überverkauft');
+    const facts=[...q.lines,...r.lines,...m.lines].join('\n');let llm=null;
+    try{llm=await llmText('Fasse die Analyse deines Teams zusammen: Gesamtbild in einem Satz, was dafür spricht, was dagegen, und welches frühe Zeichen das Bild kippen würde. Keine Anlageberatung.',{__facts:facts})}catch(e){}
+    const lead=['Gesamtbild: '+bias+' (Punkte '+tN(tot,0)+')','Dafür: '+(pro.join('; ')||'–'),'Dagegen: '+(con.join('; ')||'–')];if(llm&&llm.t)lead.push(llm.t);lead.push('Keine Anlageberatung – das Team beschreibt die Daten, es sagt die Zukunft nicht voraus.');
+    out.append(tCard('Lead-Agent · Zusammenfassung','#1fa38a',lead,llm?llm.src:'Regeln aus den drei Berichten',true));
+    return {bias,tot,pro,con}}
+  catch(e){const p=document.createElement('p');p.className='pt-note';p.textContent='Analyse nicht möglich: '+e.message;out.append(p);return null}
+  finally{teamBusy=false;btn.disabled=false;btn.textContent='Team-Analyse starten'}}
+$('#teamRun').addEventListener('click',runTeam);
 function botAnnounce(){if(!bot||!code)return;const k=bot.start;const a=botAnn[k]||{n:0,pos:''};const tr=bot.trades||[];
   if(bot.multi){for(const t of tr.slice(a.n))chatSend('Auto-Trader: '+(t.side>0?'LONG':'SHORT')+' '+(SYMNAME[t.sym]||t.sym)+' geschlossen ('+t.why+') · Konto '+pp((t.eff!=null?t.eff:t.pnl)*100),{ai:1,s:t.sym,src:'Auto-Trader'});
     const ps=posList(bot),pk=ps.map(x=>x.sym+x.p.t).join(','),old=a.pos||'';for(const x of ps)if(!old.includes(x.sym+x.p.t))chatSend('Auto-Trader: '+(x.p.side>0?'LONG':'SHORT')+' '+(SYMNAME[x.sym]||x.sym)+' '+bot.tf+' @ '+fmt(x.p.e)+' · Stopp '+fmt(x.p.sl)+' · Ziel '+fmt(x.p.tp)+(x.p.risk?' · riskiert '+(x.p.risk*100).toFixed(2)+' %':''),{ai:1,s:x.sym,src:'Auto-Trader'});
