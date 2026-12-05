@@ -8,6 +8,7 @@ export function closePos(st, px, t, reason, C) {
   st.equity = +(st.equity * (1 + eff)).toFixed(2); st.peak = Math.max(st.peak || st.capital, st.equity); st.pos = null;
 }
 function openPos(st, s, b, C, MODEL, now, R, bars, i) {
+  if (st.maxSide && st.sideCount && (st.sideCount[s.dir] || 0) >= st.maxSide) { st.skip = { why: 'Schon ' + st.maxSide + ' Positionen in dieselbe Richtung (Klumpenrisiko)', at: b.t }; return; }
   if (st.blockOpen) { st.skip = { why: 'Schon ' + st.maxOpen + ' Positionen offen', at: b.t }; return; }
   const a = C.riskAssess(st, MODEL, now), lr = C.learn(st, MODEL, now);
   st.learn = { notes: lr.notes, mult: lr.mult, onlyStrong: lr.onlyStrong, margin: lr.margin, at: now };
@@ -19,13 +20,14 @@ function openPos(st, s, b, C, MODEL, now, R, bars, i) {
   if (!ok.ok) { st.skip = { why: ok.why, at: b.t }; return; }
   const sz = C.riskSize(s, st, MODEL, a, b.c, lr); if (!sz) return;
   st.skip = null;
-  st.pos = { side: s.dir, e: b.c, t: b.t, sl: s.stop, tp: s.target, atr: s.atr, tier: s.tier, p: +(s.dir > 0 ? s.pL : s.pS).toFixed(3), size: sz.size, risk: sz.risk, why: sz.why.concat(a.mult !== 1 ? a.reasons : [], ok.team || []) };
+  const tp = st.trail ? null : st.tpx ? +(b.c + s.dir * st.tpx * s.atr).toFixed(8) : s.target;
+  st.pos = { side: s.dir, e: b.c, t: b.t, sl: s.stop, tp, trail: st.trail || 0, atr: s.atr, tier: s.tier, p: +(s.dir > 0 ? s.pL : s.pS).toFixed(3), size: sz.size, risk: sz.risk, why: sz.why.concat(a.mult !== 1 ? a.reasons : [], ok.team || []) };
 }
 // Stopp/Ziel prüfen. Gefüllt wird wie eine echte Stopp-Order: zum Stoppkurs, bei einer Kurslücke zum Eröffnungskurs.
 function exitCheck(st, b, C, onlyPrice, now) {
   const p = st.pos, lo = onlyPrice ? b.c : b.l, hi = onlyPrice ? b.c : b.h;
-  const hitS = p.side > 0 ? lo <= p.sl : hi >= p.sl, hitT = p.side > 0 ? hi >= p.tp : lo <= p.tp;
-  if (hitS) { const gap = !onlyPrice && (p.side > 0 ? b.o < p.sl : b.o > p.sl); closePos(st, gap ? b.o : p.sl, onlyPrice ? now : b.t, p.be ? 'Stopp (Einstand)' : 'Stopp', C); return true; }
+  const hitS = p.side > 0 ? lo <= p.sl : hi >= p.sl, hitT = p.tp != null && (p.side > 0 ? hi >= p.tp : lo <= p.tp);
+  if (hitS) { const gap = !onlyPrice && (p.side > 0 ? b.o < p.sl : b.o > p.sl); closePos(st, gap ? b.o : p.sl, onlyPrice ? now : b.t, p.tr ? 'Nachgezogener Stopp' : p.be ? 'Stopp (Einstand)' : 'Stopp', C); return true; }
   if (hitT) { closePos(st, p.tp, onlyPrice ? now : b.t, 'Ziel', C); return true; }
   return false;
 }
@@ -44,11 +46,13 @@ export function step(st, all, C, MODEL, now = Date.now()) {
     if (st.pos && b.t > st.pos.t) {
       const p = st.pos, held = bars.filter(x => x.t > p.t && x.t <= b.t).length;
       if (exitCheck(st, b, C, false)) {}
-      else if (held >= C.MAXH) closePos(st, b.c, b.t, 'Zeit', C);
+      else if (held >= (p.trail ? (st.maxh || 60) : C.MAXH)) closePos(st, b.c, b.t, 'Zeit', C);
       else if (!p.be && p.atr && (p.side > 0 ? b.h - p.e : p.e - b.l) >= p.atr) {
         // Gewinne sichern: Stopp auf Einstand (+ Gebühren) nachziehen
         p.sl = +(p.e * (1 + p.side * 2 * FEE)).toFixed(8); p.be = true;
       }
+      // Gewinner laufen lassen: Stopp im Abstand trail×ATR hinter dem Kurs nachziehen
+      if (st.pos && p.trail && p.be && p.atr) { const ns = p.side > 0 ? b.h - p.trail * p.atr : b.l + p.trail * p.atr; if (p.side > 0 ? ns > p.sl : ns < p.sl) { p.sl = +ns.toFixed(8); p.tr = true; } }
     }
     if (!st.pos) {
       const s = C.signal(MODEL, R, bars, i, 'crypto', C.tfGroup(st.tf));
@@ -73,7 +77,8 @@ export function stepMulti(st, data, C, MODEL, now = Date.now()) {
   for (const sym of st.syms || []) {
     const all = data[sym]; if (!all || all.length < 80) continue;
     const sub = st.subs[sym] || {}, open = Object.entries(st.subs).filter(([k, v]) => k !== sym && v && v.pos).length;
-    const v = { ...st, sym, pos: sub.pos || null, lastBar: sub.lastBar || 0, blockOpen: open >= maxOpen, maxOpen, subs: undefined, syms: undefined };
+    const sideCount = { 1: 0, '-1': 0 }; for (const [k, w] of Object.entries(st.subs)) if (k !== sym && w && w.pos) sideCount[w.pos.side]++;
+    const v = { ...st, sym, pos: sub.pos || null, lastBar: sub.lastBar || 0, blockOpen: open >= maxOpen, maxOpen, sideCount, subs: undefined, syms: undefined };
     v.trades = st.trades;
     step(v, all, C, MODEL, now);
     st.subs[sym] = { pos: v.pos, lastBar: v.lastBar, px: v.lastPx };
