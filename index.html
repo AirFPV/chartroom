@@ -165,7 +165,9 @@ button{font:inherit;color:inherit}
       <div id="botSum" hidden></div>
       <div id="botSetup">
         <p class="pt-note" style="margin-top:0">Der AI Co-Trader handelt selbständig mit <b>10'000 CHF Spielgeld</b> nach dem Lernmodell: Long, Short, Stopp, Ziel, Schliessen – mit eigenem <b>Risiko-Management</b>: verliert pro Trade <b>höchstens 1 % des Kapitals inkl. Gebühren</b>, zieht den Stopp bei Gewinn auf Einstand und pausiert bei 2 % Tagesverlust oder 10 % Drawdown. <b>Selbstlernen:</b> Er wertet seine eigenen Trades aus, wird nach Verlusten strenger (nur noch starke, sicherere Signale), passt sein Risiko an seine echte Bilanz an und lässt Trades aus, wenn der Markt zu wild ist oder die Gebühren den Gewinn auffressen würden. Er läuft auf einem Server weiter, auch wenn dein Computer aus ist; solange die Seite offen ist, prüft er zusätzlich alle 20 Sek. Gebühren von 0.1 % pro Kauf/Verkauf sind eingerechnet.</p>
-        <label class="bl">Markt<select id="botSym"><option value="MULTI" selected>🌐 40 Kryptos gleichzeitig (max. 3 Positionen)</option><option value="BTCUSDT">Bitcoin (BTC/USDT)</option><option value="ETHUSDT">Ethereum (ETH/USDT)</option><option value="SOLUSDT">Solana (SOL/USDT)</option></select></label>
+        <label class="bl">Markt<select id="botSym"><option value="MULTI" selected>🌐 40 Kryptos gleichzeitig</option><option value="BTCUSDT">Bitcoin (BTC/USDT)</option><option value="ETHUSDT">Ethereum (ETH/USDT)</option><option value="SOLUSDT">Solana (SOL/USDT)</option></select></label>
+        <label class="bl" id="maxOpenL">Max. offene Positionen (bei 40 Kryptos)<select id="botMax"><option value="3">3 – vorsichtig</option><option value="5" selected>5 – ausgewogen</option><option value="8">8 – mutig</option><option value="12">12 – sehr mutig</option></select></label>
+        <p class="btnote" id="maxNote">Jede Position riskiert höchstens 1 %. Bei 12 offenen Positionen können also bis 12 % gleichzeitig auf dem Spiel stehen – und Kryptos fallen oft alle zusammen.</p>
         <label class="bl">Zeiteinheit<select id="botTf"><option value="5m">⚡ Sehr schnell – 5 Minuten</option><option value="15m">⚡ Schnell – 15 Minuten</option><option value="1h">1 Stunde</option><option value="4hM" selected>⚖️ Mittelweg – 4h + grosser Trend (~1 Trade/Tag)</option><option value="4h">4 Stunden</option><option value="1D">1 Tag (beste Qualität, wenige Trades)</option></select></label>
         <p class="btnote" id="teamNote">🧠 Das Analyse-Team prüft jeden Trade (Trend, Unruhe, Fear &amp; Greed) – auf 4h und 1D aktiv.</p>
         <p class="btnote" id="fastWarn" hidden>⚡ Schnell-Modus: viele Trades, aber im grossen Test nach Gebühren im Minus (15m: Ø −0.23 R pro Trade). Gut zum Zuschauen und Lernen – nur Spielgeld. Er nimmt hier auch schwache Signale.</p>
@@ -373,7 +375,7 @@ const SYMNAME={MULTI:'Multi-Coin',AAPL:'Apple (AAPL)',TSLA:'Tesla (TSLA)',NVDA:'
 const TFS={'1m':{m:1,bn:'1m',td:'1min'},'5m':{m:5,bn:'5m',td:'5min'},'15m':{m:15,bn:'15m',td:'15min'},'1h':{m:60,bn:'1h',td:'1h'},'4h':{m:240,bn:'4h',td:'4h'},'1D':{m:1440,bn:'1d',td:'1day'}};
 const isCrypto=s=>/USDT$/.test(s);
 const PFX='lumsnap-chartroom/v1/';
-const VER=31,CID=Math.random().toString(36).slice(2,10);
+const VER=32,CID=Math.random().toString(36).slice(2,10);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 
 let me={n:store.get('cr.name')||'',col:store.get('cr.col')||COLS[Math.floor(Math.random()*COLS.length)]};
@@ -1338,6 +1340,7 @@ function renderRoomBots(){const box=$('#roomBots');if(!box)return;box.replaceChi
     const v=document.createElement('span');v.className=r.pct>=0?'pos':'neg';v.style.fontWeight='800';v.textContent=pp(r.pct);row.append(rk,nm,v);c.append(row)});box.append(c)}
 setInterval(()=>{if(bot)rbPublish(false);if(!$('#tabBot').hidden)renderRoomBots()},5000);
 
+$('#botSym').addEventListener('change',()=>{const m=$('#botSym').value==='MULTI';$('#maxOpenL').hidden=!m;$('#maxNote').hidden=!m});
 $('#botTf').addEventListener('change',()=>{const f=['5m','15m'].includes($('#botTf').value);$('#fastWarn').hidden=!f;if(f)$('#botMode').value='all'});
 
 /* ---------- AI Analyse-Team (Quant, Risiko, Stimmung, Lead) ---------- */
@@ -1412,7 +1415,7 @@ $('#botStart').addEventListener('click',async()=>{
   if(!clients.some(c=>c.connected)){toast('Keine Live-Verbindung – bitte kurz warten');return}
   const s=$('#botSym').value,mid=$('#botTf').value==='4hM',t=mid?'4h':$('#botTf').value,mode=mid?'all':$('#botMode').value,htf=mid?300:0;$('#botStart').disabled=true;$('#botStart').textContent='Starte …';
   if(s==='MULTI'){try{ENG=ENG||await import('./bot/engine.mjs?v='+VER);
-      bot={id:botId,owner:me.n,sym:'MULTI',multi:true,htf,team:['4h','1D'].includes(t),fg:FGNOW,syms:ENG.MULTI.slice(),maxOpen:3,subs:{},tf:t,mode,fast:['5m','15m'].includes(t),status:'running',capital:BOTCAP,equity:BOTCAP,peak:BOTCAP,trades:[],pos:null,start:Date.now(),rev:(bot&&bot.rev||0)+1};
+      bot={id:botId,owner:me.n,sym:'MULTI',multi:true,htf,team:['4h','1D'].includes(t),fg:FGNOW,syms:ENG.MULTI.slice(),maxOpen:+$('#botMax').value||5,subs:{},tf:t,mode,fast:['5m','15m'].includes(t),status:'running',capital:BOTCAP,equity:BOTCAP,peak:BOTCAP,trades:[],pos:null,start:Date.now(),rev:(bot&&bot.rev||0)+1};
       botPublish();$('#botStart').textContent='Prüfe 40 Kryptos …';await botLocalStep(true);botPublish();botAnnounce();const n=posList(bot).length;toast(n?'Auto-Trader gestartet – '+n+' Position(en) eröffnet':'Auto-Trader gestartet – überwacht 40 Kryptos')}
     catch(e){toast('Start nicht möglich: '+e.message)}
     $('#botStart').disabled=false;$('#botStart').textContent='Auto-Trader starten';return}
