@@ -8,9 +8,10 @@ export function closePos(st, px, t, reason, C) {
   st.equity = +(st.equity * (1 + eff)).toFixed(2); st.peak = Math.max(st.peak || st.capital, st.equity); st.pos = null;
 }
 function openPos(st, s, b, C, MODEL, now, R, bars, i) {
+  if (st.longOnly && s.dir < 0) { st.skip = { why: 'Nur Long eingestellt', at: b.t }; return; }
   if (st.maxSide && st.sideCount && (st.sideCount[s.dir] || 0) >= st.maxSide) { st.skip = { why: 'Schon ' + st.maxSide + ' Positionen in dieselbe Richtung (Klumpenrisiko)', at: b.t }; return; }
   if (st.blockOpen) { st.skip = { why: 'Schon ' + st.maxOpen + ' Positionen offen', at: b.t }; return; }
-  const a = C.riskAssess(st, MODEL, now), lr = C.learn(st, MODEL, now);
+  const a = C.riskAssess(st, MODEL, now), lr = st.noLearn ? { notes: [], mult: 1, onlyStrong: false, margin: 0, pause: null } : C.learn(st, MODEL, now);
   st.learn = { notes: lr.notes, mult: lr.mult, onlyStrong: lr.onlyStrong, margin: lr.margin, at: now };
   if (lr.pause && !a.setPause && a.mode !== 'pause') { a.setPause = lr.pause; a.reasons = [lr.notes[lr.notes.length - 1]]; }
   if (a.setPause) { st.pauseUntil = a.setPause; st.pauseWhy = a.reasons[0]; }
@@ -18,10 +19,11 @@ function openPos(st, s, b, C, MODEL, now, R, bars, i) {
   if (a.mode === 'pause' || a.setPause) return;
   const ok = C.accept(s, R, bars, i, st, MODEL, lr);
   if (!ok.ok) { st.skip = { why: ok.why, at: b.t }; return; }
+  const s0 = s; if (st.slx) s = { ...s, atr: s.atr * st.slx / C.SL, stop: +(b.c - s.dir * st.slx * s.atr).toFixed(8) };
   const sz = C.riskSize(s, st, MODEL, a, b.c, lr); if (!sz) return;
   st.skip = null;
   const tp = st.trail ? null : st.tpx ? +(b.c + s.dir * st.tpx * s.atr).toFixed(8) : s.target;
-  st.pos = { side: s.dir, e: b.c, t: b.t, sl: s.stop, tp, trail: st.trail || 0, atr: s.atr, tier: s.tier, p: +(s.dir > 0 ? s.pL : s.pS).toFixed(3), size: sz.size, risk: sz.risk, why: sz.why.concat(a.mult !== 1 ? a.reasons : [], ok.team || []) };
+  st.pos = { side: s.dir, e: b.c, t: b.t, sl: s.stop, tp, trail: st.trail || 0, atr: s0.atr, tier: s.tier, p: +(s.dir > 0 ? s.pL : s.pS).toFixed(3), size: sz.size, risk: sz.risk, why: sz.why.concat(a.mult !== 1 ? a.reasons : [], ok.team || []) };
 }
 // Stopp/Ziel prüfen. Gefüllt wird wie eine echte Stopp-Order: zum Stoppkurs, bei einer Kurslücke zum Eröffnungskurs.
 function exitCheck(st, b, C, onlyPrice, now) {
@@ -47,7 +49,7 @@ export function step(st, all, C, MODEL, now = Date.now()) {
       const p = st.pos, held = bars.filter(x => x.t > p.t && x.t <= b.t).length;
       if (exitCheck(st, b, C, false)) {}
       else if (held >= (p.trail ? (st.maxh || 60) : C.MAXH)) closePos(st, b.c, b.t, 'Zeit', C);
-      else if (!p.be && p.atr && (p.side > 0 ? b.h - p.e : p.e - b.l) >= p.atr) {
+      else if (!p.be && p.atr && (p.side > 0 ? b.h - p.e : p.e - b.l) >= p.atr * (st.beAt || 1)) {
         // Gewinne sichern: Stopp auf Einstand (+ Gebühren) nachziehen
         p.sl = +(p.e * (1 + p.side * 2 * FEE)).toFixed(8); p.be = true;
       }

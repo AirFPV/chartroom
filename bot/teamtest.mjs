@@ -25,11 +25,15 @@ const TFN={'1h':'1h','4h':'4h','1d':'1D'},BM={'1h':36e5,'4h':144e5,'1d':864e5};
 function run(B,iv,mode,team,from,htf,ex){const st={htf,...(ex||{}),id:'t',sym:'x',tf:TFN[iv],mode,status:'running',capital:10000,equity:10000,peak:10000,trades:[],pos:null,bt:true,barMs:BM[iv],lastBar:B[from].t,team,fgAt:team?fgAt:undefined};
   step(st,B.concat([B[B.length-1]]),C,MODEL,B[B.length-1].t);const L=B[B.length-1];if(st.pos)closePos(st,L.c,L.t,'Ende',C);return st}
 const agg={};
-for(const sym of CRYPTO)for(const [iv,pg] of CTF){const B=await binance(sym,iv,pg);if(B.length<1500)continue;const from=Math.floor(B.length*.8);
-  const CF=iv==='4h'?[['all',true,300,'Mittelweg',{}],['all',true,300,'Mittelweg Ziel 3ATR',{tpx:3}],['all',true,300,'Mittelweg Trail 2ATR',{trail:2}],['all',true,300,'Mittelweg Trail 3ATR',{trail:3}]]:[['strong',true,0,'1D',{}],['strong',true,0,'1D Ziel 3ATR',{tpx:3}],['strong',true,0,'1D Trail 2ATR',{trail:2}],['strong',true,0,'1D Trail 3ATR',{trail:3}]];
-  for(const [mode,team,htf,name,ex] of CF){const k=iv+'|'+name;const st=run(B,iv,mode,team,from,htf,ex);
-    const a=agg[k]=agg[k]||{n:0,w:0,R:0,eq:[],coins:0};a.coins++;a.eq.push(st.equity/10000-1);a.days=(a.days||0)+(B[B.length-1].t-B[from].t)/864e5;for(const t of st.trades){a.n++;if(t.eff>0)a.w++;a.R+=t.risk?t.eff/t.risk:0}}}
-log('\nTEST: letzte 20 % je Coin (ungesehen), gleiche Engine wie der Bot, Gebühren eingerechnet');
+const BASE={trail:2};
+const VAR=[['Basis',{}],['nur Long',{longOnly:true}],['Stopp 2 ATR',{slx:2}],['Stopp 2.5 ATR',{slx:2.5}],['Einstand erst ab 2 ATR',{beAt:2}],['ohne Einstand',{beAt:99}],['ohne Selbstlernen',{noLearn:true}],['ohne Team',{team:false}],['Trail 2.5',{trail:2.5}]];
+for(const sym of CRYPTO)for(const [iv,pg] of CTF){const B0=await binance(sym,iv,pg);if(B0.length<1500)continue;
+  const n=B0.length,seg={VAL:[B0.slice(0,Math.floor(n*.8)),Math.floor(n*.6)],TEST:[B0,Math.floor(n*.8)]};
+  const cfg=iv==='4h'?{mode:'all',team:true,htf:300}:{mode:'strong',team:true,htf:0};
+  for(const [name,ex] of VAR)for(const [sg,[B,from]] of Object.entries(seg)){const k=iv+'|'+name+'|'+sg;
+    const st=run(B,iv,cfg.mode,ex.team===false?false:cfg.team,from,cfg.htf,{...BASE,...ex});
+    const a=agg[k]=agg[k]||{n:0,w:0,R:0,eq:[],coins:0};a.coins++;a.eq.push(st.equity/10000-1);for(const t of st.trades){a.n++;if(t.eff>0)a.w++;a.R+=t.risk?t.eff/t.risk:0}}}
+log('\nVAL = 60–80 %, TEST = letzte 20 % je Coin, gleiche Engine wie der Bot, Gebühren eingerechnet');
 for(const [k,a] of Object.entries(agg)){const avg=a.eq.reduce((x,y)=>x+y,0)/a.eq.length*100,pos=a.eq.filter(x=>x>0).length;
-  log(k.padEnd(26)+' Trades '+String(a.n).padStart(5)+' · WinRate '+(a.n?(a.w/a.n*100).toFixed(1):'-')+' % · Ø '+(a.n?(a.R/a.n).toFixed(3):'-')+' R · Ø Konto '+(avg>=0?'+':'')+avg.toFixed(2)+' % · Coins im Plus '+pos+'/'+a.coins)}
+  log(k.padEnd(36)+' Trades '+String(a.n).padStart(5)+' · WinRate '+(a.n?(a.w/a.n*100).toFixed(1):'-')+' % · Ø '+(a.n?(a.R/a.n).toFixed(3):'-')+' R · Summe '+a.R.toFixed(0)+' R · Ø Konto '+(avg>=0?'+':'')+avg.toFixed(2)+' % · im Plus '+pos+'/'+a.coins)}
 fs.mkdirSync('out',{recursive:true});fs.writeFileSync('out/team.txt',LOG.join('\n'));fs.writeFileSync('out/team.json',JSON.stringify(agg));
