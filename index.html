@@ -361,7 +361,7 @@ button{font:inherit;color:inherit}
   <small id="shareNote">Wer den Link öffnet, landet direkt in deinem Raum.</small>
 </div>
 
-<script src="core.js?v=35"></script>
+<script src="core.js?v=36"></script>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
 {
@@ -375,7 +375,7 @@ const SYMNAME={MULTI:'Multi-Coin',AAPL:'Apple (AAPL)',TSLA:'Tesla (TSLA)',NVDA:'
 const TFS={'1m':{m:1,bn:'1m',td:'1min'},'5m':{m:5,bn:'5m',td:'5min'},'15m':{m:15,bn:'15m',td:'15min'},'1h':{m:60,bn:'1h',td:'1h'},'4h':{m:240,bn:'4h',td:'4h'},'1D':{m:1440,bn:'1d',td:'1day'}};
 const isCrypto=s=>/USDT$/.test(s);
 const PFX='lumsnap-chartroom/v1/';
-const VER=35,CID=Math.random().toString(36).slice(2,10);
+const VER=36,CID=Math.random().toString(36).slice(2,10);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 
 let me={n:store.get('cr.name')||'',col:store.get('cr.col')||COLS[Math.floor(Math.random()*COLS.length)]};
@@ -593,6 +593,7 @@ setInterval(()=>{if(code)sendPresence();const now=Date.now();let ch=false;for(co
 let stateLoaded=false,peopleKey='';
 function onMsg(topic,buf){
   if(topic===BOTT()){try{onBotMsg(JSON.parse(buf.toString()))}catch(e){}return}
+  if(topic===PFX+'news'){try{const n=JSON.parse(buf.toString());if(n&&n.at&&Array.isArray(n.items)&&['normal','erhöht','gefährlich'].includes(n.level)){NEWS=n;store.set('cr.news',JSON.stringify(n))}}catch(e){}return}
   if(!topic.startsWith(T()))return;
   const rest=topic.slice(T().length);let m=null;const txt=buf.toString();
   if(txt){try{m=JSON.parse(txt)}catch(e){return}}
@@ -1174,7 +1175,8 @@ let botId=store.get('cr.botid');if(!botId||!/^[a-z0-9]{12,32}$/.test(botId)){bot
 const BOTT=()=>PFX+'bots/'+botId+'/state';
 let bot=(()=>{try{return JSON.parse(store.get('cr.botcache'))}catch(e){return null}})(),botPx=null,botAnn=(()=>{try{return JSON.parse(store.get('cr.botann'))||{}}catch(e){return {}}})();
 function botNet(side,e,x){return side*(x-e)/e-2*BOTFEE}
-function botSubscribe(cl){try{cl.subscribe(BOTT(),{qos:1})}catch(e){}}
+function botSubscribe(cl){try{cl.subscribe(BOTT(),{qos:1});cl.subscribe(PFX+'news',{qos:0})}catch(e){}}
+let NEWS=null;try{NEWS=JSON.parse(store.get('cr.news')||'null')}catch(e){}
 function botPublish(){if(!bot)return;store.set('cr.botcache',JSON.stringify(bot));pub(BOTT(),bot,true);renderBot();rbPublish(true);dirty=true}
 function onBotMsg(m){if(!m||typeof m!=='object'||m.id!==botId)return;if(bot&&(m.rev||0)<(bot.rev||0))return;bot=m;store.set('cr.botcache',JSON.stringify(bot));botAnnounce();renderBot();dirty=true}
 async function botFallback(){try{const r=await fetch('https://raw.githubusercontent.com/AirFPV/chartroom/bot-state/bots/'+botId+'.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const m=await r.json();onBotMsg(m)}}catch(e){}}
@@ -1261,7 +1263,7 @@ function renderRisk(st){
   box.append(ul);
   const lr=bot.noLearn?{notes:['Auf 1 Tag aus: Im Test (zwei Zeiträume) war der Bot ohne Selbstlernen klar besser – er verpasste sonst zu viele gute Trades. Schutz bleibt: max. 1 % pro Trade, Pause bei grossem Verlust.']}:bot.learn&&bot.learn.notes?bot.learn:window.CR_CORE.learn(bot,MODEL,Date.now());
   const h=document.createElement('div');h.className='lrn';h.textContent='Selbstlernen – Regeln aus den eigenen Trades';box.append(h);
-  const u2=document.createElement('ul');for(const n of lr.notes.concat(['Max. Verlust pro Trade: 1 % des Kapitals inkl. Gebühren','Stopp wird alle 20 Sek. geprüft, solange die Seite offen ist']).concat(bot.skip&&bot.status==='running'?['Zuletzt ausgelassen: '+bot.skip.why]:[])){const l=document.createElement('li');l.textContent=n;u2.append(l)}box.append(u2)}
+  const u2=document.createElement('ul');for(const n of lr.notes.concat((NEWS&&Date.now()-NEWS.at<12*36e5?['📰 News-Wächter: '+NEWS.level+' – '+NEWS.summary+(NEWS.level==='gefährlich'?' → keine neuen Longs':'')]:['📰 News-Wächter: wartet auf aktuelle Schlagzeilen vom Server']),['Max. Verlust pro Trade: 1 % des Kapitals inkl. Gebühren','Stopp wird alle 20 Sek. geprüft, solange die Seite offen ist']).concat(bot.skip&&bot.status==='running'?['Zuletzt ausgelassen: '+bot.skip.why]:[])){const l=document.createElement('li');l.textContent=n;u2.append(l)}box.append(u2)}
 function botDur(ms){const m=Math.max(0,Math.floor(ms/60000)),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;return (d?d+' T. ':'')+(d||h?h+' Std. ':'')+mi+' Min.'}
 function botRunTxt(){return bot&&bot.start?'⏱ Läuft seit '+botDur(Date.now()-bot.start)+' · gestartet '+new Date(bot.start).toLocaleString('de-CH',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''}
 setInterval(()=>{const e=document.getElementById('botRuntime');if(e&&bot&&bot.status==='running')e.textContent=botRunTxt()},15000);
@@ -1274,7 +1276,7 @@ function botOpenFrom(sg,px,t,R,bs,i){const C=window.CR_CORE,now=Date.now(),a=C.r
 let ENG=null,botBusy=false;
 let multiAt=0;
 async function botLocalStep(force){if(!bot||bot.status!=='running'||botBusy||!MODEL||!MODEL.lr)return;botBusy=true;
-  try{ENG=ENG||await import('./bot/engine.mjs?v='+VER);let before;
+  try{ENG=ENG||await import('./bot/engine.mjs?v='+VER);let before;if(NEWS&&(!bot.news||bot.news.at!==NEWS.at))bot.news={level:NEWS.level,coins:NEWS.coins||[],at:NEWS.at};
     if(bot.multi){if(!force&&Date.now()-multiAt<55000)return;multiAt=Date.now();const syms=bot.syms||[],data={};
       const res=await Promise.all(syms.map(x=>botKlines(x,bot.tf).catch(()=>null)));syms.forEach((x,k)=>{if(res[k])data[x]=res[k]});if(!Object.keys(data).length)return;
       before=ENG.sig(bot);ENG.stepMulti(bot,data,window.CR_CORE,MODEL,Date.now())}
@@ -1379,7 +1381,9 @@ async function moodAgent(){const out=[],src=[];let score=0,fg=null;
     const DE={'Extreme Fear':'extreme Angst','Fear':'Angst','Neutral':'neutral','Greed':'Gier','Extreme Greed':'extreme Gier'};out.push('Fear & Greed Index: '+fg+'/100 ('+(DE[d[0].value_classification]||d[0].value_classification)+')'+(m!=null?' · vor 30 T.: '+m:''));src.push('alternative.me');
     out.push(fg<=25?'Viel Angst im Markt – historisch oft nahe an Tiefs, aber kein Zeitpunkt-Signal':fg>=75?'Viel Gier im Markt – Rücksetzer werden wahrscheinlicher, Trend kann aber weiterlaufen':'Stimmung ohne Extrem');score=fg<=25?1:fg>=75?-1:0}}}catch(e){}
     if(fg==null)out.push('Fear & Greed Index gerade nicht erreichbar')}
-  try{const r=await fetch('https://min-api.cryptocompare.com/data/v2/news/?lang=EN&categories='+(isCrypto(sym)?sym.replace('USDT',''):'Market'));if(r.ok){const j=await r.json(),d=(j.Data||[]).slice(0,4);if(d.length){src.push('CryptoCompare News');for(const x of d)out.push('News '+new Date(x.published_on*1000).toLocaleString('de-CH',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+': '+String(x.title).slice(0,110))}}}catch(e){}
+  if(NEWS&&Date.now()-NEWS.at<24*36e5){src.push('Cointelegraph, Decrypt ('+NEWS.by+')');out.push('News-Lage: '+NEWS.level+' – '+NEWS.summary+((NEWS.coins||[]).length?' · betroffen: '+NEWS.coins.join(', '):''));
+    for(const x of NEWS.items.slice(0,4))out.push(new Date(x.t).toLocaleString('de-CH',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' '+x.src+': '+x.title);if(NEWS.level==='gefährlich')score-=2;else if(NEWS.level==='erhöht')score-=1}
+  else out.push('Noch keine aktuellen News vom Server (der Server liest sie bei jedem Lauf)');
   if(!out.length)out.push('Für diesen Markt keine Stimmungsdaten verfügbar');return {lines:out,score,src,fg}}
 function tCard(title,col,lines,src,lead){const c=document.createElement('div');c.className='tcard'+(lead?' tlead':'');const h=document.createElement('h4');const i=document.createElement('i');i.style.background=col;h.append(i,document.createTextNode(title));c.append(h);
   const ul=document.createElement('ul');for(const l of lines){const li=document.createElement('li');li.textContent=l;ul.append(li)}c.append(ul);if(src){const s=document.createElement('div');s.className='src';s.textContent='Quelle: '+src;c.append(s)}return c}

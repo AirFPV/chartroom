@@ -3,6 +3,7 @@
 import fs from 'fs';
 import mqtt from 'mqtt';
 import { step, stepMulti, sig, TFS } from './engine.mjs';
+import { getNews } from './news.mjs';
 globalThis.window = globalThis;
 await import('../core.js');
 const C = globalThis.CR_CORE;
@@ -43,6 +44,8 @@ async function klines(sym, tf) {
   }
   return null;
 }
+let NEWS = null;
+try { NEWS = await getNews(); if (NEWS) { for (const cl of clients) cl.publish('lumsnap-chartroom/v1/news', JSON.stringify(NEWS), { qos: 1, retain: true }); fs.writeFileSync('state/news.json', JSON.stringify(NEWS)); changed = true; console.log('News:', NEWS.level, NEWS.coins.join(','), NEWS.summary); } } catch (e) { console.log('News-Fehler', e.message); }
 let FG = null;
 try { const r = await fetch('https://api.alternative.me/fng/?limit=1'); const j = await r.json(); FG = +j.data[0].value; if (!(FG >= 0 && FG <= 100)) FG = null; } catch (e) {}
 console.log('Fear & Greed:', FG);
@@ -54,6 +57,7 @@ for (const id of ids) {
   if (!Array.isArray(st.trades)) st.trades = [];
   const before = sig(st);
   if (FG != null && st.status === 'running') st.fg = FG;
+  if (NEWS && st.status === 'running') st.news = { level: NEWS.level, coins: NEWS.coins, at: NEWS.at };
   if (st.status === 'running' && st.multi && TFS[st.tf] && Array.isArray(st.syms)) {
     const data = {}; let got = 0;
     for (const s of st.syms.slice(0, 60)) if (/^[A-Z0-9]{3,12}USDT$/.test(s)) { data[s] = await klines(s, st.tf); if (data[s]) got++; }
