@@ -70,6 +70,7 @@ button{font:inherit;color:inherit}
     <button type="button" class="vbtn" id="muteBtn" hidden title="Stummschalten (M)" aria-label="Stummschalten"><svg viewBox="0 0 24 24" id="muteIco"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
   </div>
   <button class="vbtn" id="sideBtn" type="button" title="Chat, AI und Paper-Trading"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Chat<span class="badge" id="badge" hidden></span></button>
+  <button class="me-btn" id="loginBtn" type="button">👤 Anmelden</button>
   <button class="me-btn" id="meBtn" type="button">Raum / Name</button>
   <button class="vbtn" id="themeBtn" type="button" aria-label="Hell/Dunkel umschalten" title="Hell/Dunkel umschalten"><svg viewBox="0 0 24 24" id="themeIco"></svg><span id="themeT"></span></button>
 </header>
@@ -319,6 +320,21 @@ button{font:inherit;color:inherit}
 .sw button[aria-pressed=true]{border-color:var(--ink)}
 .go{width:100%;min-height:46px;border:0;border-radius:10px;background:var(--ink);color:var(--panel);font-weight:800;cursor:pointer}
 </style>
+<div class="ov" id="loginOv" hidden style="z-index:7">
+  <form class="card" id="loginF" autocomplete="on">
+    <h2 id="loginH">Anmelden</h2>
+    <p id="loginP">Mit Benutzername und Passwort kommst du auf jedem Gerät an deinen Auto-Trader. Gleiche Angaben = gleiches Konto. Neu? Einfach Name und Passwort wählen – das Konto entsteht beim ersten Anmelden.</p>
+    <label for="luser">Benutzername</label>
+    <input id="luser" maxlength="24" autocomplete="username" required placeholder="z. B. julian">
+    <label for="lpass" style="margin-top:12px">Passwort (mind. 8 Zeichen)</label>
+    <input id="lpass" type="password" minlength="8" maxlength="64" autocomplete="current-password" required>
+    <label class="chk" id="lmigRow" style="margin-top:12px;display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="lmig" checked style="width:auto"> Meinen laufenden Bot ins Konto übernehmen</label>
+    <p class="btnote">Ohne Datenbank: Aus Name + Passwort wird ein geheimer Schlüssel berechnet. Passwort vergessen = Konto weg (es gibt keinen Reset). Nur Spielgeld – keine echten Zugangsdaten verwenden.</p>
+    <button class="go" type="submit" id="loginGo">Anmelden</button>
+    <button class="go2" type="button" id="logoutBtn" hidden style="width:100%;margin-top:8px">Abmelden</button>
+    <button class="go2" type="button" id="loginX" style="width:100%;margin-top:8px">Abbrechen</button>
+  </form>
+</div>
 <div class="ov" id="join">
   <form class="card" id="joinF">
     <h2>Willkommen im Chart Room</h2>
@@ -332,6 +348,7 @@ button{font:inherit;color:inherit}
     <details id="aiBox" class="kbox"><summary>AI Co-Trader: Claude-Key (optional)</summary><p>Der AI Co-Trader funktioniert auch ohne Key (eingebaute Analyse + freie KI). Mit einem Key von <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> antwortet Claude – besser, kostet aber ein paar Rappen pro Frage.</p><input id="aikey" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" aria-label="Claude-API-Key"></details>
     <div id="invited" class="invited" hidden>Du wurdest in Raum <b id="invCode"></b> eingeladen.</div>
     <button class="go" type="submit" id="goBtn">Raum erstellen</button>
+    <button type="button" class="go2" id="joinLogin" style="width:100%;margin-top:8px">👤 Mit Konto anmelden (Bot auf allen Geräten)</button>
     <div class="or" id="orRow"><span>oder mit Code beitreten</span>
       <div class="row"><input id="codeIn" maxlength="8" autocomplete="off" placeholder="CODE" aria-label="Raum-Code"><button type="button" class="go2" id="joinCode">Beitreten</button></div>
     </div>
@@ -375,7 +392,7 @@ const SYMNAME={MULTI:'Multi-Coin',AAPL:'Apple (AAPL)',TSLA:'Tesla (TSLA)',NVDA:'
 const TFS={'1m':{m:1,bn:'1m',td:'1min'},'5m':{m:5,bn:'5m',td:'5min'},'15m':{m:15,bn:'15m',td:'15min'},'1h':{m:60,bn:'1h',td:'1h'},'4h':{m:240,bn:'4h',td:'4h'},'1D':{m:1440,bn:'1d',td:'1day'}};
 const isCrypto=s=>/USDT$/.test(s);
 const PFX='lumsnap-chartroom/v1/';
-const VER=36,CID=Math.random().toString(36).slice(2,10);
+const VER=37,CID=Math.random().toString(36).slice(2,10);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 
 let me={n:store.get('cr.name')||'',col:store.get('cr.col')||COLS[Math.floor(Math.random()*COLS.length)]};
@@ -1408,6 +1425,34 @@ $('#teamRun').addEventListener('click',runTeam);
 function tunedFor(t){return t==='1D'?{beAt:2,noLearn:true,conv:2}:t==='4h'?{beAt:2,slx:2,conv:2}:{}}
 let FGNOW=null;async function fgRefresh(){try{const r=await fetch('https://api.alternative.me/fng/?limit=1');if(r.ok){const j=await r.json();const v=+(j.data&&j.data[0]&&j.data[0].value);if(v>=0&&v<=100){FGNOW=v;if(bot&&bot.status==='running'&&bot.fg!==v){bot.fg=v}}}}catch(e){}}
 fgRefresh();setInterval(fgRefresh,36e5);
+
+/* ---------- Login (ohne Datenbank: Name + Passwort → geheimer Schlüssel → eigene Bot-ID) ---------- */
+const USER=store.get('cr.user')||'';
+function loginUI(){$('#loginBtn').textContent=USER?'👤 '+USER:'👤 Anmelden'}
+loginUI();
+$('#loginBtn').addEventListener('click',()=>{$('#loginOv').hidden=false;$('#logoutBtn').hidden=!USER;$('#loginH').textContent=USER?'Angemeldet als '+USER:'Anmelden';$('#lmigRow').hidden=!(bot&&bot.status==='running');$('#luser').value=USER;setTimeout(()=>$(USER?'#lpass':'#luser').focus(),50)});
+$('#loginX').addEventListener('click',()=>{$('#loginOv').hidden=true});
+$('#joinLogin').addEventListener('click',()=>$('#loginBtn').click());
+async function deriveId(user,pass){const enc=new TextEncoder(),k=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode('lumsnap-chartroom-login:'+user),iterations:150000},k,256);
+  return 'u'+[...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,23)}
+$('#loginF').addEventListener('submit',async e=>{e.preventDefault();const u=$('#luser').value.trim().toLowerCase().replace(/\s+/g,''),p=$('#lpass').value;
+  if(u.length<2||p.length<8){toast('Name mind. 2, Passwort mind. 8 Zeichen');return}
+  $('#loginGo').disabled=true;$('#loginGo').textContent='Melde an …';
+  try{const id=await deriveId(u,p);
+    if(id!==botId){
+      if(bot&&bot.status==='running'&&$('#lmig').checked){const mv={...bot,id,rev:(bot.rev||0)+1};store.set('cr.migrate',JSON.stringify(mv));
+        const old={...bot,status:'moved',rev:(bot.rev||0)+1};pub(BOTT(),old,true)}
+      store.set('cr.botid',id);store.set('cr.botcache','');}
+    store.set('cr.user',u);if(!store.get('cr.name'))store.set('cr.name',u.slice(0,18));
+    toast('Angemeldet als '+u);setTimeout(()=>location.reload(),500)}
+  catch(err){toast('Anmelden nicht möglich: '+err.message);$('#loginGo').disabled=false;$('#loginGo').textContent='Anmelden'}});
+$('#logoutBtn').addEventListener('click',()=>{const id=(Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).replace(/[^a-z0-9]/g,'').slice(0,20);
+  store.set('cr.botid',id);store.set('cr.botcache','');store.set('cr.user','');toast('Abgemeldet – dein Bot läuft im Konto weiter');setTimeout(()=>location.reload(),400)});
+// Übernahme des laufenden Bots: nur wenn das Konto noch keinen eigenen Bot hat
+(()=>{let mv=null;try{mv=JSON.parse(store.get('cr.migrate')||'null')}catch(e){}if(!mv||mv.id!==botId)return;
+  let n=0;const iv=setInterval(()=>{if(++n>200){clearInterval(iv);return}if(!clients.some(c=>c.connected))return;clearInterval(iv);
+    setTimeout(()=>{store.set('cr.migrate','');if(!bot||bot.id!==botId){bot=mv;botPublish();toast('Laufender Bot ins Konto übernommen')}},5000)},1500)})();
 function botAnnounce(){if(!bot||!code)return;const k=bot.start;const a=botAnn[k]||{n:0,pos:''};const tr=bot.trades||[];
   if(bot.multi){for(const t of tr.slice(a.n))chatSend('Auto-Trader: '+(t.side>0?'LONG':'SHORT')+' '+(SYMNAME[t.sym]||t.sym)+' geschlossen ('+t.why+') · Konto '+pp((t.eff!=null?t.eff:t.pnl)*100),{ai:1,s:t.sym,src:'Auto-Trader'});
     const ps=posList(bot),pk=ps.map(x=>x.sym+x.p.t).join(','),old=a.pos||'';for(const x of ps)if(!old.includes(x.sym+x.p.t))chatSend('Auto-Trader: '+(x.p.side>0?'LONG':'SHORT')+' '+(SYMNAME[x.sym]||x.sym)+' '+bot.tf+' @ '+fmt(x.p.e)+' · Stopp '+fmt(x.p.sl)+(x.p.tp!=null?' · Ziel '+fmt(x.p.tp):' · Stopp läuft mit')+(x.p.risk?' · riskiert '+(x.p.risk*100).toFixed(2)+' %':''),{ai:1,s:x.sym,src:'Auto-Trader'});
