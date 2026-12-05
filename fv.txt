@@ -1,0 +1,16 @@
+
+=== 1d · 40 Coins ===
+Bollinger 20/2, Ausstieg am Fair Value     Trades   463 · Treffer 64.1 % · Ø -0.004 R · Jahre im Plus 5/9 · 2018:-5 2019:+3 2020:+6 2021:+7 2022:-15 2023:-3 2024:-2 2025:+6 2026:+1
+Bollinger 20/2, Ausstieg am oberen Band    Trades   447 · Treffer 54.4 % · Ø -0.082 R · Jahre im Plus 2/9 · 2018:-4 2019:+0 2020:+9 2021:-2 2022:-24 2023:-4 2024:-3 2025:-6 2026:-2
+50/2, Ausstieg am Fair Value               Trades   801 · Treffer 55.7 % · Ø -0.119 R · Jahre im Plus 3/9 · 2018:-4 2019:+3 2020:+10 2021:-1 2022:-44 2023:-2 2024:+11 2025:-29 2026:-39
+20/2 + Short über Band                     Trades  2333 · Treffer 40.3 % · Ø -0.163 R · Jahre im Plus 4/10 · 2017:-3 2018:+0 2019:-24 2020:-99 2021:-141 2022:+14 2023:-101 2024:-87 2025:+31 2026:+30
+20/2 nur im Aufwärtstrend (MA200)          Trades    89 · Treffer 62.9 % · Ø -0.066 R · Jahre im Plus 3/8 · 2019:-1 2020:+1 2021:+1 2022:+0 2023:-2 2024:-3 2025:-3 2026:-0
+20/2.5, Ausstieg am Fair Value             Trades   334 · Treffer 67.4 % · Ø 0.030 R · Jahre im Plus 7/9 · 2018:-6 2019:+1 2020:+5 2021:+4 2022:+2 2023:-4 2024:+2 2025:+5 2026:+1
+
+=== 4h · 40 Coins ===
+Bollinger 20/2, Ausstieg am Fair Value     Trades   352 · Treffer 61.9 % · Ø -0.048 R · Jahre im Plus 3/6 · 2021:+2 2022:-19 2023:+2 2024:+3 2025:-3 2026:-3
+Bollinger 20/2, Ausstieg am oberen Band    Trades   352 · Treffer 61.6 % · Ø -0.053 R · Jahre im Plus 3/6 · 2021:+1 2022:-19 2023:+2 2024:+3 2025:-3 2026:-3
+50/2, Ausstieg am Fair Value               Trades  3145 · Treffer 66.0 % · Ø -0.046 R · Jahre im Plus 2/6 · 2021:-1 2022:-58 2023:+3 2024:-59 2025:+1 2026:-29
+20/2 + Short über Band                     Trades  8678 · Treffer 31.6 % · Ø -0.050 R · Jahre im Plus 3/6 · 2021:-42 2022:+51 2023:-487 2024:-190 2025:+182 2026:+50
+20/2 nur im Aufwärtstrend (MA200)          Trades    34 · Treffer 67.6 % · Ø 0.173 R · Jahre im Plus 4/6 · 2021:+2 2022:-0 2023:+0 2024:+4 2025:+1 2026:-0
+20/2.5, Ausstieg am Fair Value             Trades   348 · Treffer 61.8 % · Ø -0.052 R · Jahre im Plus 3/6 · 2021:+2 2022:-19 2023:+2 2024:+3 2025:-3 2026:-3
