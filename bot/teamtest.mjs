@@ -8,7 +8,7 @@ const MODEL = JSON.parse(fs.readFileSync(new URL('../model.json', import.meta.ur
 const { step, closePos } = await import('./engine.mjs');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));const LOG=[];const log=m=>{LOG.push(m);console.log(m)};
 const CRYPTO=process.env.SMOKE?['BTCUSDT','ETHUSDT']:['BTCUSDT','ETHUSDT','SOLUSDT','BNBUSDT','XRPUSDT','ADAUSDT','DOGEUSDT','AVAXUSDT','LINKUSDT','DOTUSDT','LTCUSDT','TRXUSDT','ATOMUSDT','NEARUSDT','UNIUSDT','BCHUSDT','ETCUSDT','XLMUSDT','FILUSDT','APTUSDT','ARBUSDT','OPUSDT','INJUSDT','SUIUSDT','AAVEUSDT','ALGOUSDT','ICPUSDT','HBARUSDT','VETUSDT','SANDUSDT','MANAUSDT','AXSUSDT','EGLDUSDT','THETAUSDT','SHIBUSDT','PEPEUSDT','TONUSDT','RUNEUSDT','GRTUSDT','CRVUSDT'];
-const CTF=[['1d',4],['4h',15]];
+const CTF=[['1d',4]];
 async function binance(sym,iv,pages){
   let out=[],end=null;
   for(let p=0;p<pages;p++){let rows=null;
@@ -35,5 +35,5 @@ for(const sym of CRYPTO)for(const [iv,pg] of CTF){const B0=await binance(sym,iv,
     const a=agg[k]=agg[k]||{n:0,w:0,R:0,eq:[],coins:0};a.coins++;a.eq.push(st.equity/10000-1);{let e=1,pk=1,dd=0;for(const t of st.trades){e*=1+t.eff;pk=Math.max(pk,e);dd=Math.max(dd,1-e/pk)}a.dd=(a.dd||[]);a.dd.push(dd)}for(const t of st.trades){a.n++;if(t.eff>0)a.w++;a.R+=t.risk?t.eff/t.risk:0}}}
 log('\nVAL = 60–80 %, TEST = letzte 20 % je Coin, gleiche Engine wie der Bot, Gebühren eingerechnet');
 for(const [k,a] of Object.entries(agg)){const avg=a.eq.reduce((x,y)=>x+y,0)/a.eq.length*100,pos=a.eq.filter(x=>x>0).length;
-  log(k.padEnd(36)+' Trades '+String(a.n).padStart(5)+' · WinRate '+(a.n?(a.w/a.n*100).toFixed(1):'-')+' % · Ø '+(a.n?(a.R/a.n).toFixed(3):'-')+' R · Summe '+a.R.toFixed(0)+' R · Ø Konto '+(avg>=0?'+':'')+avg.toFixed(2)+' % · im Plus '+pos+'/'+a.coins)}
+  log(k.padEnd(36)+' Trades '+String(a.n).padStart(5)+' · WinRate '+(a.n?(a.w/a.n*100).toFixed(1):'-')+' % · Ø '+(a.n?(a.R/a.n).toFixed(3):'-')+' R · Summe '+a.R.toFixed(0)+' R · Ø Konto '+(avg>=0?'+':'')+avg.toFixed(2)+' % · im Plus '+pos+'/'+a.coins+' · Ø grösster Rückgang '+(a.dd.reduce((x,y)=>x+y,0)/a.dd.length*100).toFixed(2)+' % · schlimmster '+(Math.max(...a.dd)*100).toFixed(1)+' %')}
 fs.mkdirSync('out',{recursive:true});fs.writeFileSync('out/team.txt',LOG.join('\n'));fs.writeFileSync('out/team.json',JSON.stringify(agg));
