@@ -131,7 +131,10 @@ function riskSize(sig,st,model,assess,price,lr){
   let f=RISK.base*Math.max(.25,Math.min(1.5,expR/.15))*(1+Math.max(-.3,Math.min(.3,(p-th)*3)))*assess.mult;
   const why=[(sig.tier==='stark'?'starkes':'schwaches')+' Signal (Test Ø '+(expR>=0?'+':'')+expR.toFixed(2)+' R)','Chance '+Math.round(p*100)+' %'];
   if(lr&&lr.mult!==1){f*=lr.mult;why.push('Selbstlernen: Risiko ×'+lr.mult.toFixed(2))}
-  f=Math.max(RISK.min,Math.min(RISK.max,f));
+  let cap=RISK.max;
+  // Überzeugung: stimmen Modell, Trend und Risiko-Agent überein, darf er mehr riskieren (bis st.conv × 1 %)
+  if(st&&st.conv>1&&sig.conv>=2){const k=sig.conv>=3?st.conv:1+(st.conv-1)/2;f*=k;cap=RISK.max*k;why.push('Team einig ('+sig.conv+'/3) → Risiko ×'+k.toFixed(2))}
+  f=Math.max(RISK.min,Math.min(cap,f));
   // harte Grenze: Verlust beim Stopp inkl. beider Gebühren = höchstens f (max. 1 % des Kapitals)
   const stopDist=SL*sig.atr/price;let size=f/(stopDist+2*RISK.fee);
   if(size>RISK.maxSize){size=RISK.maxSize;f=size*(stopDist+2*RISK.fee);why.push('Einsatz auf 100 % des Kapitals begrenzt')}
@@ -164,16 +167,16 @@ function accept(sig,R,bars,i,st,model,lr){
   if(!st.fast&&2*RISK.fee>TP*ap/3)return {ok:false,why:'Bewegung zu klein – Gebühren würden zu viel vom Gewinn fressen'};
   const hist=[];for(let k=Math.max(1,i-100);k<i;k++)if(R.atr[k])hist.push(R.atr[k]/bars[k].c);
   if(hist.length>=30){hist.sort((a,b)=>a-b);const med=hist[hist.length>>1];if(ap>2.2*med)return {ok:false,why:'Markt gerade zu wild (Schwankung '+(ap/med).toFixed(1)+'× normal)'}}
-  if(st.team!==false){const t=teamCheck(sig,R,bars,i,st);if(!t.ok)return {ok:false,why:t.why};return {ok:true,why:'',team:t.notes}}
+  if(st.team!==false){const t=teamCheck(sig,R,bars,i,st);if(!t.ok)return {ok:false,why:t.why};return {ok:true,why:'',team:t.notes,agree:t.agree}}
   return {ok:true,why:''}}
 // Analyse-Team als Filter vor jedem Einstieg: Quant (Trend), Risiko (Unruhe), Stimmung (Fear & Greed).
 function teamCheck(sig,R,bars,i,st){
-  const d=sig.dir,c=bars[i].c,notes=[];
+  const d=sig.dir,c=bars[i].c,notes=[];let agree=0;
   // Quant-Agent: Trend über 200 Kerzen und MA20/MA50
   if(i>=200){let s=0;for(let k=i-199;k<=i;k++)s+=bars[k].c;const ma=s/200,up=c>ma&&R.m20[i]>R.m50[i],dn=c<ma&&R.m20[i]<R.m50[i];
     if(d>0&&dn)return {ok:false,why:'Team/Quant: Abwärtstrend (unter MA200, MA20 < MA50) – kein Long'};
     if(d<0&&up)return {ok:false,why:'Team/Quant: Aufwärtstrend (über MA200, MA20 > MA50) – kein Short'};
-    notes.push('Quant: Trend '+(up?'aufwärts':dn?'abwärts':'gemischt'))}
+    notes.push('Quant: Trend '+(up?'aufwärts':dn?'abwärts':'gemischt'));if((d>0&&up)||(d<0&&dn))agree++}
   // Mittelweg: Richtung muss zum grossen Trend passen (Ø der letzten st.htf Kerzen, auf 4h: 300 ≈ 50 Tage)
   if(st.htf&&i>=st.htf){let s=0;for(let k=i-st.htf+1;k<=i;k++)s+=bars[k].c;const ma=s/st.htf;
     if(d>0&&c<ma)return {ok:false,why:'Team/Quant: grosser Trend abwärts (unter 50-Tage-Schnitt) – kein Long'};
@@ -181,11 +184,11 @@ function teamCheck(sig,R,bars,i,st){
     notes.push('Quant: passt zum grossen Trend')}
   // Risiko-Agent: Schwankung der letzten 20 Kerzen gegenüber den letzten 200
   if(i>=201){const r=k=>Math.log(bars[k].c/bars[k-1].c),sd=(a,b)=>{let m=0,n=0;for(let k=a;k<=b;k++){m+=r(k);n++}m/=n;let v=0;for(let k=a;k<=b;k++)v+=(r(k)-m)**2;return Math.sqrt(v/n)};
-    const q=sd(i-19,i)/(sd(i-199,i)||1e-9);if(q>1.6)return {ok:false,why:'Team/Risiko: gerade '+q.toFixed(1)+'× unruhiger als üblich'};notes.push('Risiko: Schwankung '+q.toFixed(1)+'× normal')}
+    const q=sd(i-19,i)/(sd(i-199,i)||1e-9);if(q>1.6)return {ok:false,why:'Team/Risiko: gerade '+q.toFixed(1)+'× unruhiger als üblich'};notes.push('Risiko: Schwankung '+q.toFixed(1)+'× normal');if(q<1)agree++}
   // Stimmungs-Agent: Fear & Greed (nur Krypto)
   const fg=typeof st.fgAt==='function'?st.fgAt(bars[i].t):st.fg;
   if(fg!=null){if(d>0&&fg>=80)return {ok:false,why:'Team/Stimmung: extreme Gier ('+fg+') – kein Long'};if(d<0&&fg<=20)return {ok:false,why:'Team/Stimmung: extreme Angst ('+fg+') – kein Short'};notes.push('Stimmung: Fear & Greed '+fg)}
-  return {ok:true,notes}}
+  return {ok:true,notes,agree}}
 
 window.CR_CORE={teamCheck,learn,accept,rOf,RISK,riskAssess,riskSize,tradeEff,lossStreak,PAT,H,MINN,detect,ctxAt,tfGroup,cell,decide,PK,FEATS,featVec,outcome,predict,signal,TP,SL,MAXH};
 })();

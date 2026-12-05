@@ -19,6 +19,7 @@ function openPos(st, s, b, C, MODEL, now, R, bars, i) {
   if (a.mode === 'pause' || a.setPause) return;
   const ok = C.accept(s, R, bars, i, st, MODEL, lr);
   if (!ok.ok) { st.skip = { why: ok.why, at: b.t }; return; }
+  if (st.conv > 1) { const p = s.dir > 0 ? s.pL : s.pS, th = MODEL && MODEL.lr ? (s.dir > 0 ? MODEL.lr.th.long : MODEL.lr.th.short) : .45; s = { ...s, conv: (ok.agree || 0) + (p >= th + .05 ? 1 : 0) }; }
   const s0 = s; if (st.slx) s = { ...s, atr: s.atr * st.slx / C.SL, stop: +(b.c - s.dir * st.slx * s.atr).toFixed(8) };
   const sz = C.riskSize(s, st, MODEL, a, b.c, lr); if (!sz) return;
   st.skip = null;
