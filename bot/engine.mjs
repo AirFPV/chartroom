@@ -84,7 +84,7 @@ export const sig = st => JSON.stringify({ ...st, checked: 0, lastPx: 0, note: 0,
 
 // ---------- Multi-Coin: mehrere Kryptos, gemeinsames Konto, höchstens maxOpen Positionen ----------
 export const MULTI = ['BTCUSDT','ETHUSDT','SOLUSDT','BNBUSDT','XRPUSDT','ADAUSDT','DOGEUSDT','AVAXUSDT','LINKUSDT','DOTUSDT','LTCUSDT','TRXUSDT','ATOMUSDT','NEARUSDT','UNIUSDT','BCHUSDT','ETCUSDT','XLMUSDT','SUIUSDT','AAVEUSDT','FILUSDT','APTUSDT','ARBUSDT','OPUSDT','INJUSDT','ALGOUSDT','ICPUSDT','HBARUSDT','VETUSDT','SANDUSDT','MANAUSDT','AXSUSDT','EGLDUSDT','THETAUSDT','SHIBUSDT','PEPEUSDT','TONUSDT','RUNEUSDT','GRTUSDT','CRVUSDT'];
-const SHARED = ['equity', 'peak', 'pauseUntil', 'pauseWhy', 'assess', 'learn', 'skip', 'ddFloor', 'resumed', 'newsShadowLog'];
+const SHARED = ['equity', 'peak', 'pauseUntil', 'pauseWhy', 'assess', 'learn', 'skip', 'ddFloor', 'resumed', 'newsShadowLog', 'halted'];
 export function stepMulti(st, data, C, MODEL, now = Date.now()) {
   st.subs = st.subs || {}; const maxOpen = st.maxOpen || 3, maxHeat = st.maxHeat || .06;
   const ctx = sym => { const open = Object.entries(st.subs).filter(([k, v]) => k !== sym && v && v.pos), sideCount = { 1: 0, '-1': 0 };

@@ -118,6 +118,9 @@ const VARIANTS = [
   ['B-tr25', 'B Empfindlichkeit: Trail 2.5 ATR', 'U40', 'trend', { ...CAND, team: false, bear: false, trail: 2.5 }],
   ['B-long', 'B nur Long', 'U40', 'trendLong', { ...CAND, team: false, bear: false }],
   ['B-pause', 'B ohne Verlustpausen', 'U40', 'trend', { ...CAND, team: false, bear: false, noPause: true }],
+  ['V2', 'v2 (empfohlen): B mit festem Risiko + Not-Aus 15 % statt Selbsteinschätzung', 'U40', 'trend', { ...CAND, team: false, bear: false, noPause: true, ddStop: .15 }],
+  ['V2-cost', 'v2 Kostenstress (0.25 % je Seite)', 'U40', 'trend', { ...CAND, team: false, bear: false, noPause: true, ddStop: .15, slip: .0015 }],
+  ['V2-hist', 'v2 mit historischen/delisteten Coins', 'HIST', 'trend', { ...CAND, team: false, bear: false, noPause: true, ddStop: .15 }],
   ['A-live', 'Info: bisheriger Bot mit heutigem Live-Modell (kennt die Daten = geschönt)', 'U40', 'model', LEGACY, 'live']];
 const START = Date.UTC(2019, 0, 1), WIN = 320;
 const DAYS = DATA.BTCUSDT.map(b => b.t).filter(t => t >= START);
@@ -177,6 +180,7 @@ for (const [code, name, uni, sigKind, cfg, modelSrc] of VARIANTS) { const t1 = D
   { const tr = r.st.trades, sumEff = tr.reduce((a, t) => a + t.eff, 0), coins = Object.entries(m.byCoin).sort((a, b) => b[1].eff - a[1].eff), top3 = coins.slice(0, 3).reduce((a, c) => a + c[1].eff, 0);
     const effs = tr.map(t => t.eff).sort((a, b) => b - a), top5p = effs.slice(0, Math.ceil(effs.length * .05)).reduce((a, b) => a + b, 0);
     m.conc = { sumEff, top3Coins: coins.slice(0, 3).map(c => c[0]), top3Share: sumEff ? top3 / sumEff : null, withoutTop3: sumEff - top3, top5pctTrades: top5p, withoutTop5pct: sumEff - top5p };
+    if (code === 'V2') { OUT.tradesV2 = tr.map(t => [t.sym, t.side, t.t0, t.t1, +t.eff.toFixed(5), t.risk ? +(t.eff / t.risk).toFixed(3) : 0]) }
     if (code === 'B') { OUT.tradesB = tr.map(t => [t.sym, t.side, t.t0, t.t1, +t.eff.toFixed(5), t.risk ? +(t.eff / t.risk).toFixed(3) : 0]) } }
   log(code.padEnd(8) + ' CAGR ' + (m.cagr * 100).toFixed(1).padStart(6) + ' % · MaxDD ' + (m.dd * 100).toFixed(1) + ' % · Sharpe ' + m.sharpe.toFixed(2) + ' · Trades ' + m.trades + ' · Ø ' + m.expR.toFixed(3) + ' R [' + m.ciR.map(x => x.toFixed(2)).join('; ') + '] · ' + name + ' (' + Math.round((Date.now() - t1) / 1000) + ' s)') }
 

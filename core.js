@@ -109,7 +109,10 @@ function lossStreak(tr){let k=0;for(let i=tr.length-1;i>=0&&tr[i].pnl<=0;i--)k++
 function riskAssess(st,model,now){
   now=now||Date.now();const tr=st.trades||[],cap=st.capital||10000,eq=st.equity||cap,peak=Math.max(st.peak||cap,eq),dd=1-eq/peak;
   const reasons=[];let mult=1,mode='normal';
-  if(st.noPause)return {mode:'normal',mult:1,dd,reasons:['Verlustpausen aus (Vergleichslauf)']};
+  if(st.noPause){ // v2: keine modellabhängige Selbsteinschätzung; nur harter Not-Aus über den Rückgang vom Höchststand
+    const ddNow=1-eq/Math.max(st.peak||cap,eq);if(st.ddStop){if(ddNow>=st.ddStop)st.halted=true;else if(st.halted&&ddNow<st.ddStop-.05)st.halted=false}
+    if(st.halted)return {mode:'pause',mult:0,dd:ddNow,reasons:['Not-Aus: Rückgang '+(ddNow*100).toFixed(1)+' % ≥ '+(st.ddStop*100).toFixed(0)+' % – keine neuen Trades, bis er unter '+((st.ddStop-.05)*100).toFixed(0)+' % fällt']};
+    return {mode:'normal',mult:1,dd:ddNow,reasons:['Festes Risiko, Not-Aus ab '+((st.ddStop||0)*100).toFixed(0)+' % Rückgang']}}
   if(st.pauseUntil&&now<st.pauseUntil){return {mode:'pause',mult:0,dd,reasons:[st.pauseWhy||'Pause'],until:st.pauseUntil}}
   if(st.pauseUntil&&now>=st.pauseUntil){st.pauseUntil=null;if(st.legacyPause)st.peak=eq;else st.ddFloor=dd;st.resumed=now}
   const dd2=1-eq/Math.max(st.peak||cap,eq);
