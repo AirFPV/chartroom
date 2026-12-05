@@ -92,7 +92,8 @@ function outcome(B,R,i,dir){
   return {win:0,R:dir*(R.C[i+MAXH]-c)/(SL*at)}}
 function predict(m,x){let z=m.b;for(let k=0;k<x.length;k++)z+=m.w[k]*(x[k]-m.mu[k])/(m.sd[k]||1);return 1/(1+Math.exp(-z))}
 function signal(model,R,B,i,cls,tfg){
-  if(!model||!model.lr)return null;const x=featVec(R,B,i,cls,tfg);if(!x)return null;
+  if(!model||!model.lr)return null;let x=featVec(R,B,i,cls,tfg);if(!x)return null;
+  if(model.lr.ext)x=x.concat(R.ext&&R.ext[i]?R.ext[i]:model.lr.ext.map(()=>0));
   const lr=model.lr,pL=predict(lr.long,x),pS=predict(lr.short,x);let dir=0;
   let tier=null;
   if(pL>=lr.th.long&&pL>=pS){dir=1;tier='stark'}else if(pS>=lr.th.short&&pS>pL){dir=-1;tier='stark'}
