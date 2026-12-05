@@ -168,7 +168,7 @@ button{font:inherit;color:inherit}
         <label class="bl">Markt<select id="botSym"><option value="MULTI" selected>🌐 40 Kryptos gleichzeitig</option><option value="BTCUSDT">Bitcoin (BTC/USDT)</option><option value="ETHUSDT">Ethereum (ETH/USDT)</option><option value="SOLUSDT">Solana (SOL/USDT)</option></select></label>
         <label class="bl" id="maxOpenL">Max. offene Positionen (bei 40 Kryptos)<select id="botMax"><option value="3">3 – vorsichtig</option><option value="5" selected>5 – ausgewogen</option><option value="8">8 – mutig</option><option value="12">12 – sehr mutig</option></select></label>
         <p class="btnote" id="maxNote">Jede Position riskiert höchstens 1 %. Bei 12 offenen Positionen können also bis 12 % gleichzeitig auf dem Spiel stehen – und Kryptos fallen oft alle zusammen.</p>
-        <label class="bl">Zeiteinheit<select id="botTf"><option value="5m">⚡ Sehr schnell – 5 Minuten</option><option value="15m">⚡ Schnell – 15 Minuten</option><option value="1h">1 Stunde</option><option value="4hM" selected>⚖️ Mittelweg – 4h + grosser Trend (~1 Trade/Tag)</option><option value="4h">4 Stunden</option><option value="1D">1 Tag (beste Qualität, wenige Trades)</option></select></label>
+        <label class="bl">Zeiteinheit<select id="botTf"><option value="5m">⚡ Sehr schnell – 5 Minuten</option><option value="15m">⚡ Schnell – 15 Minuten</option><option value="1h">1 Stunde</option><option value="4hM" selected>⚖️ Mittelweg – 4h + grosser Trend (~1 Trade/Tag)</option><option value="4h">4 Stunden</option><option value="1D">⭐ 1 Tag – beste Ergebnisse im Test (wenige Trades)</option></select></label>
         <p class="btnote" id="teamNote">🧠 Das Analyse-Team prüft jeden Trade (Trend, Unruhe, Fear &amp; Greed) – auf 4h und 1D aktiv.</p>
         <p class="btnote" id="fastWarn" hidden>⚡ Schnell-Modus: viele Trades, aber im grossen Test nach Gebühren im Minus (15m: Ø −0.23 R pro Trade). Gut zum Zuschauen und Lernen – nur Spielgeld. Er nimmt hier auch schwache Signale.</p>
         <label class="bl">Signale<select id="botMode"><option value="strong" selected>nur stark (weniger, bessere Trades)</option><option value="all">stark + schwach (mehr Trades)</option></select></label>
@@ -375,7 +375,7 @@ const SYMNAME={MULTI:'Multi-Coin',AAPL:'Apple (AAPL)',TSLA:'Tesla (TSLA)',NVDA:'
 const TFS={'1m':{m:1,bn:'1m',td:'1min'},'5m':{m:5,bn:'5m',td:'5min'},'15m':{m:15,bn:'15m',td:'15min'},'1h':{m:60,bn:'1h',td:'1h'},'4h':{m:240,bn:'4h',td:'4h'},'1D':{m:1440,bn:'1d',td:'1day'}};
 const isCrypto=s=>/USDT$/.test(s);
 const PFX='lumsnap-chartroom/v1/';
-const VER=32,CID=Math.random().toString(36).slice(2,10);
+const VER=33,CID=Math.random().toString(36).slice(2,10);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 
 let me={n:store.get('cr.name')||'',col:store.get('cr.col')||COLS[Math.floor(Math.random()*COLS.length)]};
@@ -1227,7 +1227,7 @@ function renderBot(){
         d.textContent=(SYMNAME[x.sym]||x.sym.replace('USDT',''))+': '+(P.side>0?'LONG':'SHORT')+' @ '+fmt(P.e)+(o!=null?' · Konto '+chf(o*eq0):'')+' · Stopp '+fmt(P.sl)+(P.be?' (Einstand)':'');d.title='Im Chart anzeigen';d.addEventListener('click',()=>{const m=$('#mkt');if([...m.options].some(op=>op.value===x.sym)){m.value=x.sym;m.dispatchEvent(new Event('change'))}});pb.append(d)}
       const n=document.createElement('p');n.className='pt-note';n.textContent=ps.length?ps.length+' von '+(bot.maxOpen||3)+' Positionen offen · überwacht '+(bot.syms||[]).length+' Kryptos':'Keine offene Position – überwacht '+(bot.syms||[]).length+' Kryptos und wartet auf ein Signal.';pb.append(n)}
     else if(bot.pos){const d=document.createElement('div');d.className='botpos';const o=st.open,P=bot.pos,eq0=bot.equity||BOTCAP;d.style.background=o==null?'#4b5963':o>=0?'var(--up)':'var(--down)';
-      d.textContent='Offen: '+(P.side>0?'LONG':'SHORT')+' @ '+fmt(P.e)+(o!=null?' → Kurs '+pp(st.move*100)+' · Konto '+chf(o*eq0):'')+' · Stopp '+fmt(P.sl)+(P.be?' (auf Einstand)':'')+' · Ziel '+fmt(P.tp);pb.append(d)}
+      d.textContent='Offen: '+(P.side>0?'LONG':'SHORT')+' @ '+fmt(P.e)+(o!=null?' → Kurs '+pp(st.move*100)+' · Konto '+chf(o*eq0):'')+' · Stopp '+fmt(P.sl)+(P.be?' (auf Einstand)':'')+(P.tp!=null?' · Ziel '+fmt(P.tp):' · Stopp läuft mit');pb.append(d)}
     else{const d=document.createElement('p');d.className='pt-note';d.textContent='Keine offene Position – wartet auf ein Signal.';pb.append(d)}
     renderRisk(st);
     const ck=$('#botCheck'),age=bot.checked?Math.round((Date.now()-bot.checked)/60000):null;
@@ -1269,7 +1269,7 @@ function botOpenFrom(sg,px,t,R,bs,i){const C=window.CR_CORE,now=Date.now(),a=C.r
   if(a.mode==='pause'||a.setPause){if(a.setPause){bot.pauseUntil=a.setPause;bot.pauseWhy=a.reasons[0]}return}
   if(!sg||!sg.dir)return;const ok=C.accept(sg,R,bs,i,bot,MODEL,lr);if(!ok.ok){bot.skip={why:ok.why,at:now};return}
   const sz=C.riskSize(sg,bot,MODEL,a,px,lr);if(!sz)return;const at=sg.atr;bot.skip=null;
-  bot.pos={side:sg.dir,e:px,t,sl:px-sg.dir*C.SL*at,tp:px+sg.dir*C.TP*at,atr:at,tier:sg.tier,p:+(sg.dir>0?sg.pL:sg.pS).toFixed(3),size:sz.size,risk:sz.risk,why:sz.why.concat(a.mult!==1?a.reasons:[])}}
+  bot.pos={side:sg.dir,e:px,t,sl:px-sg.dir*C.SL*at,tp:bot.trail?null:px+sg.dir*C.TP*at,trail:bot.trail||0,atr:at,tier:sg.tier,p:+(sg.dir>0?sg.pL:sg.pS).toFixed(3),size:sz.size,risk:sz.risk,why:sz.why.concat(a.mult!==1?a.reasons:[])}}
 // Solange die Seite offen ist, handelt der Bot auch hier im Browser (gleiche Logik wie auf dem Server) – so greift der Stopp sofort.
 let ENG=null,botBusy=false;
 let multiAt=0;
@@ -1300,7 +1300,7 @@ function btTrend(B){const P={don:20,ma:100,stop:2,trail:5},fee=BOTFEE,n=B.length
       if(b.c>hi&&b.c>ma[i]){const sd=P.stop*atr[i]/b.c,risk=.01;let size=risk/(sd+2*fee);if(size>1)size=1;pos={d:1,e:b.c,i,sl:b.c-P.stop*atr[i],size,risk:+(size*(sd+2*fee)).toFixed(4)}}}}
   if(pos)close(B[n-1].c,n-1,'Ende');return st}
 async function btAI(B,t,mode){ENG=ENG||await import('./bot/engine.mjs?v='+VER);const C=window.CR_CORE,bm=TFS[t].m*60000;
-  const st={id:'bt',sym:'bt',tf:t,mode,status:'running',capital:BOTCAP,equity:BOTCAP,peak:BOTCAP,trades:[],pos:null,bt:true,barMs:bm,lastBar:B[249].t};
+  const st={id:'bt',sym:'bt',tf:t,mode,trail:['4h','1D'].includes(t)?2:0,status:'running',capital:BOTCAP,equity:BOTCAP,peak:BOTCAP,trades:[],pos:null,bt:true,barMs:bm,lastBar:B[249].t};
   ENG.step(st,B.concat([B[B.length-1]]),C,MODEL,B[B.length-1].t);const L=B[B.length-1];if(st.pos)ENG.closePos(st,L.c,L.t,'Ende',C);return st}
 function btDraw(cv,B,st){const dpr=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;cv.width=w*dpr;cv.height=h*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
   const t0=B[250].t,t1=B[B.length-1].t,bh=B.slice(250).map(b=>[b.t,BOTCAP*b.c/B[250].c]);let eq=BOTCAP;const ep=[[t0,eq]];for(const x of st.trades){eq*=1+x.eff;ep.push([x.t1,eq])}ep.push([t1,eq]);
@@ -1405,24 +1405,24 @@ let FGNOW=null;async function fgRefresh(){try{const r=await fetch('https://api.a
 fgRefresh();setInterval(fgRefresh,36e5);
 function botAnnounce(){if(!bot||!code)return;const k=bot.start;const a=botAnn[k]||{n:0,pos:''};const tr=bot.trades||[];
   if(bot.multi){for(const t of tr.slice(a.n))chatSend('Auto-Trader: '+(t.side>0?'LONG':'SHORT')+' '+(SYMNAME[t.sym]||t.sym)+' geschlossen ('+t.why+') · Konto '+pp((t.eff!=null?t.eff:t.pnl)*100),{ai:1,s:t.sym,src:'Auto-Trader'});
-    const ps=posList(bot),pk=ps.map(x=>x.sym+x.p.t).join(','),old=a.pos||'';for(const x of ps)if(!old.includes(x.sym+x.p.t))chatSend('Auto-Trader: '+(x.p.side>0?'LONG':'SHORT')+' '+(SYMNAME[x.sym]||x.sym)+' '+bot.tf+' @ '+fmt(x.p.e)+' · Stopp '+fmt(x.p.sl)+' · Ziel '+fmt(x.p.tp)+(x.p.risk?' · riskiert '+(x.p.risk*100).toFixed(2)+' %':''),{ai:1,s:x.sym,src:'Auto-Trader'});
+    const ps=posList(bot),pk=ps.map(x=>x.sym+x.p.t).join(','),old=a.pos||'';for(const x of ps)if(!old.includes(x.sym+x.p.t))chatSend('Auto-Trader: '+(x.p.side>0?'LONG':'SHORT')+' '+(SYMNAME[x.sym]||x.sym)+' '+bot.tf+' @ '+fmt(x.p.e)+' · Stopp '+fmt(x.p.sl)+(x.p.tp!=null?' · Ziel '+fmt(x.p.tp):' · Stopp läuft mit')+(x.p.risk?' · riskiert '+(x.p.risk*100).toFixed(2)+' %':''),{ai:1,s:x.sym,src:'Auto-Trader'});
     botAnn[k]={n:tr.length,pos:pk};store.set('cr.botann',JSON.stringify(botAnn));return}
   for(const t of tr.slice(a.n))chatSend('Auto-Trader: '+(t.side>0?'LONG':'SHORT')+' '+(SYMNAME[bot.sym]||bot.sym)+' geschlossen ('+t.why+') · Konto '+pp((t.eff!=null?t.eff:t.pnl)*100),{ai:1,s:bot.sym,src:'Auto-Trader'});
-  const pk=bot.pos?bot.pos.side+'|'+bot.pos.t:'';if(pk&&pk!==a.pos)chatSend('Auto-Trader: '+(bot.pos.side>0?'LONG':'SHORT')+' '+(SYMNAME[bot.sym]||bot.sym)+' '+bot.tf+' @ '+fmt(bot.pos.e)+' · Stopp '+fmt(bot.pos.sl)+' · Ziel '+fmt(bot.pos.tp)+(bot.pos.risk?' · riskiert '+(bot.pos.risk*100).toFixed(2)+' % des Kapitals':''),{ai:1,s:bot.sym,src:'Auto-Trader'});
+  const pk=bot.pos?bot.pos.side+'|'+bot.pos.t:'';if(pk&&pk!==a.pos)chatSend('Auto-Trader: '+(bot.pos.side>0?'LONG':'SHORT')+' '+(SYMNAME[bot.sym]||bot.sym)+' '+bot.tf+' @ '+fmt(bot.pos.e)+' · Stopp '+fmt(bot.pos.sl)+(bot.pos.tp!=null?' · Ziel '+fmt(bot.pos.tp):' · Stopp läuft mit')+(bot.pos.risk?' · riskiert '+(bot.pos.risk*100).toFixed(2)+' % des Kapitals':''),{ai:1,s:bot.sym,src:'Auto-Trader'});
   botAnn[k]={n:tr.length,pos:pk};store.set('cr.botann',JSON.stringify(botAnn))}
 $('#botStart').addEventListener('click',async()=>{
   if(!code){toast('Erstelle zuerst einen Raum');return}
   if(!clients.some(c=>c.connected)){toast('Keine Live-Verbindung – bitte kurz warten');return}
   const s=$('#botSym').value,mid=$('#botTf').value==='4hM',t=mid?'4h':$('#botTf').value,mode=mid?'all':$('#botMode').value,htf=mid?300:0;$('#botStart').disabled=true;$('#botStart').textContent='Starte …';
   if(s==='MULTI'){try{ENG=ENG||await import('./bot/engine.mjs?v='+VER);
-      bot={id:botId,owner:me.n,sym:'MULTI',multi:true,htf,team:['4h','1D'].includes(t),fg:FGNOW,syms:ENG.MULTI.slice(),maxOpen:+$('#botMax').value||5,subs:{},tf:t,mode,fast:['5m','15m'].includes(t),status:'running',capital:BOTCAP,equity:BOTCAP,peak:BOTCAP,trades:[],pos:null,start:Date.now(),rev:(bot&&bot.rev||0)+1};
+      bot={id:botId,owner:me.n,sym:'MULTI',multi:true,htf,trail:['4h','1D'].includes(t)?2:0,maxSide:Math.max(2,Math.ceil((+$('#botMax').value||5)*.6)),team:['4h','1D'].includes(t),fg:FGNOW,syms:ENG.MULTI.slice(),maxOpen:+$('#botMax').value||5,subs:{},tf:t,mode,fast:['5m','15m'].includes(t),status:'running',capital:BOTCAP,equity:BOTCAP,peak:BOTCAP,trades:[],pos:null,start:Date.now(),rev:(bot&&bot.rev||0)+1};
       botPublish();$('#botStart').textContent='Prüfe 40 Kryptos …';await botLocalStep(true);botPublish();botAnnounce();const n=posList(bot).length;toast(n?'Auto-Trader gestartet – '+n+' Position(en) eröffnet':'Auto-Trader gestartet – überwacht 40 Kryptos')}
     catch(e){toast('Start nicht möglich: '+e.message)}
     $('#botStart').disabled=false;$('#botStart').textContent='Auto-Trader starten';return}
   try{const all=await botKlines(s,t);if(!all||all.length<80)throw new Error('Kursdaten nicht erreichbar');
     const bs=all.slice(0,-1),R=window.CR_CORE.detect(bs),i=bs.length-1,px=all[all.length-1].c;
     const sg=MODEL&&MODEL.lr?window.CR_CORE.signal(MODEL,R,bs,i,'crypto',window.CR_CORE.tfGroup(t)):null;
-    bot={id:botId,owner:me.n,sym:s,tf:t,mode,htf,team:['4h','1D'].includes(t),fg:FGNOW,fast:['5m','15m'].includes(t),status:'running',capital:BOTCAP,equity:BOTCAP,peak:BOTCAP,trades:[],pos:null,lastBar:bs[i].t,start:Date.now(),rev:(bot&&bot.rev||0)+1};
+    bot={id:botId,owner:me.n,sym:s,tf:t,mode,htf,trail:['4h','1D'].includes(t)?2:0,team:['4h','1D'].includes(t),fg:FGNOW,fast:['5m','15m'].includes(t),status:'running',capital:BOTCAP,equity:BOTCAP,peak:BOTCAP,trades:[],pos:null,lastBar:bs[i].t,start:Date.now(),rev:(bot&&bot.rev||0)+1};
     botOpenFrom(sg,px,all[all.length-1].t,R,bs,i);
     botPx=px;botPublish();botAnnounce();toast(bot.pos?'Auto-Trader gestartet und gleich eingestiegen':'Auto-Trader gestartet – wartet auf ein Signal');
   }catch(e){toast('Start nicht möglich: '+e.message)}
@@ -1437,7 +1437,7 @@ $('#botStop').addEventListener('click',async()=>{
 $('#botBtn').addEventListener('click',()=>{if(!$('#side').hidden&&!$('#tabBot').hidden){$('#side').hidden=true;requestAnimationFrame(()=>resize())}else openSide('bot')});
 function drawBotPos(){if(!bot||bot.status!=='running'||!bars.length)return;const p=bot.multi?(bot.subs&&bot.subs[sym]&&bot.subs[sym].pos):(bot.sym===sym?bot.pos:null);if(!p)return;const px=curPx(),r=window.CR_CORE.tradeEff(p.side,p.size||1,p.e,px)*100,pc=r>=0?UP:DN,y=Y(p.e),x0=Math.max(0,XT(p.t/60000));
   if(y<-20||y>PH+20)return;ctx.save();ctx.strokeStyle=pc;ctx.lineWidth=2;ctx.setLineDash([8,4]);ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(PW,y);ctx.stroke();ctx.setLineDash([2,4]);ctx.globalAlpha=.6;
-  for(const [v,c] of [[p.sl,DN],[p.tp,UP]]){const yy=Y(v);ctx.strokeStyle=c;ctx.beginPath();ctx.moveTo(x0,yy);ctx.lineTo(PW,yy);ctx.stroke()}ctx.globalAlpha=1;ctx.setLineDash([]);
+  for(const [v,c] of [[p.sl,DN],[p.tp,UP]].filter(z=>z[0]!=null)){const yy=Y(v);ctx.strokeStyle=c;ctx.beginPath();ctx.moveTo(x0,yy);ctx.lineTo(PW,yy);ctx.stroke()}ctx.globalAlpha=1;ctx.setLineDash([]);
   const lbl='Auto-Trader '+(p.side>0?'LONG':'SHORT')+' · Konto '+pp(r)+(p.be?' · Stopp auf Einstand':'');ctx.font="700 11px Manrope,sans-serif";const w=ctx.measureText(lbl).width+12,lx=Math.min(PW-w-4,Math.max(4,x0+10));ctx.fillStyle=pc;ctx.fillRect(lx,y+4,w,16);ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.fillText(lbl,lx+6,y+12);ctx.restore()}
 renderBot();
 
