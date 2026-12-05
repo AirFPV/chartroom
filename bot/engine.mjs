@@ -82,6 +82,8 @@ export function stepMulti(st, data, C, MODEL, now = Date.now()) {
     let heat = 0; for (const [, w] of open) { sideCount[w.pos.side]++; heat += w.pos.risk || .01; }
     return { blockOpen: open.length >= maxOpen, sideCount, heatLeft: Math.max(0, maxHeat - heat) }; };
   const back = v => { for (const k of SHARED) { if (v[k] === undefined) delete st[k]; else st[k] = v[k]; } };
+  // Markt-Regime aus Bitcoin (Tageskerzen-Basis: 200 Kerzen bei 1D, sonst entsprechend mehr)
+  if (st.bear && data.BTCUSDT) { const B = data.BTCUSDT.slice(0, -1), n = Math.min(B.length, st.tf === '1D' ? 200 : st.tf === '4h' ? 1200 : 4800); if (B.length >= Math.min(n, 200)) { let s = 0; for (let k = B.length - n; k < B.length; k++) s += B[k].c; st.btcUp = B[B.length - 1].c > s / n; } }
   // 1) alle Coins prüfen: Ausstiege sofort, neue Signale der letzten Kerze nur sammeln
   const cands = [];
   for (const sym of st.syms || []) {

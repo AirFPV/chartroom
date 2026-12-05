@@ -186,6 +186,10 @@ function teamCheck(sig,R,bars,i,st){
   // Risiko-Agent: Schwankung der letzten 20 Kerzen gegenüber den letzten 200
   if(i>=201){const r=k=>Math.log(bars[k].c/bars[k-1].c),sd=(a,b)=>{let m=0,n=0;for(let k=a;k<=b;k++){m+=r(k);n++}m/=n;let v=0;for(let k=a;k<=b;k++)v+=(r(k)-m)**2;return Math.sqrt(v/n)};
     const q=sd(i-19,i)/(sd(i-199,i)||1e-9);if(q>1.6)return {ok:false,why:'Team/Risiko: gerade '+q.toFixed(1)+'× unruhiger als üblich'};notes.push('Risiko: Schwankung '+q.toFixed(1)+'× normal');if(q<1)agree++}
+  // Bärenmarkt-Schutz: liegt Bitcoin unter seinem 200-Tage-Schnitt, keine neuen Longs (ausser auf BTC selbst, falls st.btcOwn)
+  const bu=typeof st.btcUpAt==='function'?st.btcUpAt(bars[i].t):st.btcUp;
+  if(st.bear&&bu===false&&d>0)return {ok:false,why:'Team/Markt: Bitcoin unter 200-Tage-Schnitt (Bärenmarkt) – keine neuen Longs'};
+  if(st.bear&&bu!=null)notes.push('Markt: Bitcoin '+(bu?'über':'unter')+' 200-Tage-Schnitt');
   // News-Wächter: bei gefährlicher Nachrichtenlage keine neuen Longs (Info max. 12 Std. alt)
   const nw=st.news,nowT=bars[i].t;
   if(nw&&nw.at&&Math.abs((st.bt?nowT:Date.now())-nw.at)<12*36e5){const cn=String(st.sym||'').replace(/USDT$/,'');

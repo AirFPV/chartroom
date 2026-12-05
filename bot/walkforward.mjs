@@ -28,6 +28,7 @@ async function funding(sym) { const fsym = sym === 'SHIBUSDT' ? '1000SHIBUSDT' :
 let FG = {}; try { const r = await fetch('https://api.alternative.me/fng/?limit=0'); const j = await r.json(); for (const d of j.data) FG[new Date(+d.timestamp * 1000).toISOString().slice(0, 10)] = +d.value } catch (e) {}
 const fgAt = t => { const d = new Date(t - 864e5).toISOString().slice(0, 10); return FG[d] != null ? FG[d] : null };
 const EXT = ['fund3', 'fund30', 'fundz'];
+let BTCUP = {};
 const series = []; let nFund = 0;
 for (const sym of COINS) { const B = await daily(sym); if (B.length < 400) continue; const R = detect(B); const F = await funding(sym); const has = Object.keys(F).length > 30; if (has) nFund++;
   const dv = B.map(b => F[new Date(b.t - 864e5).toISOString().slice(0, 10)]); // Funding bis Vortag (kein Blick in die Zukunft)
@@ -35,6 +36,8 @@ for (const sym of COINS) { const B = await daily(sym); if (B.length < 400) conti
     const f3 = w(3), f30 = w(30); if (f3 == null || f30 == null) return [0, 0, 0]; const c = v => Math.max(-5, Math.min(5, v)); return [c(f3 * 1e4), c(f30 * 1e4), c((f3 - f30) * 1e4)] });
   series.push({ sym, B, R, has }); log(sym + ': ' + B.length + ' Tage, Funding ' + (has ? Object.keys(F).length + ' Tage' : 'keine')) }
 log('Coins: ' + series.length + ', mit Funding: ' + nFund);
+{ const b = series.find(x => x.sym === 'BTCUSDT'); let sum = 0; b.B.forEach((x, i) => { sum += x.c; if (i >= 200) sum -= b.B[i - 200].c; if (i >= 199) BTCUP[x.t] = x.c > sum / 200 }); }
+const btcUpAt = t => { const v = BTCUP[t - 864e5]; return v == null ? null : v };
 function fitLR(set,key,epochs){
   const N=set.length,d=set[0].x.length,mu=new Array(d).fill(0),sd=new Array(d).fill(0);
   for(const s of set)for(let k=0;k<d;k++)mu[k]+=s.x[k]/N;
@@ -67,20 +70,21 @@ function trainModel(withExt, yearStart) { const all = samples(withExt, yearStart
   const lr = { feats: FEATS, long: L, short: S, th, TP, SL, MAXH }; if (withExt) lr.ext = EXT; return { ...OLD, lr } }
 // Samples sind nach Coin sortiert – für eine zeitliche Validierung nach Datum sortieren:
 const _s = samples; 
-function runYear(model, y0, y1) { const res = { n: 0, w: 0, R: 0, eq: [] };
+function runYear(model, y0, y1, extra, rec) { const res = { n: 0, w: 0, R: 0, eq: [] };
   for (const s of series) { const i0 = s.B.findIndex(b => b.t >= y0); if (i0 < 250) continue; let i1 = s.B.findIndex(b => b.t >= y1); if (i1 < 0) i1 = s.B.length; if (i1 - i0 < 20) continue;
-    const B = s.B.slice(0, i1); const st = { id: 't', sym: s.sym, tf: '1D', mode: 'strong', status: 'running', capital: 10000, equity: 10000, peak: 10000, trades: [], pos: null, bt: true, barMs: 864e5, lastBar: B[i0 - 1].t, team: true, fgAt, trail: 2, beAt: 2, noLearn: true, conv: 2 };
+    const B = s.B.slice(0, i1); const st = { id: 't', sym: s.sym, tf: '1D', mode: 'strong', status: 'running', capital: 10000, equity: 10000, peak: 10000, trades: [], pos: null, bt: true, barMs: 864e5, lastBar: B[i0 - 1].t, team: true, fgAt, trail: 2, beAt: 2, noLearn: true, conv: 2, ...(extra || {}) };
     const Rr = detect(B); if (model.lr.ext) Rr.ext = s.R.ext.slice(0, i1);
     // Engine nutzt detect intern; Funding-Features über einen kleinen Umweg einspeisen:
     const origDetect = C.detect; C.detect = (bars) => { const r = origDetect(bars); if (model.lr.ext) r.ext = s.R.ext.slice(0, bars.length); return r };
     step(st, B.concat([B[B.length - 1]]), C, model, B[B.length - 1].t); C.detect = origDetect;
     const L = B[B.length - 1]; if (st.pos) closePos(st, L.c, L.t, 'Ende', C);
-    res.eq.push(st.equity / 10000 - 1); for (const t of st.trades) { res.n++; if (t.eff > 0) res.w++; res.R += t.risk ? t.eff / t.risk : 0 } }
+    res.eq.push(st.equity / 10000 - 1); for (const t of st.trades) { if (rec) rec.push({ m: new Date(t.t1).toISOString().slice(0, 7), e: +t.eff.toFixed(5), r: t.risk ? +(t.eff / t.risk).toFixed(3) : 0 }); res.n++; if (t.eff > 0) res.w++; res.R += t.risk ? t.eff / t.risk : 0 } }
   return res }
 const fmtR = (name, r) => name.padEnd(28) + ' Trades ' + String(r.n).padStart(4) + ' · WinRate ' + (r.n ? (r.w / r.n * 100).toFixed(1) : '-') + ' % · Ø ' + (r.n ? (r.R / r.n).toFixed(3) : '-') + ' R · Summe ' + r.R.toFixed(0) + ' R · Ø Konto/Coin ' + (r.eq.length ? (r.eq.reduce((a, b) => a + b, 0) / r.eq.length * 100).toFixed(2) : '-') + ' % · im Plus ' + r.eq.filter(v => v > 0).length + '/' + r.eq.length;
-const tot = {};
+const tot = {}; const REC = { base: [], bear: [] };
 for (let y = 2021; y <= 2026; y++) { const y0 = Date.UTC(y, 0, 1), y1 = Date.UTC(y + 1, 0, 1); log('\n=== Jahr ' + y + ' (Training nur mit Daten vor ' + y + ') ===');
-  const variants = [['aktuelles Modell (kennt Daten!)', OLD], ['neu trainiert', trainModel(false, y0)], ['neu + Funding Rates', trainModel(true, y0)]];
-  for (const [name, m] of variants) { if (!m) { log(name + ': zu wenig Daten'); continue } const r = runYear(m, y0, y1); log(fmtR(name, r)); const T = tot[name] = tot[name] || { n: 0, w: 0, R: 0, eq: [] }; T.n += r.n; T.w += r.w; T.R += r.R; T.eq.push(...r.eq) } }
+  const m = trainModel(false, y0); if (!m) { log('zu wenig Daten'); continue }
+  for (const [name, ex, rk] of [['Basis', {}, 'base'], ['+ Bärenmarkt-Schutz', { bear: true, btcUpAt }, 'bear']]) { const r = runYear(m, y0, y1, ex, REC[rk]); log(fmtR(name, r)); const T = tot[name] = tot[name] || { n: 0, w: 0, R: 0, eq: [] }; T.n += r.n; T.w += r.w; T.R += r.R; T.eq.push(...r.eq) } }
 log('\n=== Summe 2021–2026 ==='); for (const [k, r] of Object.entries(tot)) log(fmtR(k, r));
+fs.mkdirSync('out', { recursive: true }); fs.writeFileSync('out/wf-trades.json', JSON.stringify(REC));
 fs.mkdirSync('out', { recursive: true }); fs.writeFileSync('out/wf.txt', LOG.join('\n'));
