@@ -1,0 +1,50 @@
+BTCUSDT: 3398 Tage, Funding 2526 Tage
+ETHUSDT: 3398 Tage, Funding 2526 Tage
+SOLUSDT: 2308 Tage, Funding 2270 Tage
+BNBUSDT: 3317 Tage, Funding 2486 Tage
+XRPUSDT: 3138 Tage, Funding 2521 Tage
+ADAUSDT: 3155 Tage, Funding 2508 Tage
+DOGEUSDT: 2711 Tage, Funding 2335 Tage
+AVAXUSDT: 2266 Tage, Funding 2261 Tage
+LINKUSDT: 2881 Tage, Funding 2510 Tage
+DOTUSDT: 2301 Tage, Funding 2294 Tage
+LTCUSDT: 3280 Tage, Funding 2518 Tage
+TRXUSDT: 3100 Tage, Funding 2512 Tage
+ATOMUSDT: 2778 Tage, Funding 2490 Tage
+NEARUSDT: 2244 Tage, Funding 2239 Tage
+UNIUSDT: 2271 Tage, Funding 2266 Tage
+BCHUSDT: 2565 Tage, Funding 2526 Tage
+ETCUSDT: 3099 Tage, Funding 2511 Tage
+XLMUSDT: 3111 Tage, Funding 2508 Tage
+SUIUSDT: 1313 Tage, Funding 1308 Tage
+AAVEUSDT: 2243 Tage, Funding 2237 Tage
+FILUSDT: 2243 Tage, Funding 2237 Tage
+APTUSDT: 1509 Tage, Funding 1505 Tage
+ARBUSDT: 1354 Tage, Funding 1349 Tage
+OPUSDT: 1649 Tage, Funding 1644 Tage
+INJUSDT: 2237 Tage, Funding 1568 Tage
+ALGOUSDT: 2724 Tage, Funding 2374 Tage
+ICPUSDT: 2035 Tage, Funding 1552 Tage
+HBARUSDT: 2625 Tage, Funding 2085 Tage
+VETUSDT: 3056 Tage, Funding 2482 Tage
+SANDUSDT: 2305 Tage, Funding 2136 Tage
+MANAUSDT: 2313 Tage, Funding 2087 Tage
+AXSUSDT: 2223 Tage, Funding 2202 Tage
+EGLDUSDT: 2285 Tage, Funding 2270 Tage
+THETAUSDT: 2797 Tage, Funding 2380 Tage
+SHIBUSDT: 2036 Tage, Funding 2031 Tage
+PEPEUSDT: 1311 Tage, Funding 1306 Tage
+TONUSDT: 692 Tage, Funding 845 Tage
+RUNEUSDT: 2284 Tage, Funding 2279 Tage
+GRTUSDT: 2180 Tage, Funding 2173 Tage
+CRVUSDT: 2304 Tage, Funding 2282 Tage
+Coins: 40, mit Funding: 40
+Jahr 2021: Muster-Suche Schwelle 0.5 R · Trades 519 · Treffer 47.6 % · Ø 0.016 R nach Gebühren
+Jahr 2022: Muster-Suche fand auf der Validierung keinen Vorteil → handelt nicht
+Jahr 2023: Muster-Suche Schwelle 0.2 R · Trades 3210 · Treffer 41.1 % · Ø -0.088 R nach Gebühren
+Jahr 2024: Muster-Suche fand auf der Validierung keinen Vorteil → handelt nicht
+Jahr 2025: Muster-Suche Schwelle 0.5 R · Trades 624 · Treffer 40.5 % · Ø -0.083 R nach Gebühren
+Jahr 2026: Muster-Suche fand auf der Validierung keinen Vorteil → handelt nicht
+
+Muster-Suche gesamt 2021–2026: Trades 4353 · Treffer 41.8 % · Ø -0.075 R · Summe -325 R
+Zum Vergleich (gleiche Bewertung, Signal-Ebene ohne Bot-Regeln): zufälliges Long auf allen Tagen Ø -0.053 R
