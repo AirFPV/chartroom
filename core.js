@@ -109,12 +109,15 @@ function lossStreak(tr){let k=0;for(let i=tr.length-1;i>=0&&tr[i].pnl<=0;i--)k++
 function riskAssess(st,model,now){
   now=now||Date.now();const tr=st.trades||[],cap=st.capital||10000,eq=st.equity||cap,peak=Math.max(st.peak||cap,eq),dd=1-eq/peak;
   const reasons=[];let mult=1,mode='normal';
+  if(st.noPause)return {mode:'normal',mult:1,dd,reasons:['Verlustpausen aus (Vergleichslauf)']};
   if(st.pauseUntil&&now<st.pauseUntil){return {mode:'pause',mult:0,dd,reasons:[st.pauseWhy||'Pause'],until:st.pauseUntil}}
-  if(st.pauseUntil&&now>=st.pauseUntil){st.pauseUntil=null;st.peak=eq;st.resumed=now}
+  if(st.pauseUntil&&now>=st.pauseUntil){st.pauseUntil=null;if(st.legacyPause)st.peak=eq;else st.ddFloor=dd;st.resumed=now}
   const dd2=1-eq/Math.max(st.peak||cap,eq);
   const day=tr.filter(t=>now-t.t1<864e5).reduce((a,t)=>a+(t.eff!=null?t.eff:t.pnl),0);
-  if(day<=-RISK.dayLoss)return {mode:'pause',mult:0,dd,reasons:['Tagesverlust '+(day*100).toFixed(1)+' % – Limit 3 % erreicht'],setPause:now+864e5};
-  if(dd2>=RISK.dd2)return {mode:'pause',mult:0,dd,reasons:['Drawdown '+(dd2*100).toFixed(1)+' % – Schutzpause 24 Std.'],setPause:now+864e5};
+  if(day<=-RISK.dayLoss)return {mode:'pause',mult:0,dd,reasons:['Tagesverlust '+(day*100).toFixed(1)+' % – Limit '+(RISK.dayLoss*100).toFixed(0)+' % erreicht'],setPause:now+864e5};
+  if(st.ddFloor!=null&&dd2<RISK.dd1)st.ddFloor=null;
+  if(dd2>=Math.max(RISK.dd2,(st.ddFloor||0)+.05))return {mode:'pause',mult:0,dd,reasons:['Drawdown '+(dd2*100).toFixed(1)+' % – Schutzpause 24 Std.'],setPause:now+864e5};
+  if(st.ddFloor!=null){mult*=.5;reasons.push('Nach Verlustpause: halbes Risiko, bis der Rückgang unter '+(RISK.dd1*100).toFixed(0)+' % fällt')}
   if(dd2>=RISK.dd1){mult*=.5;reasons.push('Drawdown '+(dd2*100).toFixed(1)+' % → Risiko halbiert')}
   if(st.resumed&&now-st.resumed<864e5){mult*=.5;reasons.push('Nach der Pause: erst einmal mit halbem Risiko')}
   const ls=lossStreak(tr);if(ls>=RISK.streak){mult*=.5;reasons.push(ls+' Verluste in Folge → Risiko halbiert')}
@@ -195,6 +198,7 @@ function teamCheck(sig,R,bars,i,st){
   if(nw&&nw.at&&Math.abs((st.bt?nowT:Date.now())-nw.at)<12*36e5){const cn=String(st.sym||'').replace(/USDT$/,'');
     if(d>0&&nw.level==='gefährlich')return {ok:false,why:'Team/News: gefährliche Nachrichtenlage – keine neuen Longs'};
     if(d>0&&(nw.coins||[]).includes(cn))return {ok:false,why:'Team/News: negative Schlagzeilen zu '+cn+' – kein Long'};
+    const bl=(nw.blocks||[]).find(x=>x.coin===cn&&x.until>(st.bt?nowT:Date.now()));if(d>0&&bl)return {ok:false,why:'Team/News: '+bl.type+' bei '+cn+' – kein Long bis '+new Date(bl.until).toISOString().slice(0,16).replace('T',' ')+' UTC'};
     if(nw.level!=='normal')agree=-9;notes.push('News: '+nw.level)}
   // Stimmungs-Agent: Fear & Greed (nur Krypto)
   const fg=typeof st.fgAt==='function'?st.fgAt(bars[i].t):st.fg;

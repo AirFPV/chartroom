@@ -2,9 +2,9 @@
 export const FEE = 0.001;
 export const TFS = { '5m': 5, '15m': 15, '1h': 60, '4h': 240, '1D': 1440 };
 export function closePos(st, px, t, reason, C) {
-  const p = st.pos, size = p.size || 1, move = p.side * (px - p.e) / p.e;
-  const eff = C.tradeEff(p.side, size, p.e, px);
-  st.trades.push({ sym: st.sym || null, side: p.side, e: p.e, x: px, t0: p.t, t1: t, pnl: +(move - 2 * FEE).toFixed(5), eff: +eff.toFixed(5), size, risk: p.risk || null, why: reason, tier: p.tier || null, ...(p.news ? { news: 1 } : {}) });
+  const p = st.pos, size = p.size || 1, move = p.side * (px - p.e) / p.e, slip = st.slip || 0;
+  const eff = C.tradeEff(p.side, size, p.e, px) - 2 * slip * size;
+  st.trades.push({ sym: st.sym || null, side: p.side, e: p.e, x: px, t0: p.t, t1: t, pnl: +(move - 2 * (FEE + slip)).toFixed(5), eff: +eff.toFixed(5), size, risk: p.risk || null, why: reason, tier: p.tier || null, ...(p.news ? { news: 1 } : {}) });
   st.equity = +(st.equity * (1 + eff)).toFixed(2); st.peak = Math.max(st.peak || st.capital, st.equity); st.pos = null;
 }
 export function openPos(st, s, b, C, MODEL, now, R, bars, i) {
@@ -20,18 +20,23 @@ export function openPos(st, s, b, C, MODEL, now, R, bars, i) {
   const ok = C.accept(s, R, bars, i, st, MODEL, lr);
   if (!ok.ok) { st.skip = { why: ok.why, at: b.t }; return; }
   if (st.conv > 1) { const p = s.dir > 0 ? s.pL : s.pS, th = MODEL && MODEL.lr ? (s.dir > 0 ? MODEL.lr.th.long : MODEL.lr.th.short) : .45; s = { ...s, conv: (ok.agree || 0) + (p >= th + .05 ? 1 : 0) }; }
-  const s0 = s; if (st.slx) s = { ...s, atr: s.atr * st.slx / C.SL, stop: +(b.c - s.dir * st.slx * s.atr).toFixed(8) };
-  const sz = C.riskSize(s, st, MODEL, a, b.c, lr); if (!sz) return;
+  const e = st.legacyEntry ? b.c : (st.bt ? (st.nextOpen || b.c) : (st.livePx || b.c));
+  const s0 = s; s = { ...s, atr: st.slx ? s.atr * st.slx / C.SL : s.atr, stop: +(e - s.dir * (st.slx || C.SL) * s0.atr).toFixed(8) };
+  const sz = C.riskSize(s, st, MODEL, a, e, lr); if (!sz) return;
+  // keine verdeckte Hebelwirkung: Positionswert und Gesamtinvestition begrenzen
+  if (!st.legacySize) { const sd = (st.slx || C.SL) * s0.atr / e + 2 * C.RISK.fee, lim = Math.min(st.maxPos || .35, st.grossLeft != null ? st.grossLeft : 1);
+    if (sz.size > lim) { sz.size = +lim.toFixed(4); sz.risk = +(lim * sd).toFixed(4); sz.why.push('Positionswert auf ' + Math.round(lim * 100) + ' % des Kontos begrenzt'); }
+    if (sz.size < .02) { st.skip = { why: 'Kein Platz mehr: Konto schon zu ' + Math.round((1 - (st.grossLeft || 0)) * 100) + ' % investiert', at: b.t }; return; } }
   if (st.heatLeft != null && sz.risk > st.heatLeft + 1e-9) { st.skip = { why: 'Gesamtrisiko aller offenen Trades schon nahe ' + Math.round((st.maxHeat || .06) * 100) + ' %', at: b.t }; return; }
   st.skip = null;
-  const tp = st.trail ? null : st.tpx ? +(b.c + s.dir * st.tpx * s.atr).toFixed(8) : s.target;
-  st.pos = { side: s.dir, e: b.c, t: b.t, sl: s.stop, tp, trail: st.trail || 0, atr: s0.atr, tier: s.tier, p: +(s.dir > 0 ? s.pL : s.pS).toFixed(3), size: sz.size, risk: sz.risk, why: sz.why.concat(a.mult !== 1 ? a.reasons : [], ok.team || []) };
+  const tp = st.trail ? null : st.tpx ? +(e + s.dir * st.tpx * s0.atr).toFixed(8) : +(e + s.dir * C.TP * s0.atr).toFixed(8);
+  st.pos = { side: s.dir, e, t: b.t, sl: s.stop, tp, trail: st.trail || 0, atr: s0.atr, tier: s.tier, p: +(s.dir > 0 ? s.pL : s.pS).toFixed(3), size: sz.size, risk: sz.risk, why: sz.why.concat(a.mult !== 1 ? a.reasons : [], ok.team || []) };
 }
 // Stopp/Ziel prüfen. Gefüllt wird wie eine echte Stopp-Order: zum Stoppkurs, bei einer Kurslücke zum Eröffnungskurs.
 function exitCheck(st, b, C, onlyPrice, now) {
   const p = st.pos, lo = onlyPrice ? b.c : b.l, hi = onlyPrice ? b.c : b.h;
   const hitS = p.side > 0 ? lo <= p.sl : hi >= p.sl, hitT = p.tp != null && (p.side > 0 ? hi >= p.tp : lo <= p.tp);
-  if (hitS) { const gap = !onlyPrice && (p.side > 0 ? b.o < p.sl : b.o > p.sl); closePos(st, gap ? b.o : p.sl, onlyPrice ? now : b.t, p.tr ? 'Nachgezogener Stopp' : p.be ? 'Stopp (Einstand)' : 'Stopp', C); return true; }
+  if (hitS) { const gap = p.side > 0 ? b.o < p.sl : b.o > p.sl; closePos(st, gap ? b.o : p.sl, onlyPrice ? now : b.t, p.tr ? 'Nachgezogener Stopp' : p.be ? 'Stopp (Einstand)' : 'Stopp', C); return true; }
   if (hitT) { closePos(st, p.tp, onlyPrice ? now : b.t, 'Ziel', C); return true; }
   return false;
 }
@@ -47,6 +52,7 @@ export function step(st, all, C, MODEL, now = Date.now()) {
   for (let i = Math.max(60, start); i < n; i++) {
     const b = bars[i];
     if (st.bt) now = b.t + (st.barMs || 0);
+    st.nextOpen = i + 1 < n ? bars[i + 1].o : all[n].o; st.livePx = all[n].c;
     if (st.pos && b.t > st.pos.t) {
       const p = st.pos, held = bars.filter(x => x.t > p.t && x.t <= b.t).length;
       if (exitCheck(st, b, C, false)) {}
@@ -60,7 +66,7 @@ export function step(st, all, C, MODEL, now = Date.now()) {
     }
     if (!st.pos) {
       const s = C.signal(MODEL, R, bars, i, 'crypto', C.tfGroup(st.tf));
-      if (s && s.dir) { if (st.collect && i === n - 1) st.cand = { s, b, R, bars, i }; else openPos(st, s, b, C, MODEL, now, R, bars, i); }
+      if (s && s.dir) { if (st.collect && i === n - 1) st.cand = { s, b, R, bars, i, nextOpen: st.nextOpen, livePx: st.livePx }; else openPos(st, s, b, C, MODEL, now, R, bars, i); }
       else { st.assess = Object.assign(C.riskAssess(st, MODEL, now), { at: now }); const lr = C.learn(st, MODEL, now); st.learn = { notes: lr.notes, mult: lr.mult, onlyStrong: lr.onlyStrong, margin: lr.margin, at: now }; }
     }
     st.lastBar = b.t;
@@ -71,7 +77,7 @@ export function step(st, all, C, MODEL, now = Date.now()) {
   st.lastPx = cur.c;
   return st;
 }
-export const sig = st => JSON.stringify({ ...st, checked: 0, lastPx: 0, note: 0, subs: st.subs ? Object.fromEntries(Object.entries(st.subs).map(([k, v]) => [k, v && v.pos])) : 0, assess: st.assess ? { mode: st.assess.mode, reasons: st.assess.reasons } : 0, learn: st.learn ? st.learn.notes : 0 });
+export const sig = st => JSON.stringify({ ...st, checked: 0, lastPx: 0, note: 0, nextOpen: 0, livePx: 0, subs: st.subs ? Object.fromEntries(Object.entries(st.subs).map(([k, v]) => [k, v && v.pos])) : 0, assess: st.assess ? { mode: st.assess.mode, reasons: st.assess.reasons } : 0, learn: st.learn ? st.learn.notes : 0 });
 
 // ---------- Multi-Coin: mehrere Kryptos, gemeinsames Konto, höchstens maxOpen Positionen ----------
 export const MULTI = ['BTCUSDT','ETHUSDT','SOLUSDT','BNBUSDT','XRPUSDT','ADAUSDT','DOGEUSDT','AVAXUSDT','LINKUSDT','DOTUSDT','LTCUSDT','TRXUSDT','ATOMUSDT','NEARUSDT','UNIUSDT','BCHUSDT','ETCUSDT','XLMUSDT','SUIUSDT','AAVEUSDT','FILUSDT','APTUSDT','ARBUSDT','OPUSDT','INJUSDT','ALGOUSDT','ICPUSDT','HBARUSDT','VETUSDT','SANDUSDT','MANAUSDT','AXSUSDT','EGLDUSDT','THETAUSDT','SHIBUSDT','PEPEUSDT','TONUSDT','RUNEUSDT','GRTUSDT','CRVUSDT'];
@@ -79,8 +85,8 @@ const SHARED = ['equity', 'peak', 'pauseUntil', 'pauseWhy', 'assess', 'learn', '
 export function stepMulti(st, data, C, MODEL, now = Date.now()) {
   st.subs = st.subs || {}; const maxOpen = st.maxOpen || 3, maxHeat = st.maxHeat || .06;
   const ctx = sym => { const open = Object.entries(st.subs).filter(([k, v]) => k !== sym && v && v.pos), sideCount = { 1: 0, '-1': 0 };
-    let heat = 0; for (const [, w] of open) { sideCount[w.pos.side]++; heat += w.pos.risk || .01; }
-    return { blockOpen: open.length >= maxOpen, sideCount, heatLeft: Math.max(0, maxHeat - heat) }; };
+    let heat = 0, gross = 0, nheat = 0; for (const [, w] of open) { sideCount[w.pos.side]++; heat += w.pos.risk || .01; gross += w.pos.size || 1; if (w.pos.news) nheat += w.pos.risk || .005; }
+    return { blockOpen: open.length >= maxOpen, sideCount, heatLeft: Math.max(0, maxHeat - heat), grossLeft: st.legacySize ? null : Math.max(0, (st.maxGross || 1) - gross), newsLeft: Math.max(0, (st.newsBudget != null ? st.newsBudget : .01) - nheat) }; };
   const back = v => { for (const k of SHARED) { if (v[k] === undefined) delete st[k]; else st[k] = v[k]; } };
   // Markt-Regime aus Bitcoin (Tageskerzen-Basis: 200 Kerzen bei 1D, sonst entsprechend mehr)
   if (st.bear && data.BTCUSDT) { const B = data.BTCUSDT.slice(0, -1), n = Math.min(B.length, st.tf === '1D' ? 200 : st.tf === '4h' ? 1200 : 4800); if (B.length >= Math.min(n, 200)) { let s = 0; for (let k = B.length - n; k < B.length; k++) s += B[k].c; st.btcUp = B[B.length - 1].c > s / n; } }
@@ -88,6 +94,8 @@ export function stepMulti(st, data, C, MODEL, now = Date.now()) {
   const cands = [];
   for (const sym of st.syms || []) {
     const all = data[sym]; if (!all || all.length < 80) continue;
+    // veraltete Kursdaten erkennen (live): letzte Kerze älter als 2 Zeitfenster → Coin auslassen und melden
+    if (!st.bt && TFS[st.tf] && now - all[all.length - 1].t > 2 * TFS[st.tf] * 60000) { (st.stale = st.stale || {})[sym] = now; continue; } else if (st.stale) delete st.stale[sym];
     const sub = st.subs[sym] || {};
     const v = { ...st, sym, pos: sub.pos || null, lastBar: sub.lastBar || 0, maxOpen, maxHeat, ...ctx(sym), collect: true, subs: undefined, syms: undefined };
     v.trades = st.trades;
@@ -101,7 +109,7 @@ export function stepMulti(st, data, C, MODEL, now = Date.now()) {
   newsOpen(st, data, C, MODEL, now, ctx);
   for (const k of cands) {
     const sub = st.subs[k.sym];
-    const v = { ...st, sym: k.sym, pos: null, lastBar: sub.lastBar, maxOpen, maxHeat, ...ctx(k.sym), subs: undefined, syms: undefined };
+    const v = { ...st, sym: k.sym, pos: null, lastBar: sub.lastBar, maxOpen, maxHeat, ...ctx(k.sym), nextOpen: k.c.nextOpen, livePx: k.c.livePx, subs: undefined, syms: undefined };
     v.trades = st.trades;
     openPos(v, k.c.s, k.c.b, C, MODEL, now, k.c.R, k.c.bars, k.c.i);
     if (v.pos) sub.pos = v.pos;
@@ -122,9 +130,9 @@ function newsOpen(st, data, C, MODEL, now, ctx) {
     if (idea.dir > 0 && st.news && st.news.level === 'gefährlich') continue;
     const c = ctx(sym); if (c.blockOpen) continue;
     const bars = all.slice(0, -1), R = C.detect(bars), atr = R.atr[bars.length - 1], e = all[all.length - 1].c; if (!atr || !e) continue;
-    const risk = Math.min(.005, c.heatLeft), sd = 2 * atr / e; if (risk < .001) continue;
-    let size = risk / (sd + 2 * FEE); if (size > 1) size = 1;
+    const risk = Math.min(.005, c.heatLeft, c.newsLeft), sd = 2 * atr / e; if (risk < .001) continue;
+    let size = risk / (sd + 2 * FEE); size = Math.min(size, st.maxPos || .35, c.grossLeft != null ? c.grossLeft : 1); if (size < .02) continue;
     st.newsDone.push(idea.id);
-    sub.pos = { side: idea.dir, e, t: all[all.length - 1].t, sl: +(e - idea.dir * 2 * atr).toFixed(8), tp: null, trail: 2, atr, tier: 'news', p: idea.conf / 100, size: +size.toFixed(4), risk: +(size * (sd + 2 * FEE)).toFixed(4), news: 1, why: ['News: ' + idea.why, idea.title] };
+    sub.pos = { side: idea.dir, e, t: all[all.length - 1].t, sl: +(e - idea.dir * 2 * atr).toFixed(8), tp: null, trail: 2, atr, tier: 'news', p: idea.conf / 100, size: +size.toFixed(4), risk: +(size * (sd + 2 * FEE)).toFixed(4), news: 1, idea: idea.id, why: ['News: ' + idea.why, idea.title] };
   }
 }

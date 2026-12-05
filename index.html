@@ -383,7 +383,7 @@ button{font:inherit;color:inherit}
   <small id="shareNote">Wer den Link öffnet, landet direkt in deinem Raum.</small>
 </div>
 
-<script src="core.js?v=38"></script>
+<script src="core.js?v=41"></script>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
 {
@@ -397,7 +397,7 @@ const SYMNAME={MULTI:'Multi-Coin',AAPL:'Apple (AAPL)',TSLA:'Tesla (TSLA)',NVDA:'
 const TFS={'1m':{m:1,bn:'1m',td:'1min'},'5m':{m:5,bn:'5m',td:'5min'},'15m':{m:15,bn:'15m',td:'15min'},'1h':{m:60,bn:'1h',td:'1h'},'4h':{m:240,bn:'4h',td:'4h'},'1D':{m:1440,bn:'1d',td:'1day'}};
 const isCrypto=s=>/USDT$/.test(s);
 const PFX='lumsnap-chartroom/v1/';
-const VER=40,CID=Math.random().toString(36).slice(2,10);
+const VER=41,CID=Math.random().toString(36).slice(2,10);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 
 let me={n:store.get('cr.name')||'',col:store.get('cr.col')||COLS[Math.floor(Math.random()*COLS.length)]};
@@ -1299,7 +1299,7 @@ function botOpenFrom(sg,px,t,R,bs,i){const C=window.CR_CORE,now=Date.now(),a=C.r
 let ENG=null,botBusy=false;
 let multiAt=0;
 async function botLocalStep(force){if(!bot||bot.status!=='running'||botBusy||!MODEL||!MODEL.lr)return;botBusy=true;
-  try{ENG=ENG||await import('./bot/engine.mjs?v='+VER);let before;if(NEWS&&(!bot.news||bot.news.at!==NEWS.at)){bot.news={level:NEWS.level,coins:NEWS.coins||[],at:NEWS.at};bot.newsIdeas=NEWS.ideas||[]}
+  try{ENG=ENG||await import('./bot/engine.mjs?v='+VER);let before;if(NEWS&&(!bot.news||bot.news.at!==NEWS.at)){bot.news={level:NEWS.level,coins:NEWS.coins||[],at:NEWS.at,blocks:NEWS.blocks||[]};bot.newsIdeas=NEWS.ideas||[]}
     if(bot.multi){if(!force&&Date.now()-multiAt<55000)return;multiAt=Date.now();const syms=bot.syms||[],data={};
       const res=await Promise.all(syms.map(x=>botKlines(x,bot.tf).catch(()=>null)));syms.forEach((x,k)=>{if(res[k])data[x]=res[k]});if(!Object.keys(data).length)return;
       before=ENG.sig(bot);ENG.stepMulti(bot,data,window.CR_CORE,MODEL,Date.now())}
@@ -1428,7 +1428,8 @@ async function runTeam(){if(teamBusy)return null;teamBusy=true;const out=$('#tea
   finally{teamBusy=false;btn.disabled=false;btn.textContent='Team-Analyse starten'}}
 $('#teamRun').addEventListener('click',runTeam);
 
-function tunedFor(t){return t==='1D'?{beAt:2,noLearn:true,conv:2}:t==='4h'?{beAt:2,slx:2,conv:2}:{}}
+// Kandidat v2: Risikoerhöhung bei Agenten-Einigkeit (conv) ausgesetzt – nicht als unabhängige Bestätigung belegt
+function tunedFor(t){return t==='1D'?{beAt:2,noLearn:true,slip:.0005}:t==='4h'?{beAt:2,slx:2,slip:.0005}:{slip:.0005}}
 let FGNOW=null;async function fgRefresh(){try{const r=await fetch('https://api.alternative.me/fng/?limit=1');if(r.ok){const j=await r.json();const v=+(j.data&&j.data[0]&&j.data[0].value);if(v>=0&&v<=100){FGNOW=v;if(bot&&bot.status==='running'&&bot.fg!==v){bot.fg=v}}}}catch(e){}}
 fgRefresh();setInterval(fgRefresh,36e5);
 
