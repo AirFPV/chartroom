@@ -81,11 +81,25 @@ function runYear(model, y0, y1, extra, rec) { const res = { n: 0, w: 0, R: 0, eq
     res.eq.push(st.equity / 10000 - 1); for (const t of st.trades) { if (rec) rec.push({ d: Math.round((t.t1 - t.t0) / 864e5), m: new Date(t.t1).toISOString().slice(0, 7), e: +t.eff.toFixed(5), r: t.risk ? +(t.eff / t.risk).toFixed(3) : 0 }); res.n++; if (t.eff > 0) res.w++; res.R += t.risk ? t.eff / t.risk : 0 } }
   return res }
 const fmtR = (name, r) => name.padEnd(28) + ' Trades ' + String(r.n).padStart(4) + ' · WinRate ' + (r.n ? (r.w / r.n * 100).toFixed(1) : '-') + ' % · Ø ' + (r.n ? (r.R / r.n).toFixed(3) : '-') + ' R · Summe ' + r.R.toFixed(0) + ' R · Ø Konto/Coin ' + (r.eq.length ? (r.eq.reduce((a, b) => a + b, 0) / r.eq.length * 100).toFixed(2) : '-') + ' % · im Plus ' + r.eq.filter(v => v > 0).length + '/' + r.eq.length;
-const tot = {}; const REC = { bear: [], p1: [], p2: [], p3: [] };
-for (let y = 2021; y <= 2026; y++) { const y0 = Date.UTC(y, 0, 1), y1 = Date.UTC(y + 1, 0, 1); log('\n=== Jahr ' + y + ' (Training nur mit Daten vor ' + y + ') ===');
-  const m = trainModel(false, y0); if (!m) { log('zu wenig Daten'); continue }
-  for (const [name, ex, rk] of [['Swing (jetzt)', { bear: true, btcUpAt }, 'bear'], ['Position: Trail 3, bis 120 T.', { bear: true, btcUpAt, trail: 3, maxh: 120, beAt: 3 }, 'p1'], ['Position: Trail 4, bis 180 T.', { bear: true, btcUpAt, trail: 4, maxh: 180, beAt: 3, slx: 2.5 }, 'p2'], ['Position: Trail 5, bis 250 T.', { bear: true, btcUpAt, trail: 5, maxh: 250, beAt: 4, slx: 3 }, 'p3']]) { const r = runYear(m, y0, y1, ex, REC[rk]); log(fmtR(name, r)); const T = tot[name] = tot[name] || { n: 0, w: 0, R: 0, eq: [] }; T.n += r.n; T.w += r.w; T.R += r.R; T.eq.push(...r.eq) } }
-log('\n=== Summe 2021–2026 ==='); for (const [k, r] of Object.entries(tot)) log(fmtR(k, r));
-for (const [k, a] of Object.entries(REC)) if (a.length) { const ds = a.map(x => x.d).sort((x, y) => x - y); log(k + ': Haltedauer Median ' + ds[ds.length >> 1] + ' Tage, längster ' + ds[ds.length - 1] + ' Tage'); }
-fs.mkdirSync('out', { recursive: true }); fs.writeFileSync('out/wf-trades.json', JSON.stringify(REC));
+// ---------- Muster-Suche (Chart-Wiederholungen): k ähnlichste Verläufe der Vergangenheit ----------
+const L = 30, K = 50;
+function shape(B, i) { if (i < L) return null; const c = B.slice(i - L + 1, i + 1).map(b => Math.log(b.c)); const m = c.reduce((a, b) => a + b, 0) / L; const sd = Math.sqrt(c.reduce((a, b) => a + (b - m) ** 2, 0) / L) || 1e-9; return Float32Array.from(c.map(v => (v - m) / sd)) }
+const ALL = []; for (const s of series) for (let i = 60; i + MAXH < s.B.length; i++) { const v = shape(s.B, i); const oL = outcome(s.B, s.R, i, 1), oS = outcome(s.B, s.R, i, -1); if (!v || !oL || !oS) continue; const fR = 2 * FEE / (SL * s.R.atr[i] / s.R.C[i]); ALL.push({ t: s.B[i].t, tEnd: s.B[i + MAXH].t, v, rL: oL.R - fR, rS: oS.R - fR }) }
+function knnPred(train, q) { const best = []; for (const x of train) { let d = 0; for (let k = 0; k < L; k++) { const e = x.v[k] - q.v[k]; d += e * e } if (best.length < K) { best.push([d, x]); if (best.length === K) best.sort((a, b) => a[0] - b[0]) } else if (d < best[K - 1][0]) { best[K - 1] = [d, x]; best.sort((a, b) => a[0] - b[0]) } }
+  let L1 = 0, S1 = 0; for (const [, x] of best) { L1 += x.rL; S1 += x.rS } return { L: L1 / best.length, S: S1 / best.length } }
+const res = { knn: { n: 0, R: 0, w: 0 }, lr: { n: 0, R: 0, w: 0 } };
+for (let y = 2021; y <= 2026; y++) { const y0 = Date.UTC(y, 0, 1), y1 = Date.UTC(y + 1, 0, 1);
+  const hist = ALL.filter(x => x.tEnd < y0), cut = Math.floor(hist.length * .8), tr = hist.slice().sort((a, b) => a.t - b.t), trn = tr.slice(0, cut), val = tr.slice(cut).filter((_, k) => k % 3 === 0);
+  if (trn.length < 3000) continue;
+  // Schwelle auf Validierung wählen (nur Vergangenheit)
+  const vp = val.map(q => [knnPred(trn, q), q]); let th = null, bS = 0;
+  for (const t of [.1, .2, .3, .4, .5, .7, 1]) { let n = 0, R = 0; for (const [p, q] of vp) { if (p.L > t && p.L >= p.S) { n++; R += q.rL } else if (p.S > t) { n++; R += q.rS } } if (n >= 20 && R / n > .05 && R / n * Math.sqrt(n) > bS) { bS = R / n * Math.sqrt(n); th = t } }
+  const test = ALL.filter(x => x.t >= y0 && x.t < y1 && x.tEnd < y1 + 864e5 * 40).filter((_, k) => k % 2 === 0); let n = 0, R = 0, w = 0;
+  if (th != null) for (const q of test) { const p = knnPred(hist, q); let r = null; if (p.L > th && p.L >= p.S) r = q.rL; else if (p.S > th) r = q.rS; if (r != null) { n++; R += r; if (r > 0) w++ } }
+  log('Jahr ' + y + ': Muster-Suche ' + (th == null ? 'fand auf der Validierung keinen Vorteil → handelt nicht' : 'Schwelle ' + th + ' R · Trades ' + n + ' · Treffer ' + (n ? (w / n * 100).toFixed(1) : '-') + ' % · Ø ' + (n ? (R / n).toFixed(3) : '-') + ' R nach Gebühren'));
+  res.knn.n += n; res.knn.R += R; res.knn.w += w }
+log('\nMuster-Suche gesamt 2021–2026: Trades ' + res.knn.n + ' · Treffer ' + (res.knn.n ? (res.knn.w / res.knn.n * 100).toFixed(1) : '-') + ' % · Ø ' + (res.knn.n ? (res.knn.R / res.knn.n).toFixed(3) : '-') + ' R · Summe ' + res.knn.R.toFixed(0) + ' R');
+log('Zum Vergleich (gleiche Bewertung, Signal-Ebene ohne Bot-Regeln): zufälliges Long auf allen Tagen Ø ' + (ALL.filter(x => x.t >= Date.UTC(2021, 0, 1)).reduce((a, x) => a + x.rL, 0) / ALL.filter(x => x.t >= Date.UTC(2021, 0, 1)).length).toFixed(3) + ' R');
+fs.mkdirSync('out', { recursive: true });
+
 fs.mkdirSync('out', { recursive: true }); fs.writeFileSync('out/wf.txt', LOG.join('\n'));
