@@ -26,7 +26,7 @@ function run(B,iv,mode,team,from,htf,ex){const st={htf,...(ex||{}),id:'t',sym:'x
   step(st,B.concat([B[B.length-1]]),C,MODEL,B[B.length-1].t);const L=B[B.length-1];if(st.pos)closePos(st,L.c,L.t,'Ende',C);return st}
 const agg={};
 const BASE={trail:2};
-const VAR=[['Basis',{}],['nur Long',{longOnly:true}],['Stopp 2 ATR',{slx:2}],['Stopp 2.5 ATR',{slx:2.5}],['Einstand erst ab 2 ATR',{beAt:2}],['ohne Einstand',{beAt:99}],['ohne Selbstlernen',{noLearn:true}],['ohne Team',{team:false}],['Trail 2.5',{trail:2.5}]];
+const VAR=[['Basis',{}],['Einstand ab 2',{beAt:2}],['Einstand ab 2 + ohne Selbstlernen',{beAt:2,noLearn:true}],['Einstand ab 2 + Stopp 2 ATR',{beAt:2,slx:2}],['Einstand ab 1.5',{beAt:1.5}],['Einstand ab 2.5',{beAt:2.5}]];
 for(const sym of CRYPTO)for(const [iv,pg] of CTF){const B0=await binance(sym,iv,pg);if(B0.length<1500)continue;
   const n=B0.length,seg={VAL:[B0.slice(0,Math.floor(n*.8)),Math.floor(n*.6)],TEST:[B0,Math.floor(n*.8)]};
   const cfg=iv==='4h'?{mode:'all',team:true,htf:300}:{mode:'strong',team:true,htf:0};
