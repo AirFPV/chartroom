@@ -1,0 +1,21 @@
+Zeitraum 2018-03-05 bis 2026-12-05, Gebühren 0.1 %
+Vergleich: Bitcoin nur halten                Ø/Jahr   16.5 % · grösster Rückgang −77 % · 18:-68 19:+94 20:+302 21:+60 22:-64 23:+156 24:+121 25:-6 26:-50
+Vergleich: Bitcoin halten nur über MA200     Ø/Jahr   24.3 % · grösster Rückgang −64 % · 18:-35 19:+57 20:+174 21:-21 22:+0 23:+94 24:+82 25:-17 26:+3
+Rotation 14 T., Top 3, BTC-Filter            Ø/Jahr   70.1 % · grösster Rückgang −67 % · 18:-7 19:+12 20:+288 21:+633 22:+14 23:+166 24:+89 25:-36 26:-3
+Rotation 14 T., Top 3, ohne Filter           Ø/Jahr   63.5 % · grösster Rückgang −87 % · 18:-42 19:+92 20:+686 21:+1659 22:-77 23:+283 24:+191 25:-52 26:-61
+Rotation 14 T., Top 5, BTC-Filter            Ø/Jahr   68.2 % · grösster Rückgang −70 % · 18:-4 19:+5 20:+307 21:+1100 22:+8 23:+129 24:+38 25:-48 26:+8
+Rotation 14 T., Top 5, ohne Filter           Ø/Jahr   50.5 % · grösster Rückgang −86 % · 18:-41 19:+70 20:+642 21:+1833 22:-81 23:+250 24:+92 25:-59 26:-52
+Rotation 14 T., Top 10, BTC-Filter           Ø/Jahr   72.7 % · grösster Rückgang −63 % · 18:-2 19:+13 20:+303 21:+1548 22:+8 23:+71 24:+38 25:-38 26:+3
+Rotation 14 T., Top 10, ohne Filter          Ø/Jahr   45.1 % · grösster Rückgang −85 % · 18:-41 19:+67 20:+568 21:+1676 22:-82 23:+153 24:+70 25:-52 26:-40
+Rotation 28 T., Top 3, BTC-Filter            Ø/Jahr   73.7 % · grösster Rückgang −69 % · 18:-23 19:+29 20:+290 21:+1614 22:+14 23:+168 24:+24 25:-36 26:-21
+Rotation 28 T., Top 3, ohne Filter           Ø/Jahr   54.0 % · grösster Rückgang −88 % · 18:-69 19:+120 20:+528 21:+3335 22:-74 23:+222 24:+105 25:-66 26:-50
+Rotation 28 T., Top 5, BTC-Filter            Ø/Jahr   86.5 % · grösster Rückgang −68 % · 18:-18 19:+24 20:+425 21:+1438 22:+13 23:+182 24:+59 25:-35 26:-13
+Rotation 28 T., Top 5, ohne Filter           Ø/Jahr   70.4 % · grösster Rückgang −84 % · 18:-53 19:+88 20:+802 21:+2583 22:-73 23:+253 24:+124 25:-55 26:-49
+Rotation 28 T., Top 10, BTC-Filter           Ø/Jahr   72.8 % · grösster Rückgang −63 % · 18:-9 19:+14 20:+274 21:+1397 22:+6 23:+136 24:+9 25:-29 26:+7
+Rotation 28 T., Top 10, ohne Filter          Ø/Jahr   63.1 % · grösster Rückgang −79 % · 18:-35 19:+45 20:+533 21:+2403 22:-69 23:+197 24:+41 25:-38 26:-38
+Rotation 56 T., Top 3, BTC-Filter            Ø/Jahr   59.9 % · grösster Rückgang −71 % · 18:+0 19:+62 20:+335 21:+472 22:+3 23:+301 24:-42 25:-17 26:-25
+Rotation 56 T., Top 3, ohne Filter           Ø/Jahr   38.4 % · grösster Rückgang −90 % · 18:-50 19:+239 20:+280 21:+1125 22:-88 23:+427 24:+3 25:-39 26:-46
+Rotation 56 T., Top 5, BTC-Filter            Ø/Jahr   66.4 % · grösster Rückgang −60 % · 18:+0 19:+46 20:+160 21:+628 22:+6 23:+259 24:+8 25:-8 26:-18
+Rotation 56 T., Top 5, ohne Filter           Ø/Jahr   47.0 % · grösster Rückgang −84 % · 18:-43 19:+137 20:+109 21:+1218 22:-79 23:+331 24:+69 25:-30 26:-26
+Rotation 56 T., Top 10, BTC-Filter           Ø/Jahr   61.8 % · grösster Rückgang −58 % · 18:+0 19:+27 20:+154 21:+643 22:+3 23:+160 24:+65 25:-11 26:-29
+Rotation 56 T., Top 10, ohne Filter          Ø/Jahr   40.7 % · grösster Rückgang −82 % · 18:-29 19:+89 20:+80 21:+981 22:-72 23:+200 24:+100 25:-22 26:-42
