@@ -397,7 +397,7 @@ const SYMNAME={MULTI:'Multi-Coin',AAPL:'Apple (AAPL)',TSLA:'Tesla (TSLA)',NVDA:'
 const TFS={'1m':{m:1,bn:'1m',td:'1min'},'5m':{m:5,bn:'5m',td:'5min'},'15m':{m:15,bn:'15m',td:'15min'},'1h':{m:60,bn:'1h',td:'1h'},'4h':{m:240,bn:'4h',td:'4h'},'1D':{m:1440,bn:'1d',td:'1day'}};
 const isCrypto=s=>/USDT$/.test(s);
 const PFX='lumsnap-chartroom/v1/';
-const VER=39,CID=Math.random().toString(36).slice(2,10);
+const VER=40,CID=Math.random().toString(36).slice(2,10);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 
 let me={n:store.get('cr.name')||'',col:store.get('cr.col')||COLS[Math.floor(Math.random()*COLS.length)]};
@@ -1285,7 +1285,8 @@ function renderRisk(st){
   box.append(ul);
   const lr=bot.noLearn?{notes:['Auf 1 Tag aus: Im Test (zwei Zeiträume) war der Bot ohne Selbstlernen klar besser – er verpasste sonst zu viele gute Trades. Schutz bleibt: max. 1 % pro Trade, Pause bei grossem Verlust.']}:bot.learn&&bot.learn.notes?bot.learn:window.CR_CORE.learn(bot,MODEL,Date.now());
   const h=document.createElement('div');h.className='lrn';h.textContent='Selbstlernen – Regeln aus den eigenen Trades';box.append(h);
-  const u2=document.createElement('ul');for(const n of lr.notes.concat((NEWS&&Date.now()-NEWS.at<12*36e5?['📰 News-Wächter: '+NEWS.level+' – '+NEWS.summary+(NEWS.level==='gefährlich'?' → keine neuen Longs':'')]:['📰 News-Wächter: wartet auf aktuelle Schlagzeilen vom Server']),['Max. Verlust pro Trade: 1 % des Kapitals inkl. Gebühren','Stopp wird alle 20 Sek. geprüft, solange die Seite offen ist']).concat(bot.skip&&bot.status==='running'?['Zuletzt ausgelassen: '+bot.skip.why]:[])){const l=document.createElement('li');l.textContent=n;u2.append(l)}box.append(u2)}
+  const nt=(bot.trades||[]).filter(t=>t.news),nsum=nt.reduce((a,t)=>a+(t.eff!=null?t.eff:t.pnl),0);
+  const u2=document.createElement('ul');for(const n of lr.notes.concat(bot.multi?['🧪 News-Trades (Experiment, 0.5 % Risiko): '+(nt.length?nt.length+' Trades · '+nt.filter(t=>(t.eff!=null?t.eff:t.pnl)>0).length+' Gewinner · Konto '+pp(nsum*100):'noch keine')]:[],(NEWS&&Date.now()-NEWS.at<12*36e5?['📰 News-Wächter: '+NEWS.level+' – '+NEWS.summary+(NEWS.level==='gefährlich'?' → keine neuen Longs':'')].concat((NEWS.ideas||[]).map(x=>'💡 News-Idee: '+x.coin+' '+(x.dir>0?'LONG':'SHORT')+' ('+x.conf+' %) – '+x.why+(x.conf>=80?' → wird gehandelt':' → zu unsicher, nur beobachtet'))):['📰 News-Wächter: wartet auf aktuelle Schlagzeilen vom Server']),['Max. Verlust pro Trade: 1 % des Kapitals inkl. Gebühren','Stopp wird alle 20 Sek. geprüft, solange die Seite offen ist']).concat(bot.skip&&bot.status==='running'?['Zuletzt ausgelassen: '+bot.skip.why]:[])){const l=document.createElement('li');l.textContent=n;u2.append(l)}box.append(u2)}
 function botDur(ms){const m=Math.max(0,Math.floor(ms/60000)),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;return (d?d+' T. ':'')+(d||h?h+' Std. ':'')+mi+' Min.'}
 function botRunTxt(){return bot&&bot.start?'⏱ Läuft seit '+botDur(Date.now()-bot.start)+' · gestartet '+new Date(bot.start).toLocaleString('de-CH',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''}
 setInterval(()=>{const e=document.getElementById('botRuntime');if(e&&bot&&bot.status==='running')e.textContent=botRunTxt()},15000);
@@ -1298,7 +1299,7 @@ function botOpenFrom(sg,px,t,R,bs,i){const C=window.CR_CORE,now=Date.now(),a=C.r
 let ENG=null,botBusy=false;
 let multiAt=0;
 async function botLocalStep(force){if(!bot||bot.status!=='running'||botBusy||!MODEL||!MODEL.lr)return;botBusy=true;
-  try{ENG=ENG||await import('./bot/engine.mjs?v='+VER);let before;if(NEWS&&(!bot.news||bot.news.at!==NEWS.at))bot.news={level:NEWS.level,coins:NEWS.coins||[],at:NEWS.at};
+  try{ENG=ENG||await import('./bot/engine.mjs?v='+VER);let before;if(NEWS&&(!bot.news||bot.news.at!==NEWS.at)){bot.news={level:NEWS.level,coins:NEWS.coins||[],at:NEWS.at};bot.newsIdeas=NEWS.ideas||[]}
     if(bot.multi){if(!force&&Date.now()-multiAt<55000)return;multiAt=Date.now();const syms=bot.syms||[],data={};
       const res=await Promise.all(syms.map(x=>botKlines(x,bot.tf).catch(()=>null)));syms.forEach((x,k)=>{if(res[k])data[x]=res[k]});if(!Object.keys(data).length)return;
       before=ENG.sig(bot);ENG.stepMulti(bot,data,window.CR_CORE,MODEL,Date.now())}

@@ -58,6 +58,7 @@ for (const id of ids) {
   const before = sig(st);
   if (FG != null && st.status === 'running') st.fg = FG;
   if (NEWS && st.status === 'running') st.news = { level: NEWS.level, coins: NEWS.coins, at: NEWS.at };
+  if (NEWS && st.status === 'running') st.newsIdeas = NEWS.ideas || [];
   if (st.status === 'running' && st.multi && TFS[st.tf] && Array.isArray(st.syms)) {
     const data = {}; let got = 0;
     for (const s of st.syms.slice(0, 60)) if (/^[A-Z0-9]{3,12}USDT$/.test(s)) { data[s] = await klines(s, st.tf); if (data[s]) got++; }

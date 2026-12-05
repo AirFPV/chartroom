@@ -4,7 +4,7 @@ export const TFS = { '5m': 5, '15m': 15, '1h': 60, '4h': 240, '1D': 1440 };
 export function closePos(st, px, t, reason, C) {
   const p = st.pos, size = p.size || 1, move = p.side * (px - p.e) / p.e;
   const eff = C.tradeEff(p.side, size, p.e, px);
-  st.trades.push({ sym: st.sym || null, side: p.side, e: p.e, x: px, t0: p.t, t1: t, pnl: +(move - 2 * FEE).toFixed(5), eff: +eff.toFixed(5), size, risk: p.risk || null, why: reason, tier: p.tier || null });
+  st.trades.push({ sym: st.sym || null, side: p.side, e: p.e, x: px, t0: p.t, t1: t, pnl: +(move - 2 * FEE).toFixed(5), eff: +eff.toFixed(5), size, risk: p.risk || null, why: reason, tier: p.tier || null, ...(p.news ? { news: 1 } : {}) });
   st.equity = +(st.equity * (1 + eff)).toFixed(2); st.peak = Math.max(st.peak || st.capital, st.equity); st.pos = null;
 }
 export function openPos(st, s, b, C, MODEL, now, R, bars, i) {
@@ -98,6 +98,7 @@ export function stepMulti(st, data, C, MODEL, now = Date.now()) {
   }
   // 2) die überzeugendsten Signale zuerst eröffnen (bis Positions-, Richtungs- und Gesamtrisiko-Grenze)
   cands.sort((a, b) => b.score - a.score);
+  newsOpen(st, data, C, MODEL, now, ctx);
   for (const k of cands) {
     const sub = st.subs[k.sym];
     const v = { ...st, sym: k.sym, pos: null, lastBar: sub.lastBar, maxOpen, maxHeat, ...ctx(k.sym), subs: undefined, syms: undefined };
@@ -107,4 +108,23 @@ export function stepMulti(st, data, C, MODEL, now = Date.now()) {
     back(v);
   }
   return st;
+}
+
+// ---------- News-Trades (Experiment): klare, frische Auslöser aus den Schlagzeilen, kleines Risiko (0.5 %) ----------
+function newsOpen(st, data, C, MODEL, now, ctx) {
+  if (st.newsTrades === false || !Array.isArray(st.newsIdeas)) return;
+  st.newsDone = (st.newsDone || []).slice(-60);
+  const a = C.riskAssess(st, MODEL, now); if (a.mode === 'pause') return;
+  for (const idea of st.newsIdeas) {
+    if (!idea || idea.conf < 80 || st.newsDone.includes(idea.id) || now - idea.t > 6 * 36e5) continue;
+    const sym = idea.coin + 'USDT', sub = st.subs[sym], all = data[sym];
+    if (!sub || sub.pos || !all || all.length < 80 || !(st.syms || []).includes(sym)) continue;
+    if (idea.dir > 0 && st.news && st.news.level === 'gefährlich') continue;
+    const c = ctx(sym); if (c.blockOpen) continue;
+    const bars = all.slice(0, -1), R = C.detect(bars), atr = R.atr[bars.length - 1], e = all[all.length - 1].c; if (!atr || !e) continue;
+    const risk = Math.min(.005, c.heatLeft), sd = 2 * atr / e; if (risk < .001) continue;
+    let size = risk / (sd + 2 * FEE); if (size > 1) size = 1;
+    st.newsDone.push(idea.id);
+    sub.pos = { side: idea.dir, e, t: all[all.length - 1].t, sl: +(e - idea.dir * 2 * atr).toFixed(8), tp: null, trail: 2, atr, tier: 'news', p: idea.conf / 100, size: +size.toFixed(4), risk: +(size * (sd + 2 * FEE)).toFixed(4), news: 1, why: ['News: ' + idea.why, idea.title] };
+  }
 }
