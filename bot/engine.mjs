@@ -7,7 +7,7 @@ export function closePos(st, px, t, reason, C) {
   st.trades.push({ sym: st.sym || null, side: p.side, e: p.e, x: px, t0: p.t, t1: t, pnl: +(move - 2 * FEE).toFixed(5), eff: +eff.toFixed(5), size, risk: p.risk || null, why: reason, tier: p.tier || null });
   st.equity = +(st.equity * (1 + eff)).toFixed(2); st.peak = Math.max(st.peak || st.capital, st.equity); st.pos = null;
 }
-function openPos(st, s, b, C, MODEL, now, R, bars, i) {
+export function openPos(st, s, b, C, MODEL, now, R, bars, i) {
   if (st.longOnly && s.dir < 0) { st.skip = { why: 'Nur Long eingestellt', at: b.t }; return; }
   if (st.maxSide && st.sideCount && (st.sideCount[s.dir] || 0) >= st.maxSide) { st.skip = { why: 'Schon ' + st.maxSide + ' Positionen in dieselbe Richtung (Klumpenrisiko)', at: b.t }; return; }
   if (st.blockOpen) { st.skip = { why: 'Schon ' + st.maxOpen + ' Positionen offen', at: b.t }; return; }
@@ -22,6 +22,7 @@ function openPos(st, s, b, C, MODEL, now, R, bars, i) {
   if (st.conv > 1) { const p = s.dir > 0 ? s.pL : s.pS, th = MODEL && MODEL.lr ? (s.dir > 0 ? MODEL.lr.th.long : MODEL.lr.th.short) : .45; s = { ...s, conv: (ok.agree || 0) + (p >= th + .05 ? 1 : 0) }; }
   const s0 = s; if (st.slx) s = { ...s, atr: s.atr * st.slx / C.SL, stop: +(b.c - s.dir * st.slx * s.atr).toFixed(8) };
   const sz = C.riskSize(s, st, MODEL, a, b.c, lr); if (!sz) return;
+  if (st.heatLeft != null && sz.risk > st.heatLeft + 1e-9) { st.skip = { why: 'Gesamtrisiko aller offenen Trades schon nahe ' + Math.round((st.maxHeat || .06) * 100) + ' %', at: b.t }; return; }
   st.skip = null;
   const tp = st.trail ? null : st.tpx ? +(b.c + s.dir * st.tpx * s.atr).toFixed(8) : s.target;
   st.pos = { side: s.dir, e: b.c, t: b.t, sl: s.stop, tp, trail: st.trail || 0, atr: s0.atr, tier: s.tier, p: +(s.dir > 0 ? s.pL : s.pS).toFixed(3), size: sz.size, risk: sz.risk, why: sz.why.concat(a.mult !== 1 ? a.reasons : [], ok.team || []) };
@@ -59,7 +60,7 @@ export function step(st, all, C, MODEL, now = Date.now()) {
     }
     if (!st.pos) {
       const s = C.signal(MODEL, R, bars, i, 'crypto', C.tfGroup(st.tf));
-      if (s && s.dir) openPos(st, s, b, C, MODEL, now, R, bars, i);
+      if (s && s.dir) { if (st.collect && i === n - 1) st.cand = { s, b, R, bars, i }; else openPos(st, s, b, C, MODEL, now, R, bars, i); }
       else { st.assess = Object.assign(C.riskAssess(st, MODEL, now), { at: now }); const lr = C.learn(st, MODEL, now); st.learn = { notes: lr.notes, mult: lr.mult, onlyStrong: lr.onlyStrong, margin: lr.margin, at: now }; }
     }
     st.lastBar = b.t;
@@ -76,16 +77,32 @@ export const sig = st => JSON.stringify({ ...st, checked: 0, lastPx: 0, note: 0,
 export const MULTI = ['BTCUSDT','ETHUSDT','SOLUSDT','BNBUSDT','XRPUSDT','ADAUSDT','DOGEUSDT','AVAXUSDT','LINKUSDT','DOTUSDT','LTCUSDT','TRXUSDT','ATOMUSDT','NEARUSDT','UNIUSDT','BCHUSDT','ETCUSDT','XLMUSDT','SUIUSDT','AAVEUSDT','FILUSDT','APTUSDT','ARBUSDT','OPUSDT','INJUSDT','ALGOUSDT','ICPUSDT','HBARUSDT','VETUSDT','SANDUSDT','MANAUSDT','AXSUSDT','EGLDUSDT','THETAUSDT','SHIBUSDT','PEPEUSDT','TONUSDT','RUNEUSDT','GRTUSDT','CRVUSDT'];
 const SHARED = ['equity', 'peak', 'pauseUntil', 'pauseWhy', 'assess', 'learn', 'skip'];
 export function stepMulti(st, data, C, MODEL, now = Date.now()) {
-  st.subs = st.subs || {}; const maxOpen = st.maxOpen || 3;
+  st.subs = st.subs || {}; const maxOpen = st.maxOpen || 3, maxHeat = st.maxHeat || .06;
+  const ctx = sym => { const open = Object.entries(st.subs).filter(([k, v]) => k !== sym && v && v.pos), sideCount = { 1: 0, '-1': 0 };
+    let heat = 0; for (const [, w] of open) { sideCount[w.pos.side]++; heat += w.pos.risk || .01; }
+    return { blockOpen: open.length >= maxOpen, sideCount, heatLeft: Math.max(0, maxHeat - heat) }; };
+  const back = v => { for (const k of SHARED) { if (v[k] === undefined) delete st[k]; else st[k] = v[k]; } };
+  // 1) alle Coins prüfen: Ausstiege sofort, neue Signale der letzten Kerze nur sammeln
+  const cands = [];
   for (const sym of st.syms || []) {
     const all = data[sym]; if (!all || all.length < 80) continue;
-    const sub = st.subs[sym] || {}, open = Object.entries(st.subs).filter(([k, v]) => k !== sym && v && v.pos).length;
-    const sideCount = { 1: 0, '-1': 0 }; for (const [k, w] of Object.entries(st.subs)) if (k !== sym && w && w.pos) sideCount[w.pos.side]++;
-    const v = { ...st, sym, pos: sub.pos || null, lastBar: sub.lastBar || 0, blockOpen: open >= maxOpen, maxOpen, sideCount, subs: undefined, syms: undefined };
+    const sub = st.subs[sym] || {};
+    const v = { ...st, sym, pos: sub.pos || null, lastBar: sub.lastBar || 0, maxOpen, maxHeat, ...ctx(sym), collect: true, subs: undefined, syms: undefined };
     v.trades = st.trades;
     step(v, all, C, MODEL, now);
     st.subs[sym] = { pos: v.pos, lastBar: v.lastBar, px: v.lastPx };
-    for (const k of SHARED) { if (v[k] === undefined) delete st[k]; else st[k] = v[k]; }
+    back(v);
+    if (v.cand && !v.pos) { const s = v.cand.s, th = MODEL && MODEL.lr ? (s.dir > 0 ? MODEL.lr.th.long : MODEL.lr.th.short) : .45; cands.push({ sym, c: v.cand, score: (s.dir > 0 ? s.pL : s.pS) - th + (s.tier === 'stark' ? .05 : 0) }); }
+  }
+  // 2) die überzeugendsten Signale zuerst eröffnen (bis Positions-, Richtungs- und Gesamtrisiko-Grenze)
+  cands.sort((a, b) => b.score - a.score);
+  for (const k of cands) {
+    const sub = st.subs[k.sym];
+    const v = { ...st, sym: k.sym, pos: null, lastBar: sub.lastBar, maxOpen, maxHeat, ...ctx(k.sym), subs: undefined, syms: undefined };
+    v.trades = st.trades;
+    openPos(v, k.c.s, k.c.b, C, MODEL, now, k.c.R, k.c.bars, k.c.i);
+    if (v.pos) sub.pos = v.pos;
+    back(v);
   }
   return st;
 }

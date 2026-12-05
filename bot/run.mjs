@@ -56,7 +56,7 @@ for (const id of ids) {
   if (FG != null && st.status === 'running') st.fg = FG;
   if (st.status === 'running' && st.multi && TFS[st.tf] && Array.isArray(st.syms)) {
     const data = {}; let got = 0;
-    for (const s of st.syms.slice(0, 30)) if (/^[A-Z0-9]{3,12}USDT$/.test(s)) { data[s] = await klines(s, st.tf); if (data[s]) got++; }
+    for (const s of st.syms.slice(0, 60)) if (/^[A-Z0-9]{3,12}USDT$/.test(s)) { data[s] = await klines(s, st.tf); if (data[s]) got++; }
     if (got) { stepMulti(st, data, C, MODEL); delete st.note } else st.note = 'Kursdaten nicht erreichbar';
     st.checked = Date.now();
   } else if (st.status === 'running' && TFS[st.tf] && /^[A-Z0-9]{3,12}USDT$/.test(st.sym || '')) {
