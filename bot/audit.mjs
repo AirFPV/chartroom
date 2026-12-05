@@ -77,9 +77,7 @@ for (const u of ['U40', 'HIST']) for (const y of YEARS) { seed = 19 + y; const a
 
 // ---------- Signal-Varianten ----------
 const ma = (B, i, n) => { let s = 0; for (let k = i - n + 1; k <= i; k++) s += B[k].c; return s / n };
-function trendSig(R, B, i, L = 50) { if (i < 200 || !R.atr[i]) return null; let hh = -Infinity, ll = Infinity; for (let k = i - L; k < i; k++) { hh = Math.max(hh, B[k].h); ll = Math.min(ll, B[k].l) }
-  const m = ma(B, i, 200), c = B[i].c, dir = c > hh && c > m ? 1 : c < ll && c < m ? -1 : 0; if (!dir) return null;
-  return { dir, tier: 'stark', pL: dir > 0 ? .6 : .4, pS: dir > 0 ? .4 : .6, atr: R.atr[i], stop: c - dir * SL * R.atr[i], target: c + dir * TP * R.atr[i] } }
+const trendSig = (R, B, i, L = 50) => C0.trendSignal(R, B, i, L); // dieselbe Funktion wie im Live-Bot
 const SIG = {
   model: (M, R, B, i, cls, tfg) => C0.signal(M, R, B, i, cls, tfg),
   trend: (M, R, B, i) => trendSig(R, B, i),

@@ -207,5 +207,9 @@ function teamCheck(sig,R,bars,i,st){
     else{if(d>0&&fg>=80)return {ok:false,why:'Team/Stimmung: extreme Gier ('+fg+') – kein Long'};if(d<0&&fg<=20)return {ok:false,why:'Team/Stimmung: extreme Angst ('+fg+') – kein Short'}}notes.push('Stimmung: Fear & Greed '+fg)}
   return {ok:true,notes,agree}}
 
-window.CR_CORE={teamCheck,learn,accept,rOf,RISK,riskAssess,riskSize,tradeEff,lossStreak,PAT,H,MINN,detect,ctxAt,tfGroup,cell,decide,PK,FEATS,featVec,outcome,predict,signal,TP,SL,MAXH};
+// v2 (nach Audit): einfache Trendfolge – Schluss über dem Hoch der letzten L Kerzen und über MA200 → Long; spiegelbildlich Short.
+function trendSignal(R,B,i,L){L=L||50;if(i<200||!R.atr[i])return null;let hh=-Infinity,ll=Infinity;for(let k=i-L;k<i;k++){if(B[k].h>hh)hh=B[k].h;if(B[k].l<ll)ll=B[k].l}
+  let m=0;for(let k=i-199;k<=i;k++)m+=B[k].c;m/=200;const c=B[i].c,dir=c>hh&&c>m?1:c<ll&&c<m?-1:0;if(!dir)return null;
+  return {dir,tier:'stark',pL:dir>0?.6:.4,pS:dir>0?.4:.6,atr:R.atr[i],stop:c-dir*SL*R.atr[i],target:c+dir*TP*R.atr[i],src:'trend'+L}}
+window.CR_CORE={trendSignal,teamCheck,learn,accept,rOf,RISK,riskAssess,riskSize,tradeEff,lossStreak,PAT,H,MINN,detect,ctxAt,tfGroup,cell,decide,PK,FEATS,featVec,outcome,predict,signal,TP,SL,MAXH};
 })();

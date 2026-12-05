@@ -169,7 +169,7 @@ button{font:inherit;color:inherit}
         <label class="bl">Markt<select id="botSym"><option value="MULTI" selected>🌐 40 Kryptos gleichzeitig</option><option value="BTCUSDT">Bitcoin (BTC/USDT)</option><option value="ETHUSDT">Ethereum (ETH/USDT)</option><option value="SOLUSDT">Solana (SOL/USDT)</option></select></label>
         <label class="bl" id="maxOpenL">Max. offene Positionen (bei 40 Kryptos)<select id="botMax"><option value="3">3 – vorsichtig</option><option value="5" selected>5 – ausgewogen</option><option value="8">8 – mutig</option><option value="12">12 – sehr mutig</option></select></label>
         <p class="btnote" id="maxNote">Jede Position riskiert höchstens 1 %. Bei 12 offenen Positionen können also bis 12 % gleichzeitig auf dem Spiel stehen – und Kryptos fallen oft alle zusammen.</p>
-        <label class="bl">Zeiteinheit<select id="botTf"><option value="5m">⚡ Sehr schnell – 5 Minuten</option><option value="15m">⚡ Schnell – 15 Minuten</option><option value="1h">1 Stunde</option><option value="4hM" selected>⚖️ Mittelweg – 4h + grosser Trend (~1 Trade/Tag)</option><option value="4h">4 Stunden</option><option value="1D">⭐ Swing – 1 Tag (Trades halten Tage bis Wochen)</option><option value="1DP">🐢 Position – 1 Tag, lange halten (Wochen bis Monate)</option></select></label>
+        <label class="bl">Zeiteinheit<select id="botTf"><option value="5m">⚡ Sehr schnell – 5 Minuten</option><option value="15m">⚡ Schnell – 15 Minuten</option><option value="1h">1 Stunde</option><option value="1DT" selected>🧭 Trendfolge v2 – 1 Tag (empfohlen nach Audit)</option><option value="4hM">⚖️ Mittelweg – 4h + grosser Trend (~1 Trade/Tag)</option><option value="4h">4 Stunden</option><option value="1D">⭐ Swing – 1 Tag (Trades halten Tage bis Wochen)</option><option value="1DP">🐢 Position – 1 Tag, lange halten (Wochen bis Monate)</option></select></label>
         <p class="btnote" id="teamNote">🧠 Das Analyse-Team prüft jeden Trade (Trend, Unruhe, Fear &amp; Greed) – auf 4h und 1D aktiv.</p>
         <p class="btnote" id="fastWarn" hidden>⚡ Schnell-Modus: viele Trades, aber im grossen Test nach Gebühren im Minus (15m: Ø −0.23 R pro Trade). Gut zum Zuschauen und Lernen – nur Spielgeld. Er nimmt hier auch schwache Signale.</p>
         <label class="bl">Signale<select id="botMode"><option value="strong" selected>nur stark (weniger, bessere Trades)</option><option value="all">stark + schwach (mehr Trades)</option></select></label>
@@ -383,7 +383,7 @@ button{font:inherit;color:inherit}
   <small id="shareNote">Wer den Link öffnet, landet direkt in deinem Raum.</small>
 </div>
 
-<script src="core.js?v=41"></script>
+<script src="core.js?v=42"></script>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
 {
@@ -397,7 +397,7 @@ const SYMNAME={MULTI:'Multi-Coin',AAPL:'Apple (AAPL)',TSLA:'Tesla (TSLA)',NVDA:'
 const TFS={'1m':{m:1,bn:'1m',td:'1min'},'5m':{m:5,bn:'5m',td:'5min'},'15m':{m:15,bn:'15m',td:'15min'},'1h':{m:60,bn:'1h',td:'1h'},'4h':{m:240,bn:'4h',td:'4h'},'1D':{m:1440,bn:'1d',td:'1day'}};
 const isCrypto=s=>/USDT$/.test(s);
 const PFX='lumsnap-chartroom/v1/';
-const VER=41,CID=Math.random().toString(36).slice(2,10);
+const VER=42,CID=Math.random().toString(36).slice(2,10);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 
 let me={n:store.get('cr.name')||'',col:store.get('cr.col')||COLS[Math.floor(Math.random()*COLS.length)]};
@@ -1242,7 +1242,7 @@ function renderBot(){
   const st=botStats(bot,botPx);
   if(run){
     const hd=$('#botHead');hd.replaceChildren();const dot=document.createElement('span');dot.className='live';const tx=document.createElement('span');
-    tx.textContent='Läuft · '+(bot.multi?(bot.syms||[]).length+' Kryptos':(SYMNAME[bot.sym]||bot.sym))+' · '+(bot.htf?'Mittelweg (4h + grosser Trend)':bot.style==='position'?'Position (1 Tag, lange halten)':bot.tf+' · '+(bot.mode==='strong'?'nur starke Signale':'stark + schwach'));hd.append(dot,tx);
+    tx.textContent='Läuft · '+(bot.multi?(bot.syms||[]).length+' Kryptos':(SYMNAME[bot.sym]||bot.sym))+' · '+(bot.htf?'Mittelweg (4h + grosser Trend)':bot.style==='trend-v2'?'Trendfolge v2 (1 Tag)':bot.style==='position'?'Position (1 Tag, lange halten)':bot.tf+' · '+(bot.mode==='strong'?'nur starke Signale':'stark + schwach'));hd.append(dot,tx);
     $('#botRuntime').textContent=botRunTxt();
     const g=$('#botGrid');g.replaceChildren(cell('Profit',chf(st.profit),st.profit>=0?'pos':'neg'),cell('Rendite',pp(st.pct),st.pct>=0?'pos':'neg'),cell('WinRate',st.n?Math.round(st.wr)+' %':'–'),cell('Trades',String(st.n)));
     const pb=$('#botPos');pb.replaceChildren();
@@ -1429,6 +1429,8 @@ async function runTeam(){if(teamBusy)return null;teamBusy=true;const out=$('#tea
 $('#teamRun').addEventListener('click',runTeam);
 
 // Kandidat v2: Risikoerhöhung bei Agenten-Einigkeit (conv) ausgesetzt – nicht als unabhängige Bestätigung belegt
+// v2 nach Audit: einfache Trendfolge, festes Risiko 0.5 %, keine Agenten-Vetos, News nur im Schattenmodus
+const V2CFG={sig:'trend',don:50,team:false,fixedRisk:.005,slip:.0005,trail:2,beAt:2,noLearn:true,newsShadow:true,newsBudget:.01,style:'trend-v2'};
 function tunedFor(t){return t==='1D'?{beAt:2,noLearn:true,slip:.0005}:t==='4h'?{beAt:2,slx:2,slip:.0005}:{slip:.0005}}
 let FGNOW=null;async function fgRefresh(){try{const r=await fetch('https://api.alternative.me/fng/?limit=1');if(r.ok){const j=await r.json();const v=+(j.data&&j.data[0]&&j.data[0].value);if(v>=0&&v<=100){FGNOW=v;if(bot&&bot.status==='running'&&bot.fg!==v){bot.fg=v}}}}catch(e){}}
 fgRefresh();setInterval(fgRefresh,36e5);
@@ -1491,16 +1493,16 @@ function botAnnounce(){if(!bot||!code)return;const k=bot.start;const a=botAnn[k]
 $('#botStart').addEventListener('click',async()=>{
   if(!code){toast('Erstelle zuerst einen Raum');return}
   if(!clients.some(c=>c.connected)){toast('Keine Live-Verbindung – bitte kurz warten');return}
-  const s=$('#botSym').value,mid=$('#botTf').value==='4hM',posM=$('#botTf').value==='1DP',t=mid?'4h':posM?'1D':$('#botTf').value,mode=mid?'all':$('#botMode').value,htf=mid?300:0;$('#botStart').disabled=true;$('#botStart').textContent='Starte …';
+  const s=$('#botSym').value,v2=$('#botTf').value==='1DT',mid=$('#botTf').value==='4hM',posM=$('#botTf').value==='1DP',t=mid?'4h':(posM||v2)?'1D':$('#botTf').value,mode=mid?'all':$('#botMode').value,htf=mid?300:0;$('#botStart').disabled=true;$('#botStart').textContent='Starte …';
   if(s==='MULTI'){try{ENG=ENG||await import('./bot/engine.mjs?v='+VER);
-      bot={id:botId,owner:me.n,sym:'MULTI',...tunedFor(t),...(posM?{trail:4,maxh:180,beAt:3,slx:2.5,style:'position'}:{}),bear:['4h','1D'].includes(t),multi:true,htf,trail:posM?4:['4h','1D'].includes(t)?2:0,maxSide:Math.max(2,Math.ceil((+$('#botMax').value||5)*.6)),team:['4h','1D'].includes(t),fg:FGNOW,syms:ENG.MULTI.slice(),maxOpen:+$('#botMax').value||5,subs:{},tf:t,mode,fast:['5m','15m'].includes(t),status:'running',capital:BOTCAP,equity:BOTCAP,peak:BOTCAP,trades:[],pos:null,start:Date.now(),rev:(bot&&bot.rev||0)+1};
+      bot={id:botId,owner:me.n,sym:'MULTI',...tunedFor(t),...(posM?{trail:4,maxh:180,beAt:3,slx:2.5,style:'position'}:{}),bear:!v2&&['4h','1D'].includes(t),...(v2?V2CFG:{}),multi:true,htf,trail:posM?4:['4h','1D'].includes(t)?2:0,maxSide:Math.max(2,Math.ceil((+$('#botMax').value||5)*.6)),team:['4h','1D'].includes(t),fg:FGNOW,syms:ENG.MULTI.slice(),maxOpen:+$('#botMax').value||5,subs:{},tf:t,mode,fast:['5m','15m'].includes(t),status:'running',capital:BOTCAP,equity:BOTCAP,peak:BOTCAP,trades:[],pos:null,start:Date.now(),rev:(bot&&bot.rev||0)+1};if(v2)Object.assign(bot,V2CFG,{bear:false});
       botPublish();$('#botStart').textContent='Prüfe 40 Kryptos …';await botLocalStep(true);botPublish();botAnnounce();const n=posList(bot).length;toast(n?'Auto-Trader gestartet – '+n+' Position(en) eröffnet':'Auto-Trader gestartet – überwacht 40 Kryptos')}
     catch(e){toast('Start nicht möglich: '+e.message)}
     $('#botStart').disabled=false;$('#botStart').textContent='Auto-Trader starten';return}
   try{const all=await botKlines(s,t);if(!all||all.length<80)throw new Error('Kursdaten nicht erreichbar');
     const bs=all.slice(0,-1),R=window.CR_CORE.detect(bs),i=bs.length-1,px=all[all.length-1].c;
     const sg=MODEL&&MODEL.lr?window.CR_CORE.signal(MODEL,R,bs,i,'crypto',window.CR_CORE.tfGroup(t)):null;
-    bot={id:botId,owner:me.n,sym:s,tf:t,mode,htf,...tunedFor(t),...(posM?{trail:4,maxh:180,beAt:3,slx:2.5,style:'position'}:{}),trail:posM?4:['4h','1D'].includes(t)?2:0,team:['4h','1D'].includes(t),fg:FGNOW,fast:['5m','15m'].includes(t),status:'running',capital:BOTCAP,equity:BOTCAP,peak:BOTCAP,trades:[],pos:null,lastBar:bs[i].t,start:Date.now(),rev:(bot&&bot.rev||0)+1};
+    bot={id:botId,owner:me.n,sym:s,tf:t,mode,htf,...tunedFor(t),...(posM?{trail:4,maxh:180,beAt:3,slx:2.5,style:'position'}:{}),...(v2?V2CFG:{}),trail:posM?4:['4h','1D'].includes(t)?2:0,team:['4h','1D'].includes(t),fg:FGNOW,fast:['5m','15m'].includes(t),status:'running',capital:BOTCAP,equity:BOTCAP,peak:BOTCAP,trades:[],pos:null,lastBar:bs[i].t,start:Date.now(),rev:(bot&&bot.rev||0)+1};if(v2)Object.assign(bot,V2CFG,{bear:false});
     botOpenFrom(sg,px,all[all.length-1].t,R,bs,i);
     botPx=px;botPublish();botAnnounce();toast(bot.pos?'Auto-Trader gestartet und gleich eingestiegen':'Auto-Trader gestartet – wartet auf ein Signal');
   }catch(e){toast('Start nicht möglich: '+e.message)}

@@ -29,6 +29,9 @@ export function openPos(st, s, b, C, MODEL, now, R, bars, i) {
     if (sz.size < .02) { st.skip = { why: 'Kein Platz mehr: Konto schon zu ' + Math.round((1 - (st.grossLeft || 0)) * 100) + ' % investiert', at: b.t }; return; } }
   if (st.heatLeft != null && sz.risk > st.heatLeft + 1e-9) { st.skip = { why: 'Gesamtrisiko aller offenen Trades schon nahe ' + Math.round((st.maxHeat || .06) * 100) + ' %', at: b.t }; return; }
   st.skip = null;
+  // News im Schattenmodus: nur protokollieren, was ein News-Veto blockiert hätte (prospektive Bewertung)
+  if (st.newsShadow && s.dir > 0 && st.news && st.news.at && now - st.news.at < 12 * 36e5) { const cn = String(st.sym || '').replace(/USDT$/, ''), bl = (st.news.blocks || []).find(x => x.coin === cn && x.until > now);
+    if (st.news.level === 'gefährlich' || (st.news.coins || []).includes(cn) || bl) { st.newsShadowLog = (st.newsShadowLog || []).slice(-200); st.newsShadowLog.push({ t: b.t, sym: st.sym, why: bl ? bl.type : st.news.level }) } }
   const tp = st.trail ? null : st.tpx ? +(e + s.dir * st.tpx * s0.atr).toFixed(8) : +(e + s.dir * C.TP * s0.atr).toFixed(8);
   st.pos = { side: s.dir, e, t: b.t, sl: s.stop, tp, trail: st.trail || 0, atr: s0.atr, tier: s.tier, p: +(s.dir > 0 ? s.pL : s.pS).toFixed(3), size: sz.size, risk: sz.risk, why: sz.why.concat(a.mult !== 1 ? a.reasons : [], ok.team || []) };
 }
@@ -65,7 +68,7 @@ export function step(st, all, C, MODEL, now = Date.now()) {
       if (st.pos && p.trail && p.be && p.atr) { const ns = p.side > 0 ? b.h - p.trail * p.atr : b.l + p.trail * p.atr; if (p.side > 0 ? ns > p.sl : ns < p.sl) { p.sl = +ns.toFixed(8); p.tr = true; } }
     }
     if (!st.pos) {
-      const s = C.signal(MODEL, R, bars, i, 'crypto', C.tfGroup(st.tf));
+      const s = st.sig === 'trend' ? C.trendSignal(R, bars, i, st.don || 50) : C.signal(MODEL, R, bars, i, 'crypto', C.tfGroup(st.tf));
       if (s && s.dir) { if (st.collect && i === n - 1) st.cand = { s, b, R, bars, i, nextOpen: st.nextOpen, livePx: st.livePx }; else openPos(st, s, b, C, MODEL, now, R, bars, i); }
       else { st.assess = Object.assign(C.riskAssess(st, MODEL, now), { at: now }); const lr = C.learn(st, MODEL, now); st.learn = { notes: lr.notes, mult: lr.mult, onlyStrong: lr.onlyStrong, margin: lr.margin, at: now }; }
     }
@@ -81,7 +84,7 @@ export const sig = st => JSON.stringify({ ...st, checked: 0, lastPx: 0, note: 0,
 
 // ---------- Multi-Coin: mehrere Kryptos, gemeinsames Konto, höchstens maxOpen Positionen ----------
 export const MULTI = ['BTCUSDT','ETHUSDT','SOLUSDT','BNBUSDT','XRPUSDT','ADAUSDT','DOGEUSDT','AVAXUSDT','LINKUSDT','DOTUSDT','LTCUSDT','TRXUSDT','ATOMUSDT','NEARUSDT','UNIUSDT','BCHUSDT','ETCUSDT','XLMUSDT','SUIUSDT','AAVEUSDT','FILUSDT','APTUSDT','ARBUSDT','OPUSDT','INJUSDT','ALGOUSDT','ICPUSDT','HBARUSDT','VETUSDT','SANDUSDT','MANAUSDT','AXSUSDT','EGLDUSDT','THETAUSDT','SHIBUSDT','PEPEUSDT','TONUSDT','RUNEUSDT','GRTUSDT','CRVUSDT'];
-const SHARED = ['equity', 'peak', 'pauseUntil', 'pauseWhy', 'assess', 'learn', 'skip'];
+const SHARED = ['equity', 'peak', 'pauseUntil', 'pauseWhy', 'assess', 'learn', 'skip', 'ddFloor', 'resumed', 'newsShadowLog'];
 export function stepMulti(st, data, C, MODEL, now = Date.now()) {
   st.subs = st.subs || {}; const maxOpen = st.maxOpen || 3, maxHeat = st.maxHeat || .06;
   const ctx = sym => { const open = Object.entries(st.subs).filter(([k, v]) => k !== sym && v && v.pos), sideCount = { 1: 0, '-1': 0 };
