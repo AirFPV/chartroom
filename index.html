@@ -375,7 +375,7 @@ const SYMNAME={MULTI:'Multi-Coin',AAPL:'Apple (AAPL)',TSLA:'Tesla (TSLA)',NVDA:'
 const TFS={'1m':{m:1,bn:'1m',td:'1min'},'5m':{m:5,bn:'5m',td:'5min'},'15m':{m:15,bn:'15m',td:'15min'},'1h':{m:60,bn:'1h',td:'1h'},'4h':{m:240,bn:'4h',td:'4h'},'1D':{m:1440,bn:'1d',td:'1day'}};
 const isCrypto=s=>/USDT$/.test(s);
 const PFX='lumsnap-chartroom/v1/';
-const VER=33,CID=Math.random().toString(36).slice(2,10);
+const VER=34,CID=Math.random().toString(36).slice(2,10);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 
 let me={n:store.get('cr.name')||'',col:store.get('cr.col')||COLS[Math.floor(Math.random()*COLS.length)]};
@@ -1259,7 +1259,7 @@ function renderRisk(st){
   if(mode==='pause'&&bot.pauseUntil){const li=document.createElement('li');li.textContent='Handelt wieder ab '+new Date(bot.pauseUntil).toLocaleString('de-CH',{weekday:'short',hour:'2-digit',minute:'2-digit'});ul.append(li)}
   const dd=Math.max(0,1-(st.eq)/Math.max(bot.peak||BOTCAP,st.eq));const li=document.createElement('li');li.textContent='Drawdown vom Höchststand: '+(dd*100).toFixed(1)+' %';ul.append(li);
   box.append(ul);
-  const lr=bot.learn&&bot.learn.notes?bot.learn:window.CR_CORE.learn(bot,MODEL,Date.now());
+  const lr=bot.noLearn?{notes:['Auf 1 Tag aus: Im Test (zwei Zeiträume) war der Bot ohne Selbstlernen klar besser – er verpasste sonst zu viele gute Trades. Schutz bleibt: max. 1 % pro Trade, Pause bei grossem Verlust.']}:bot.learn&&bot.learn.notes?bot.learn:window.CR_CORE.learn(bot,MODEL,Date.now());
   const h=document.createElement('div');h.className='lrn';h.textContent='Selbstlernen – Regeln aus den eigenen Trades';box.append(h);
   const u2=document.createElement('ul');for(const n of lr.notes.concat(['Max. Verlust pro Trade: 1 % des Kapitals inkl. Gebühren','Stopp wird alle 20 Sek. geprüft, solange die Seite offen ist']).concat(bot.skip&&bot.status==='running'?['Zuletzt ausgelassen: '+bot.skip.why]:[])){const l=document.createElement('li');l.textContent=n;u2.append(l)}box.append(u2)}
 function botDur(ms){const m=Math.max(0,Math.floor(ms/60000)),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;return (d?d+' T. ':'')+(d||h?h+' Std. ':'')+mi+' Min.'}
@@ -1268,8 +1268,8 @@ setInterval(()=>{const e=document.getElementById('botRuntime');if(e&&bot&&bot.st
 function botOpenFrom(sg,px,t,R,bs,i){const C=window.CR_CORE,now=Date.now(),a=C.riskAssess(bot,MODEL,now),lr=C.learn(bot,MODEL,now);bot.assess={mode:a.mode,reasons:a.reasons,at:now};bot.learn={notes:lr.notes,mult:lr.mult,onlyStrong:lr.onlyStrong,margin:lr.margin,at:now};
   if(a.mode==='pause'||a.setPause){if(a.setPause){bot.pauseUntil=a.setPause;bot.pauseWhy=a.reasons[0]}return}
   if(!sg||!sg.dir)return;const ok=C.accept(sg,R,bs,i,bot,MODEL,lr);if(!ok.ok){bot.skip={why:ok.why,at:now};return}
-  const sz=C.riskSize(sg,bot,MODEL,a,px,lr);if(!sz)return;const at=sg.atr;bot.skip=null;
-  bot.pos={side:sg.dir,e:px,t,sl:px-sg.dir*C.SL*at,tp:bot.trail?null:px+sg.dir*C.TP*at,trail:bot.trail||0,atr:at,tier:sg.tier,p:+(sg.dir>0?sg.pL:sg.pS).toFixed(3),size:sz.size,risk:sz.risk,why:sz.why.concat(a.mult!==1?a.reasons:[])}}
+  const sx=bot.slx||C.SL,sz=C.riskSize(bot.slx?{...sg,atr:sg.atr*bot.slx/C.SL}:sg,bot,MODEL,a,px,lr);if(!sz)return;const at=sg.atr;bot.skip=null;
+  bot.pos={side:sg.dir,e:px,t,sl:px-sg.dir*sx*at,tp:bot.trail?null:px+sg.dir*C.TP*at,trail:bot.trail||0,atr:at,tier:sg.tier,p:+(sg.dir>0?sg.pL:sg.pS).toFixed(3),size:sz.size,risk:sz.risk,why:sz.why.concat(a.mult!==1?a.reasons:[])}}
 // Solange die Seite offen ist, handelt der Bot auch hier im Browser (gleiche Logik wie auf dem Server) – so greift der Stopp sofort.
 let ENG=null,botBusy=false;
 let multiAt=0;
@@ -1300,7 +1300,7 @@ function btTrend(B){const P={don:20,ma:100,stop:2,trail:5},fee=BOTFEE,n=B.length
       if(b.c>hi&&b.c>ma[i]){const sd=P.stop*atr[i]/b.c,risk=.01;let size=risk/(sd+2*fee);if(size>1)size=1;pos={d:1,e:b.c,i,sl:b.c-P.stop*atr[i],size,risk:+(size*(sd+2*fee)).toFixed(4)}}}}
   if(pos)close(B[n-1].c,n-1,'Ende');return st}
 async function btAI(B,t,mode){ENG=ENG||await import('./bot/engine.mjs?v='+VER);const C=window.CR_CORE,bm=TFS[t].m*60000;
-  const st={id:'bt',sym:'bt',tf:t,mode,trail:['4h','1D'].includes(t)?2:0,status:'running',capital:BOTCAP,equity:BOTCAP,peak:BOTCAP,trades:[],pos:null,bt:true,barMs:bm,lastBar:B[249].t};
+  const st={id:'bt',sym:'bt',tf:t,mode,...tunedFor(t),trail:['4h','1D'].includes(t)?2:0,status:'running',capital:BOTCAP,equity:BOTCAP,peak:BOTCAP,trades:[],pos:null,bt:true,barMs:bm,lastBar:B[249].t};
   ENG.step(st,B.concat([B[B.length-1]]),C,MODEL,B[B.length-1].t);const L=B[B.length-1];if(st.pos)ENG.closePos(st,L.c,L.t,'Ende',C);return st}
 function btDraw(cv,B,st){const dpr=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;cv.width=w*dpr;cv.height=h*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
   const t0=B[250].t,t1=B[B.length-1].t,bh=B.slice(250).map(b=>[b.t,BOTCAP*b.c/B[250].c]);let eq=BOTCAP;const ep=[[t0,eq]];for(const x of st.trades){eq*=1+x.eff;ep.push([x.t1,eq])}ep.push([t1,eq]);
@@ -1401,6 +1401,7 @@ async function runTeam(){if(teamBusy)return null;teamBusy=true;const out=$('#tea
   finally{teamBusy=false;btn.disabled=false;btn.textContent='Team-Analyse starten'}}
 $('#teamRun').addEventListener('click',runTeam);
 
+function tunedFor(t){return t==='1D'?{beAt:2,noLearn:true}:t==='4h'?{beAt:2,slx:2}:{}}
 let FGNOW=null;async function fgRefresh(){try{const r=await fetch('https://api.alternative.me/fng/?limit=1');if(r.ok){const j=await r.json();const v=+(j.data&&j.data[0]&&j.data[0].value);if(v>=0&&v<=100){FGNOW=v;if(bot&&bot.status==='running'&&bot.fg!==v){bot.fg=v}}}}catch(e){}}
 fgRefresh();setInterval(fgRefresh,36e5);
 function botAnnounce(){if(!bot||!code)return;const k=bot.start;const a=botAnn[k]||{n:0,pos:''};const tr=bot.trades||[];
@@ -1415,14 +1416,14 @@ $('#botStart').addEventListener('click',async()=>{
   if(!clients.some(c=>c.connected)){toast('Keine Live-Verbindung – bitte kurz warten');return}
   const s=$('#botSym').value,mid=$('#botTf').value==='4hM',t=mid?'4h':$('#botTf').value,mode=mid?'all':$('#botMode').value,htf=mid?300:0;$('#botStart').disabled=true;$('#botStart').textContent='Starte …';
   if(s==='MULTI'){try{ENG=ENG||await import('./bot/engine.mjs?v='+VER);
-      bot={id:botId,owner:me.n,sym:'MULTI',multi:true,htf,trail:['4h','1D'].includes(t)?2:0,maxSide:Math.max(2,Math.ceil((+$('#botMax').value||5)*.6)),team:['4h','1D'].includes(t),fg:FGNOW,syms:ENG.MULTI.slice(),maxOpen:+$('#botMax').value||5,subs:{},tf:t,mode,fast:['5m','15m'].includes(t),status:'running',capital:BOTCAP,equity:BOTCAP,peak:BOTCAP,trades:[],pos:null,start:Date.now(),rev:(bot&&bot.rev||0)+1};
+      bot={id:botId,owner:me.n,sym:'MULTI',...tunedFor(t),multi:true,htf,trail:['4h','1D'].includes(t)?2:0,maxSide:Math.max(2,Math.ceil((+$('#botMax').value||5)*.6)),team:['4h','1D'].includes(t),fg:FGNOW,syms:ENG.MULTI.slice(),maxOpen:+$('#botMax').value||5,subs:{},tf:t,mode,fast:['5m','15m'].includes(t),status:'running',capital:BOTCAP,equity:BOTCAP,peak:BOTCAP,trades:[],pos:null,start:Date.now(),rev:(bot&&bot.rev||0)+1};
       botPublish();$('#botStart').textContent='Prüfe 40 Kryptos …';await botLocalStep(true);botPublish();botAnnounce();const n=posList(bot).length;toast(n?'Auto-Trader gestartet – '+n+' Position(en) eröffnet':'Auto-Trader gestartet – überwacht 40 Kryptos')}
     catch(e){toast('Start nicht möglich: '+e.message)}
     $('#botStart').disabled=false;$('#botStart').textContent='Auto-Trader starten';return}
   try{const all=await botKlines(s,t);if(!all||all.length<80)throw new Error('Kursdaten nicht erreichbar');
     const bs=all.slice(0,-1),R=window.CR_CORE.detect(bs),i=bs.length-1,px=all[all.length-1].c;
     const sg=MODEL&&MODEL.lr?window.CR_CORE.signal(MODEL,R,bs,i,'crypto',window.CR_CORE.tfGroup(t)):null;
-    bot={id:botId,owner:me.n,sym:s,tf:t,mode,htf,trail:['4h','1D'].includes(t)?2:0,team:['4h','1D'].includes(t),fg:FGNOW,fast:['5m','15m'].includes(t),status:'running',capital:BOTCAP,equity:BOTCAP,peak:BOTCAP,trades:[],pos:null,lastBar:bs[i].t,start:Date.now(),rev:(bot&&bot.rev||0)+1};
+    bot={id:botId,owner:me.n,sym:s,tf:t,mode,htf,...tunedFor(t),trail:['4h','1D'].includes(t)?2:0,team:['4h','1D'].includes(t),fg:FGNOW,fast:['5m','15m'].includes(t),status:'running',capital:BOTCAP,equity:BOTCAP,peak:BOTCAP,trades:[],pos:null,lastBar:bs[i].t,start:Date.now(),rev:(bot&&bot.rev||0)+1};
     botOpenFrom(sg,px,all[all.length-1].t,R,bs,i);
     botPx=px;botPublish();botAnnounce();toast(bot.pos?'Auto-Trader gestartet und gleich eingestiegen':'Auto-Trader gestartet – wartet auf ein Signal');
   }catch(e){toast('Start nicht möglich: '+e.message)}
