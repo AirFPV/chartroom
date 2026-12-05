@@ -36,8 +36,8 @@ async function archive(sym) { const months = []; for (let y = 2017; y <= 2026; y
   const m = new Map(); for (const r of rows) m.set(r.t, r); return [...m.values()].sort((a, b) => a.t - b.t) }
 const DATA = {}, UNI = { U40: [], HIST: [] }, delistInfo = [];
 for (const s of COINS) { const B = await api(s); if (B.length > 300) { DATA[s] = B; UNI.U40.push(s); UNI.HIST.push(s) } }
-for (const s of [...new Set(DELISTED)]) { if (DATA[s]) continue; let B = await api(s), src = 'API (noch gelistet)'; if (B.length < 300) { B = await archive(s); src = 'Archiv (delistet)' }
-  if (B.length > 300) { DATA[s] = B; UNI.HIST.push(s); delistInfo.push(s + ': ' + B.length + ' Tage, ' + new Date(B[0].t).toISOString().slice(0, 10) + '–' + new Date(B[B.length - 1].t).toISOString().slice(0, 10) + ', ' + src) } }
+for (const s of [...new Set(DELISTED)]) { if (DATA[s]) continue; let B = await api(s), src = 'API'; if (B.length < 300) { B = await archive(s); src = 'Archiv' }
+  if (B.length > 300) { DATA[s] = B; UNI.HIST.push(s); const dead = Date.now() - B[B.length - 1].t > 30 * 864e5; delistInfo.push(s + ': ' + B.length + ' Tage, ' + (dead ? 'DELISTET, ' : 'noch gehandelt, ') + new Date(B[0].t).toISOString().slice(0, 10) + '–' + new Date(B[B.length - 1].t).toISOString().slice(0, 10) + ', ' + src) } }
 log('Coins U40: ' + UNI.U40.length + ' · zusätzliche historische/delistete Coins: ' + (UNI.HIST.length - UNI.U40.length));
 for (const d of delistInfo) log('  + ' + d);
 let FG = {}; try { const r = await fetch('https://api.alternative.me/fng/?limit=0'); const j = await r.json(); for (const d of j.data) FG[new Date(+d.timestamp * 1000).toISOString().slice(0, 10)] = +d.value } catch (e) {}
@@ -77,12 +77,15 @@ for (const u of ['U40', 'HIST']) for (const y of YEARS) { seed = 19 + y; const a
 
 // ---------- Signal-Varianten ----------
 const ma = (B, i, n) => { let s = 0; for (let k = i - n + 1; k <= i; k++) s += B[k].c; return s / n };
-function trendSig(R, B, i) { if (i < 200 || !R.atr[i]) return null; let hh = -Infinity, ll = Infinity; for (let k = i - 50; k < i; k++) { hh = Math.max(hh, B[k].h); ll = Math.min(ll, B[k].l) }
+function trendSig(R, B, i, L = 50) { if (i < 200 || !R.atr[i]) return null; let hh = -Infinity, ll = Infinity; for (let k = i - L; k < i; k++) { hh = Math.max(hh, B[k].h); ll = Math.min(ll, B[k].l) }
   const m = ma(B, i, 200), c = B[i].c, dir = c > hh && c > m ? 1 : c < ll && c < m ? -1 : 0; if (!dir) return null;
   return { dir, tier: 'stark', pL: dir > 0 ? .6 : .4, pS: dir > 0 ? .4 : .6, atr: R.atr[i], stop: c - dir * SL * R.atr[i], target: c + dir * TP * R.atr[i] } }
 const SIG = {
   model: (M, R, B, i, cls, tfg) => C0.signal(M, R, B, i, cls, tfg),
   trend: (M, R, B, i) => trendSig(R, B, i),
+  trend30: (M, R, B, i) => trendSig(R, B, i, 30),
+  trend100: (M, R, B, i) => trendSig(R, B, i, 100),
+  trendLong: (M, R, B, i) => { const s = trendSig(R, B, i); return s && s.dir > 0 ? s : null },
   trendModel: (M, R, B, i, cls, tfg) => { const s = trendSig(R, B, i); if (!s || !M || !M.lr) return null; const x = featVec(R, B, i, cls, tfg); if (!x) return null;
     const pL = predict(M.lr.long, x), pS = predict(M.lr.short, x), okk = s.dir > 0 ? pL > pS && pL >= M.lr.base.long : pS > pL && pS >= M.lr.base.short; return okk ? { ...s, pL, pS } : null } };
 
@@ -111,6 +114,12 @@ const VARIANTS = [
   ['A-tr25', 'A Empfindlichkeit: Trail 2.5 ATR', 'U40', 'model', { ...CAND, trail: 2.5 }],
   ['A-be15', 'A Empfindlichkeit: Einstand ab 1.5 ATR', 'U40', 'model', { ...CAND, beAt: 1.5 }],
   ['A-be25', 'A Empfindlichkeit: Einstand ab 2.5 ATR', 'U40', 'model', { ...CAND, beAt: 2.5 }],
+  ['B-30', 'B Empfindlichkeit: 30-T.-Ausbruch', 'U40', 'trend30', { ...CAND, team: false, bear: false }],
+  ['B-100', 'B Empfindlichkeit: 100-T.-Ausbruch', 'U40', 'trend100', { ...CAND, team: false, bear: false }],
+  ['B-tr15', 'B Empfindlichkeit: Trail 1.5 ATR', 'U40', 'trend', { ...CAND, team: false, bear: false, trail: 1.5 }],
+  ['B-tr25', 'B Empfindlichkeit: Trail 2.5 ATR', 'U40', 'trend', { ...CAND, team: false, bear: false, trail: 2.5 }],
+  ['B-long', 'B nur Long', 'U40', 'trendLong', { ...CAND, team: false, bear: false }],
+  ['B-pause', 'B ohne Verlustpausen', 'U40', 'trend', { ...CAND, team: false, bear: false, noPause: true }],
   ['A-live', 'Info: bisheriger Bot mit heutigem Live-Modell (kennt die Daten = geschönt)', 'U40', 'model', LEGACY, 'live']];
 const START = Date.UTC(2019, 0, 1), WIN = 320;
 const DAYS = DATA.BTCUSDT.map(b => b.t).filter(t => t >= START);
@@ -123,7 +132,7 @@ function simulate(code, uni, sigKind, cfg, modelSrc) {
   for (const t of DAYS) { const y = new Date(t).getUTCFullYear(), M = modelSrc === 'live' ? LIVE : MODELS[uni][y]; const data = {};
     for (const s of syms) { const j = IDX[s].get(t); if (j == null || j < 260) continue; const B = DATA[s]; data[s] = B.slice(j - WIN + 1 < 0 ? 0 : j - WIN + 1, j + 1).concat([B[j + 1] || B[j]]) }
     if (!data.BTCUSDT) continue;
-    const Mx = M || (sigKind === 'trend' ? LIVE : null); if (Mx) stepMulti(st, data, C, Mx, t + 864e5);
+    const Mx = M || (/^trend(30|100|Long)?$/.test(sigKind) ? LIVE : null); if (Mx) stepMulti(st, data, C, Mx, t + 864e5);
     // Bewertung zum Tagesschluss (Mark-to-Market inkl. Ausstiegskosten)
     let open = 0, g = 0; for (const [s, v] of Object.entries(st.subs)) if (v && v.pos) { const j = IDX[s].get(t); if (j == null) continue; const c = DATA[s][j].c, p = v.pos; open += C0.tradeEff(p.side, p.size, p.e, c) - 2 * (cfg.slip || 0) * p.size; g += p.size }
     eq.push([t, st.equity * (1 + open)]); gross.push(g); if (g > 0) invested++ }
@@ -167,6 +176,10 @@ for (const [code, name, uni, sigKind, cfg, modelSrc] of VARIANTS) { const t1 = D
   m.byCoin = byGroup(r.st.trades, t => t.sym); m.byPhase = byGroup(r.st.trades, t => { const u = btcUpAt(t.t0); return u == null ? '?' : u ? 'BTC über MA200' : 'BTC unter MA200' }); m.byYearTrades = byGroup(r.st.trades, t => new Date(t.t1).getUTCFullYear());
   OUT.variants[code] = { name, uni, m, eq: r.eq.filter((_, i) => i % 7 === 0 || i === r.eq.length - 1) };
   if (code === 'A') { A_blocks = r.blocks; A_trades = r.st.trades }
+  { const tr = r.st.trades, sumEff = tr.reduce((a, t) => a + t.eff, 0), coins = Object.entries(m.byCoin).sort((a, b) => b[1].eff - a[1].eff), top3 = coins.slice(0, 3).reduce((a, c) => a + c[1].eff, 0);
+    const effs = tr.map(t => t.eff).sort((a, b) => b - a), top5p = effs.slice(0, Math.ceil(effs.length * .05)).reduce((a, b) => a + b, 0);
+    m.conc = { sumEff, top3Coins: coins.slice(0, 3).map(c => c[0]), top3Share: sumEff ? top3 / sumEff : null, withoutTop3: sumEff - top3, top5pctTrades: top5p, withoutTop5pct: sumEff - top5p };
+    if (code === 'B') { OUT.tradesB = tr.map(t => [t.sym, t.side, t.t0, t.t1, +t.eff.toFixed(5), t.risk ? +(t.eff / t.risk).toFixed(3) : 0]) } }
   log(code.padEnd(8) + ' CAGR ' + (m.cagr * 100).toFixed(1).padStart(6) + ' % · MaxDD ' + (m.dd * 100).toFixed(1) + ' % · Sharpe ' + m.sharpe.toFixed(2) + ' · Trades ' + m.trades + ' · Ø ' + m.expR.toFixed(3) + ' R [' + m.ciR.map(x => x.toFixed(2)).join('; ') + '] · ' + name + ' (' + Math.round((Date.now() - t1) / 1000) + ' s)') }
 
 // ---------- Filter-Diagnose: blockierte Signale von A mit virtuellem Vergleichstrade (gleiche Regeln) ----------
