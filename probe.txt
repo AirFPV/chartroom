@@ -1,0 +1,13 @@
+https://min-api.cryptocompare.com/data/v2/news/?lang=EN → 401 cors=- len=273 | {"Data":{},"Err":{"type":2,"message":"API key required, please refer to the documentation at https://developers.coindesk.com/","http_status_code":401,"frontend":{"type":2,"message":"API key required, please refer to the documentation at https://developers.coindesk.com/"}}}
+
+https://www.coindesk.com/arc/outboundfeeds/rss/ → 429 cors=- len=21193 | <!DOCTYPE html><html lang="en" data-astro-cid-4wdtffzm><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#000"><link rel="icon" href="data:,"><title>Vercel Security Checkpoint</title><style>.spinner[data-astro-cid-ijmsm3
+
+https://cointelegraph.com/rss → 200 cors=- len=52657 | <?xml version="1.0" encoding="UTF-8"?> <rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:media="http://search.yahoo.com/mrss/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:wfw="http://wellformedweb.org/CommentAPI/" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:s
+
+https://decrypt.co/feed → 200 cors=- len=42481 | <?xml version='1.0' encoding='utf-8' ?> <rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:wfw="http://wellformedweb.org/CommentAPI/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:sy="http://purl.org/rss/1.0/modu
+
+https://api.coingecko.com/api/v3/news → 401 cors=- len=255 | {"status":{"timestamp":"2026-12-05T16:22:16.167+00:00","error_code":10005,"error_message":"This request is limited to PRO API subscribers. Please visit https://www.coingecko.com/en/api/pricing to subscribe to our API plan to access exclusive endpoints."}}
+
+https://cryptopanic.com/api/v1/posts/?public=true → 403 cors=- len=4548 | <!DOCTYPE html> <!--[if lt IE 7]> <html class="no-js ie6 oldie" lang="en-US"> <![endif]--> <!--[if IE 7]> <html class="no-js ie7 oldie" lang="en-US"> <![endif]--> <!--[if IE 8]> <html class="no-js ie8 oldie" lang="en-US"> <![endif]--> <!--[if gt IE 8]><!--> <html class="no-js" lang="en-US"> <!
+
+pollinations → 200 {"id":"pllns_57ca92e4592233d3c9e5f05266fa56e5","choices":[{"index":0,"message":{"role":"assistant","content":"OK","reasoning":"The user said: \"Antworte nur mit OK\" that means \"Respond only with OK\
