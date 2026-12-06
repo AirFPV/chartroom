@@ -116,7 +116,7 @@ function simulate(uni, cfg, opt = {}) {
     if (opt.filter && !opt.filter(s, R, B, i)) return null; return s };
   const C = { ...C0, detect: fastDetect, signal: sig };
   const st = { id: 'r', sym: 'MULTI', multi: true, syms: [], status: 'running', capital: 1e4, equity: 1e4, peak: 1e4, trades: [], subs: {}, bt: true, barMs: 864e5, ...cfg };
-  const eq = [], gross = []; let invested = 0, haltDays = 0, act = [], mon = '';
+  const eq = [], gross = []; let invested = 0, haltDays = 0, act = [], mon = '', pkM = 1e4, haltUntil = 0;
   for (const t of DAYS) { const m = iso(t).slice(0, 7); if (m !== mon) { mon = m; act = UNIV[uni][m] || [] }
     const open = Object.entries(st.subs).filter(([, v]) => v && v.pos).map(([k]) => k);
     // Delisting: keine Kerze mehr → zum letzten Schlusskurs schliessen
@@ -128,7 +128,8 @@ function simulate(uni, cfg, opt = {}) {
     if (opt.funding) for (const [s, v] of Object.entries(st.subs)) { if (!v || !v.pos || v.pos.side > 0 || v.pos.t >= t) continue; const f = FUND[s] && FUND[s].day[iso(t)]; if (!f) continue;
       const amt = v.pos.size * f; st.equity *= 1 + amt; stat.fundPaid -= amt; const k = s + '|' + v.pos.t; fundBy.set(k, (fundBy.get(k) || 0) + amt) }
     let o = 0, g = 0; for (const [s, v] of Object.entries(st.subs)) if (v && v.pos) { const j = IDX[s].get(t); if (j == null) continue; const c = DATA[s][j].c, p = v.pos; o += C0.tradeEff(p.side, p.size, p.e, c) - 2 * (cfg.slip || 0) * p.size; g += p.size }
-    eq.push([t, st.equity * (1 + o)]); gross.push(g); if (g > 0) invested++ }
+    const ev = st.equity * (1 + o); eq.push([t, ev]); gross.push(g); if (g > 0) invested++;
+    if (opt.mtmHalt) { if (st.halted && t >= haltUntil) { st.halted = false; pkM = ev } else if (!st.halted) { pkM = Math.max(pkM, ev); if (ev / pkM - 1 <= -.15) { st.halted = true; haltUntil = t + 30 * 864e5 } } } }
   for (const [s, v] of Object.entries(st.subs)) if (v && v.pos) { const B = DATA[s]; let j = B.length - 1; while (j > 0 && B[j].t > END) j--; const w = { ...st, sym: s, pos: v.pos, trades: st.trades }; closePos(w, B[j].c, B[j].t, 'Ende', C0); st.equity = w.equity; v.pos = null }
   for (const tr of st.trades) tr.fund = fundBy.get(tr.sym + '|' + tr.t0) || 0; // Funding-Ertrag (+) / -Kosten (−) in Anteilen des Kontos
   const m = metrics(eq, st.trades, gross, invested, cfg); m.haltDays = haltDays; Object.assign(m, stat); m.eqM = eq.filter((_, i) => i % 7 === 0 || i === eq.length - 1);
@@ -165,17 +166,17 @@ if (MODE === 'test') {
   const P = JSON.parse(fs.readFileSync(new URL('./research-prereg.json', import.meta.url))); OUT.prereg = P; log('Vorregistrierung: ' + P.registered + ' · ' + P.changes.map(c => c.id + ' ' + c.name).join(' | '));
   const FILTERS = { // nur Funktionen, die in der Vorregistrierung beschrieben sind
     btcRegime: (s, R, B, i) => { const Bb = DATA.BTCUSDT, j = lastIdx('BTCUSDT', B[i].t + 1); if (j < 199) return true; const up = Bb[j].c > ma(Bb, j, 200); return s.dir > 0 ? up : !up } };
-  const mk = c => ({ cfg: { ...V2, ...(c.cfg || {}) }, opt: { funding: true, longOnly: !!c.longOnly, don: c.don, filter: c.filter ? FILTERS[c.filter] : null } });
+  const mk = c => ({ cfg: { ...V2, ...(c.cfg || {}) }, opt: { funding: true, longOnly: !!c.longOnly, mtmHalt: !!c.mtmHalt, don: c.don, filter: c.filter ? FILTERS[c.filter] : null } });
   const variants = [{ id: 'B', name: 'Basis v2' }].concat(P.changes);
   const R = {};
   for (const u of ['IND', 'PIT', 'U40']) for (const c of variants) for (const cost of [0, .001, .0025]) { const x = mk(c); const k = c.id + '-' + u + (cost ? '-k' + ((FEE + (x.cfg.slip || 0) + cost) * 100).toFixed(2) : ''); R[k] = simulate(u, { ...x.cfg, slip: (x.cfg.slip || 0) + cost }, x.opt); keep(k, R[k]) }
   OUT.decision = {}; log('\nEntscheidung nach vorab festgelegter Regel (Hauptmass: IND, Kosten 0.15 %, mit Funding):');
-  for (const c of P.changes) { const d = bootDiff(R[c.id + '-IND'].eq, R['B-IND'].eq), dS = bootDiff(R[c.id + '-IND-k0.25'].eq, R['B-IND-k0.25'].eq), m = R[c.id + '-IND'].m, b = R['B-IND'].m;
-    const pass = d.pGT0 >= P.rule.pMin && (m.dd - b.dd) <= P.rule.maxDDWorse && dS.meanPA > 0 && R[c.id + '-PIT'].m.cagr >= R['B-PIT'].m.cagr - P.rule.pitTolerance;
-    OUT.decision[c.id] = { d, dStress: dS, ddDiff: m.dd - b.dd, pass };
-    log('  ' + c.id + ' ' + c.name + ': IND ' + (m.cagr * 100).toFixed(1) + ' % vs. ' + (b.cagr * 100).toFixed(1) + ' % · Differenz ' + (d.meanPA * 100).toFixed(1) + ' %/J [90 %: ' + (d.lo90 * 100).toFixed(1) + '; ' + (d.hi90 * 100).toFixed(1) + '] · P(>0) ' + (d.pGT0 * 100).toFixed(0) + ' % · DD ' + ((m.dd - b.dd) * 100).toFixed(1) + ' Pkt. · bei 0.25 %: ' + (dS.meanPA * 100).toFixed(1) + ' %/J → ' + (pass ? 'ERFÜLLT' : 'nicht erfüllt')) }
-  const passed = P.changes.filter(c => OUT.decision[c.id].pass).sort((a, b) => R[b.id + '-IND'].m.cagr - R[a.id + '-IND'].m.cagr);
-  OUT.choice = passed.length ? passed[0].id : 'B'; log('Gewählt: ' + OUT.choice + (passed.length ? '' : ' (keine Änderung erfüllt die Regel → Basis bleibt)'));
+  for (const c of P.changes) { const f = c.ref || 'B', d = bootDiff(R[c.id + '-IND'].eq, R[f + '-IND'].eq), dS = bootDiff(R[c.id + '-IND-k0.25'].eq, R[f + '-IND-k0.25'].eq), m = R[c.id + '-IND'].m, b = R[f + '-IND'].m;
+    const pass = d.pGT0 >= P.rule.pMin && (m.dd - b.dd) <= P.rule.maxDDWorse && dS.meanPA > 0 && R[c.id + '-PIT'].m.cagr >= R[f + '-PIT'].m.cagr - P.rule.pitTolerance;
+    OUT.decision[c.id] = { ref: f, d, dStress: dS, ddDiff: m.dd - b.dd, pass };
+    log('  ' + c.id + ' gegen ' + f + ' – ' + c.name + ': IND ' + (m.cagr * 100).toFixed(1) + ' % vs. ' + (b.cagr * 100).toFixed(1) + ' % · Differenz ' + (d.meanPA * 100).toFixed(1) + ' %/J [90 %: ' + (d.lo90 * 100).toFixed(1) + '; ' + (d.hi90 * 100).toFixed(1) + '] · P(>0) ' + (d.pGT0 * 100).toFixed(0) + ' % · DD ' + ((m.dd - b.dd) * 100).toFixed(1) + ' Pkt. · bei 0.25 %: ' + (dS.meanPA * 100).toFixed(1) + ' %/J → ' + (pass ? 'ERFÜLLT' : 'nicht erfüllt')) }
+  { const D = OUT.decision; let ch = 'B'; if (D.C1 && D.C1.pass) { ch = 'C1'; const nx = ['C2', 'C3'].filter(k => D[k] && D[k].pass).sort((a, b) => R[b + '-IND'].m.cagr - R[a + '-IND'].m.cagr); if (nx.length) ch = nx[0] }
+    OUT.choice = ch; log('Gewählt nach Regel: ' + ch) }
   { const csv = ['variante,universum,kosten_je_seite,cagr,max_dd,trades,long_n,long_R,short_n,short_R,funding_pctpkt,not_aus_tage,expR,R_lo,R_hi'];
     for (const [k, r] of Object.entries(OUT.runs)) { const s = r.sides; csv.push([k.split('-')[0], k.split('-')[1], (r.m.costSide = k.includes('-k') ? k.split('-k')[1] : '0.15'), r.m.cagr.toFixed(4), r.m.dd.toFixed(4), r.m.trades, s.long.n, s.long.sum.toFixed(1), s.short.n, s.short.sum.toFixed(1), (-(r.m.fundPaid || 0) * 100).toFixed(2), r.m.haltDays, r.m.expR.toFixed(3), r.m.ciR[0].toFixed(3), r.m.ciR[1].toFixed(3)].join(',')) }
     fs.mkdirSync('out', { recursive: true }); fs.writeFileSync('out/research_test.csv', csv.join('\n')) }
