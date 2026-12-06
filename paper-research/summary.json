@@ -1,0 +1,32 @@
+{
+ "at": "2026-12-06T12:21:21.961Z",
+ "versions": {
+  "r1-0": {
+   "name": "Forschung r1-0 (v2 + Not-Aus mit Neustart, historische Coin-Auswahl)",
+   "start": "2026-12-06T00:52:55.314Z",
+   "konto": 9946.82,
+   "rendite": -0.0053,
+   "realisiert": 10000,
+   "trades": 0,
+   "gewinner": 0,
+   "R": 0,
+   "offen": [
+    {
+     "sym": "TRXUSDT",
+     "side": -1,
+     "e": 0.2552,
+     "sl": 0.26688368
+    },
+    {
+     "sym": "BCHUSDT",
+     "side": -1,
+     "e": 158.7,
+     "sl": 183.54643696
+    }
+   ],
+   "notAus": false,
+   "rueckgangTageswert": 0.0053,
+   "auswahl": "2026-12"
+  }
+ }
+}

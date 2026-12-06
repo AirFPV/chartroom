@@ -1,0 +1,57 @@
+{
+ "at": "2026-12-06T12:21:08.417Z",
+ "fg": 8,
+ "versions": {
+  "legacy-1.0": {
+   "name": "Bisheriger Bot (eingefroren)",
+   "start": "2026-12-05T23:50:29.064Z",
+   "konto": 10000,
+   "rendite": 0,
+   "realisiert": 10000,
+   "trades": 0,
+   "gewinner": 0,
+   "R": 0,
+   "offen": [],
+   "notAus": false,
+   "rueckgang": 0
+  },
+  "v2-1.0": {
+   "name": "v2 Trendfolge (eingefroren)",
+   "start": "2026-12-05T23:50:29.064Z",
+   "konto": 9910.57,
+   "rendite": -0.0089,
+   "realisiert": 10000,
+   "trades": 0,
+   "gewinner": 0,
+   "R": 0,
+   "offen": [
+    {
+     "sym": "ETHUSDT",
+     "side": -1,
+     "e": 1327.66,
+     "sl": 1503.44599994
+    },
+    {
+     "sym": "SOLUSDT",
+     "side": -1,
+     "e": 56.43,
+     "sl": 64.57404703
+    },
+    {
+     "sym": "XRPUSDT",
+     "side": -1,
+     "e": 0.7354,
+     "sl": 0.83509374
+    },
+    {
+     "sym": "ALGOUSDT",
+     "side": 1,
+     "e": 0.1298,
+     "sl": 0.11401668
+    }
+   ],
+   "notAus": false,
+   "rueckgang": 0
+  }
+ }
+}
