@@ -1,0 +1,28 @@
+{
+ "version": "k1-0",
+ "name": "Labor-Kandidat k1-0 (Trend Trail 3 + Relative Stärke, je 50 %)",
+ "frozen": "2026-12-06",
+ "register": "bot/lab/REGISTER.md, R2 H5 (Commit 358df17), Wahl nach R3-Regel",
+ "fee": 0.001,
+ "slip": 0.0005,
+ "badBase": "(USD|^EUR|^GBP|^AUD|^TRY|^BRL|^RUB|^BIDR|^IDRT|^BVND|^NGN|^UAH|^ZAR|^PAXG|^XAUT|^WBTC|^WBETH|^BETH|BULL$|BEAR$|^(BTC|ETH|BNB|XRP|ADA|DOT|LINK|LTC|EOS|TRX|XLM|XTZ|YFI|FIL|SXP|UNI|AAVE|SUSHI|1INCH|BCH)(UP|DOWN)$)",
+ "T": {
+  "risk": 0.005,
+  "SL": 1.5,
+  "beAt": 2,
+  "trail": 3,
+  "maxh": 60,
+  "maxOpen": 5,
+  "maxSide": 3,
+  "maxHeat": 0.06,
+  "maxPos": 0.35
+ },
+ "RS": {
+  "risk": 0.005,
+  "lb": 30,
+  "K": 5,
+  "SL": 3,
+  "maxPos": 0.35,
+  "maxHeat": 0.06
+ }
+}

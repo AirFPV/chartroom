@@ -5,7 +5,7 @@ on:
     - cron: '*/5 * * * *'
   workflow_dispatch:
   push:
-    paths: ['bot/news.mjs', 'bot/run.mjs', 'bot/tick.txt', 'bot/paper.mjs', 'bot/paper-research.mjs', 'bot/paper-report.mjs', 'bot/paper-costs.json']
+    paths: ['bot/news.mjs', 'bot/run.mjs', 'bot/tick.txt', 'bot/paper.mjs', 'bot/paper-research.mjs', 'bot/paper-report.mjs', 'bot/paper-costs.json', 'bot/paper-lab.mjs']
 permissions:
   contents: write
 concurrency:
@@ -32,6 +32,9 @@ jobs:
       - name: Forschungsversion r1-0 (Paper, getrennt)
         continue-on-error: true
         run: node bot/paper-research.mjs
+      - name: Labor-Kandidat k1-0 (Paper, getrennt)
+        continue-on-error: true
+        run: node bot/paper-lab.mjs
       - name: Auswertung der Paper-Protokolle (nur lesen)
         continue-on-error: true
         run: node bot/paper-report.mjs

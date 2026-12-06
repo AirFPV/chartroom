@@ -80,3 +80,29 @@ Referenzen: H6* (Trail 3, Aufstocken max 2), H5* (Mischung 50/50).
 
 Bewertung wie R2; „vielversprechend“ nur, wenn besser als die bessere der beiden Referenzen.
 Danach Kandidatenwahl: höchste CAGR bei 25 % Rückgang unter den vielversprechenden Varianten, mit Walk-Forward-Calmar ≥ Referenzen. Keine weiteren Runden auf denselben Daten.
+
+### R3 – Ergebnis (Lauf 6.12.2026, `lab/r3.txt`)
+
+| Variante | CAGR | max. Rückgang | Sharpe | Walk-Forward 2021–26 | bei 25 % Rückgang | Urteil |
+|---|---|---|---|---|---|---|
+| H6* Aufstocken (Referenz) | +11.6 % | 16.3 % | 0.97 | +8.1 % / 16.3 % | 17.7 % | – |
+| H5* Mischung 50/50 (Referenz) | +8.4 % | 10.8 % | 1.20 | +4.2 % / 10.8 % | 20.7 % (Näherung) | – |
+| H7 Aufstocken/RS 50/50 | +10.1 % | 12.2 % | 1.23 | +6.6 % / 13.8 % | 21.9 % (Näherung) | nicht vielversprechend (WF-Calmar 0.48 < 0.50) |
+| H8 Phase 1.5/0.5 | +14.1 % | 26.0 % | 0.93 | +11.1 % / 26.0 % | 13.4 % | nicht vielversprechend (höheres Risiko, nicht besser je Risiko) |
+| H8 Phase 1/0 | +7.7 % | 18.4 % | 0.77 | – | – | nicht vielversprechend |
+
+Varianten in R3: 4 → Zählung 94. Keine weiteren Runden auf diesen Daten.
+
+## Kandidatenwahl (Regel aus R3)
+
+Vielversprechend waren H2 (R1), H5 und H6 (R2). Höchste CAGR bei 25 % Rückgang: **H5 Mischung Trend (Trail 3) / Relative Stärke 50/50** (≈ 20.7 %, Näherung über Skalierung der Tagesrenditen).
+H6 (Aufstocken) hatte die bessere Walk-Forward-Rendite (+7.8 % gegen +4.8 %), aber die Regel entscheidet über CAGR bei 25 % Rückgang. H7 lag knapp unter der Regel und wurde nicht gewählt.
+
+Eingefroren als **k1-0** (`bot/lab/paper/k1-0/`, Prüfsummen, eigener Runner `bot/paper-lab.mjs`), ohne Fehler F1, Paper-Start 6.12.2026.
+Risiko im Paper-Betrieb: 0.5 % je Trade (wie getestet). Eine höhere Rendite durch höheres Risiko wird nur gerechnet, nicht gehandelt.
+
+## Stand zum 70-%-Ziel
+
+- **A (Entwicklungsdaten):** nicht erreicht. Bestes Ergebnis bei 25 % Rückgang ≈ 22 % CAGR (H7, Näherung); 70 % gäbe es nur mit Rückgängen weit über 25 % (H1 mit 3 % Risiko: 34 % CAGR bei 74 % Rückgang).
+- **B (unbenutzte historische Daten):** nicht prüfbar – es gibt keine unbenutzten historischen Daten mehr.
+- **C (prospektiver Paper-Betrieb):** läuft seit 6.12.2026 (k1-0 neben legacy-1.0, v2-1.0, r1-0). Erste Auswertung frühestens 6.12.2027 oder nach 100 Trades je Bot.

@@ -2,7 +2,7 @@
 // - Gesamt-Rückgang immer vom ursprünglichen Höchststand seit Start (ein Neustart nach dem Not-Aus setzt ihn NICHT zurück).
 // - Längste Verlustphase, Marktexposition, Ergebnis vor und nach laufenden Kosten (bot/paper-costs.json).
 import fs from 'fs';
-const BOTS = { 'legacy-1.0': 'state/paper/legacy-1.0/log.jsonl', 'v2-1.0': 'state/paper/v2-1.0/log.jsonl', 'r1-0': 'state/paper-research/r1-0/log.jsonl' };
+const BOTS = { 'legacy-1.0': 'state/paper/legacy-1.0/log.jsonl', 'v2-1.0': 'state/paper/v2-1.0/log.jsonl', 'r1-0': 'state/paper-research/r1-0/log.jsonl', 'k1-0': 'state/paper-lab/k1-0/log.jsonl' };
 const COST = JSON.parse(fs.readFileSync(new URL('./paper-costs.json', import.meta.url)));
 const out = { at: new Date().toISOString(), costs: COST, bots: {} };
 for (const [v, f] of Object.entries(BOTS)) {

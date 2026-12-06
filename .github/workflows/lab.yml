@@ -2,7 +2,7 @@ name: Forschungslabor
 # Runde laut bot/lab/ROUND → Ergebnisse im Branch lab-result (out/lab/). Kursdaten werden zwischengespeichert.
 on:
   push:
-    paths: ['bot/lab/**', '.github/workflows/lab.yml']
+    paths: ['bot/lab/**', '!bot/lab/paper/**', '!bot/lab/*.md']
   workflow_dispatch:
 permissions:
   contents: write
