@@ -1,0 +1,20 @@
+{
+ "registered": "2026-12-06T00:50Z, vor jedem Testlauf dieser Änderungen",
+ "context": "Diagnose (Lauf vom 6.12.2026, research_diag): Shorts tragen nichts Verlässliches bei (U40 +13.7 R, PIT −1.4 R, IND −5.1 R; Funding-Kosten klein). Der 15-%-Not-Aus legt v2 auf PIT ab 2023 und auf IND ab 2022 dauerhaft still. Die Basis-Ergebnisse auf IND waren bei der Festlegung bekannt, die der Änderungen nicht.",
+ "budget": "gleich für alle: 0.5 % Risiko je Trade, max. 5 Positionen, 3 je Richtung, Gesamtrisiko 6 %, Position ≤ 35 %, Investition ≤ 100 %, Kosten 0.1 % Gebühr + 0.05 % Slippage je Seite, Funding für Shorts, Shorts nur mit Perpetual",
+ "base": "B = v2 wie eingefroren (Not-Aus 15 % auf realisiertem Konto, ohne Wiederanlauf)",
+ "changes": [
+  { "id": "C1", "ref": "B", "name": "Not-Aus auf Tageswert inkl. offener Positionen, 30 Tage Pause, danach Neustart", "mtmHalt": true, "cfg": { "ddStop": 0 } },
+  { "id": "C2", "ref": "C1", "name": "C1 + nur Long", "mtmHalt": true, "longOnly": true, "cfg": { "ddStop": 0 } },
+  { "id": "C3", "ref": "C1", "name": "C1 + Richtung nach Bitcoin-Trend (Long nur über, Short nur unter BTC-MA200)", "mtmHalt": true, "filter": "btcRegime", "cfg": { "ddStop": 0 } }
+ ],
+ "rule": {
+  "measure": "IND (historisch korrekte Top-40 nach 90-Tage-Volumen ohne die 40 Entwicklungs-Coins), 1.1.2019–5.12.2026, CAGR nach Kosten und Funding",
+  "pMin": 0.9, "pDesc": "Anteil der Bootstrap-Stichproben (Monatsrenditen, 3-Monats-Blöcke, 10'000) mit Vorteil gegenüber der Referenz ≥ 90 %",
+  "maxDDWorse": 0.03, "ddDesc": "max. Rückgang höchstens 3 Prozentpunkte schlechter als die Referenz",
+  "stress": "bei 0.25 % Kosten je Seite bleibt der mittlere Vorteil > 0",
+  "pitTolerance": 0.01, "pitDesc": "auf PIT nicht mehr als 1 Prozentpunkt CAGR schlechter als die Referenz",
+  "chain": "C1 wird gegen B geprüft; C2 und C3 gegen C1. Fällt C1 durch, bleibt B. Besteht C1: von C2/C3 wird die mit höherer IND-CAGR genommen, wenn sie besteht, sonst C1.",
+  "noTarget": "Keine Zielrendite. Gewählt wird nur nach dieser Regel."
+ }
+}
