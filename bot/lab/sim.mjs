@@ -49,12 +49,19 @@ export function simulate(cfgIn) {
       const e = B[k + 1].o, dist = Math.abs(e - p.sl) / e + 2 * FEE, f = cfg.risk * cfg.pyramid.frac * mult(b.t), c = caps(null); let size = f / dist;
       const lim = Math.min(cfg.maxPos - p.units.reduce((a, u) => a + u.size, 0), Math.max(0, cfg.maxGross - c.gross)); if (size > lim) size = Math.max(0, lim);
       const addRisk = size * dist; if (size >= .01 && c.heat + addRisk <= cfg.maxHeat + 1e-9) { p.units.push({ e, size }); p.risk += addRisk; p.lastAdd = e; stat.adds++ } } };
-  let mon = '', act = [];
+  let mon = '', act = [], lastReb = 0;
   for (const t of DAYS) { const m = iso(t).slice(0, 7); if (m !== mon) { mon = m; act = U[m] || [] }
     // Delisting / Datenende
     for (const [s, p] of [...pos]) { const B = DATA[s]; if (B[B.length - 1].t < t) close(s, p, B[B.length - 1].c, B[B.length - 1].t, 'Delisting') }
     const cands = [];
-    const syms = [...new Set([...act, ...pos.keys()])];
+    if (cfg.rs) { // Relative Stärke: wöchentlich Top-K nach lb-Tage-Rendite, nur Long, optional nur bei BTC über MA200
+      for (const [s, p] of [...pos]) { const j = IDX[s].get(t); if (j == null) continue; const B = DATA[s]; if (B[j].t > p.t) { p.held++; const b = B[j]; if (b.l <= p.sl) { close(s, p, b.o < p.sl ? b.o : p.sl, b.t, 'Stopp'); continue } if (cfg.rs.trail) { const ns = b.h - cfg.rs.trail * p.atr; if (ns > p.sl) { p.sl = ns; p.tr = true } } } }
+      if (t - lastReb >= 7 * 864e5) { lastReb = t; const up = btcUp(t), sc = [];
+        for (const s of act) { const j = IDX[s].get(t); if (j == null || j < 260) continue; const B = DATA[s]; const r = B[j].c / B[j - cfg.rs.lb].c - 1; if (r > 0 && RF[s].atr[j]) sc.push([s, r, j]) }
+        sc.sort((a, b) => b[1] - a[1]); const keepSet = new Set(sc.slice(0, cfg.rs.K * 2).map(x => x[0])), target = (cfg.rs.regime && up === false) ? [] : sc.slice(0, cfg.rs.K);
+        for (const [s, p] of [...pos]) { if (!keepSet.has(s) || (cfg.rs.regime && up === false)) { const j = IDX[s].get(t), B = DATA[s]; if (j != null) close(s, p, (B[j + 1] || B[j]).o, t, 'Umschichtung') } }
+        for (const [s, , j] of target) if (!pos.has(s)) tryOpen(s, { dir: 1, atr: RF[s].atr[j] }, DATA[s], j, t, caps(s), act.indexOf(s)) } }
+    const syms = cfg.rs ? [] : [...new Set([...act, ...pos.keys()])];
     for (const s of syms) { const j = IDX[s].get(t); if (j == null) continue; const B = DATA[s]; if (j < 260 && !pos.has(s)) continue;
       let from = j; if (cfg.catchup) { const w0 = Math.max(0, j - 319) + 60, lb = lastBar[s]; const st = lb == null ? j : Math.max(w0, IDX[s].get(lb) != null ? IDX[s].get(lb) + 1 : w0); from = Math.min(j, st) }
       const ctx = caps(s);
