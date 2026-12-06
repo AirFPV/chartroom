@@ -37,3 +37,26 @@ Bewertung (für alle gleich):
 3. Kosten-Stress 0.25 % je Seite; Abhängigkeit von den besten 20 Trades; Jahre einzeln.
 4. Mehrfachtest-Abschlag: Deflated Sharpe Ratio mit N = 70 + Zahl der Labor-Varianten.
 5. „Vielversprechend“ nur, wenn Walk-Forward-Calmar über B0 liegt UND CAGR bei 25 % Rückgang über B0 liegt UND der Vorteil den Kosten-Stress übersteht. Ein Nachweis künftiger Überlegenheit ist damit nicht verbunden (Entwicklungsdaten).
+
+### R1 – Ergebnis (Lauf 6.12.2026, Branch lab-result, `lab/r1.txt`)
+
+| Variante | CAGR | max. Rückgang | Sharpe | Walk-Forward 2021–26 | CAGR bei 25 % Rückgang | ohne beste 20 Trades | Urteil |
+|---|---|---|---|---|---|---|---|
+| B0 Basis | +5.8 % | 15.6 % | 0.68 | +3.5 % / 15.6 % | 10.7 % | – | Referenz |
+| r1-0-Regeln (korrigiert) | +4.8 % | 21.3 % | 0.58 | – | – | – | schlechter als B0 |
+| H1 Long, 10 Pos. (WF-Wahl) | +11.0 % | 24.7 % | 0.78 | +3.6 % / 26.3 % | 11.2 % | +44 R | nicht vielversprechend |
+| H2 Trail 3, max 60 (WF-Wahl) | +8.2 % | 13.1 % | 0.90 | +4.7 % / 14.1 % | 15.6 % | −11 R | vielversprechend (nach Regel) |
+| H3 RS 30 Tage (WF-Wahl) | +8.2 % | 10.4 % | 1.00 | +1.7 % / 10.4 % | 18.8 % | −26 R | nicht vielversprechend (WF schwach, 2020 trägt alles) |
+| Bitcoin halten | +35.8 % | 76.6 % | 0.81 | – | – | – | Referenz |
+
+Getestete Varianten in R1: 14 → Zählung 84.
+
+## R2 – drei Hypothesen (festgelegt 6.12.2026 vor dem Lauf)
+
+Referenzen: B0 und H2* (Trail 3, max 60 Tage).
+- **H4 Kapazität + Halten**: H2* nur Long, max. Positionen ∈ {5, 10} (je Richtung gleich, Gesamtrisiko Positionen × 1.2 %).
+- **H5 Zwei Ertragsquellen mischen**: tägliche Mischung der Kontoverläufe H2* und H3 (RS 30 Tage), Gewichte Trend/RS ∈ {50/50, 70/30}; jede Teilstrategie mit eigenem halben bzw. anteiligen Kapital. Gleiches Risiko über Skalierung der Tagesrenditen (Näherung).
+- **H6 Aufstocken**: H2* plus Zusatzeinheit je weiterem 1 ATR Gewinn, je 50 % des Grundrisikos, max. Zusatzeinheiten ∈ {1, 2}, Gesamtrisiko-Grenze gilt.
+
+Bewertung wie R1 (Walk-Forward je Hypothese, CAGR bei 25 % Rückgang, Kosten-Stress 0.25 %, beste 20 Trades, DSR mit N = 84 + R2-Varianten).
+„Vielversprechend“ zusätzlich nur, wenn besser als H2* (nicht nur als B0).
