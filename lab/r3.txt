@@ -1,0 +1,34 @@
+Kandidaten (USDT-Spot, je im Archiv, ohne Stablecoins/Hebel-Token): 689
+Mit ≥ 300 Tageskerzen: 558 (API 0, Archiv 0)
+Strukturbrüche getrennt: keine
+Davon vor dem 5.11.2026 delistet/eingestellt: 189
+PIT-Auswahl: Anteil U40-Coins je Jahr (Ø von 40): 2019 9.2 · 2020 14.5 · 2021 20.2 · 2022 25.7 · 2023 21.7 · 2024 25.5 · 2025 26.2 · 2026 23.2
+PIT: 221 verschiedene Coins, davon später delistet 53
+IND: 323 verschiedene Coins, davon später delistet 100
+Funding-Daten für 325 von 363 benutzten Coins
+H6* Aufstocken                     CAGR  11.6 % · DD 16.3 % · Calmar 0.71 · Sharpe 0.97 · Trades 586 · Ø 0.315 R · Ø brutto 13.5 % · Zusatzeinheiten 390
+H3* RS 30                          CAGR   8.2 % · DD 10.4 % · Calmar 0.78 · Sharpe 1.00 · Trades 218 · Ø 0.606 R · Ø brutto 4.7 %
+H2* Trail 3                        CAGR   8.2 % · DD 13.1 % · Calmar 0.63 · Sharpe 0.90 · Trades 586 · Ø 0.224 R · Ø brutto 10.8 %
+H5* Mischung 50/50                 CAGR   8.4 % · DD 10.8 % · Calmar 0.77 · Sharpe 1.20 · Trades 804 · Ø 0.328 R
+
+== H7 ==
+H7 Aufstocken 50 / RS 50           CAGR  10.1 % · DD 12.2 % · Calmar 0.83 · Sharpe 1.23 · Trades 804 · Ø 0.394 R
+H7 Aufstocken 70 / RS 30           CAGR  10.8 % · DD 13.7 % · Calmar 0.78 · Sharpe 1.14 · Trades 804 · Ø 0.394 R
+
+== H8 ==
+H8 Phase 1.5 / 0.5                 CAGR  14.1 % · DD 26.0 % · Calmar 0.54 · Sharpe 0.93 · Trades 556 · Ø 0.332 R · Ø brutto 14.9 % · Zusatzeinheiten 373
+H8 Phase 1 / 0                     CAGR   7.7 % · DD 18.4 % · Calmar 0.42 · Sharpe 0.77 · Trades 445 · Ø 0.282 R · Ø brutto 8.7 % · Zusatzeinheiten 287
+
+== Bewertung (Walk-Forward 2021–2026, 25 % Rückgang, Stress, N = 94) ==
+H6* Aufstocken 2021–26             CAGR   8.1 % · DD 16.3 % · Calmar 0.50 · Sharpe 0.71 · Trades 462 · Ø 0.236 R · bei 25 % Rückgang: 17.7 % (Risiko skaliert) / 18.3 % (Renditen skaliert ×1.59)
+H5* Mischung 50/50 2021–26         CAGR   4.2 % · DD 10.8 % · Calmar 0.39 · Sharpe 0.73 · Trades 613 · Ø 0.195 R · bei 25 % Rückgang: – (Risiko skaliert) / 20.7 % (Renditen skaliert ×2.45)
+H7: WF-Wahlen 2021 Aufstocken 70 / RS 30 · 2022 Aufstocken 50 / RS 50 · 2023 Aufstocken 50 / RS 50 · 2024 Aufstocken 50 / RS 50 · 2025 Aufstocken 50 / RS 50 · 2026 Aufstocken 50 / RS 50
+   Walk-Forward 2021–2026             CAGR   6.6 % · DD 13.8 % · Calmar 0.48 · Sharpe 0.85
+   zuletzt gewählt: H7 Aufstocken 50 / RS 50 · bei 25 % Rückgang  / 21.9 % (Renditen ×2.14) · Kosten 0.25 %: 9.5 % / 13.1 % (H2*: 7.9 % / 11.6 %) · ohne beste 20: 47.0 R · DSR 99.8 % → nicht vielversprechend
+   Jahre: 2019 2.4 % · 2020 49.6 % · 2021 15.8 % · 2022 2.6 % · 2023 7.4 % · 2024 4.3 % · 2025 -4.1 % · 2026 9.5 %
+H8: WF-Wahlen 2021 Phase 1.5 / 0.5 · 2022 Phase 1.5 / 0.5 · 2023 Phase 1.5 / 0.5 · 2024 Phase 1.5 / 0.5 · 2025 Phase 1.5 / 0.5 · 2026 Phase 1.5 / 0.5
+   Walk-Forward 2021–2026             CAGR  11.1 % · DD 26.0 % · Calmar 0.43 · Sharpe 0.76
+   zuletzt gewählt: H8 Phase 1.5 / 0.5 · bei 25 % Rückgang 13.4 % (Risiko 0.5 %) / 13.6 % (Renditen ×0.96) · Kosten 0.25 %: 12.8 % / 27.2 % (H2*: 7.9 % / 11.6 %) · ohne beste 20: -29.6 R · DSR 97.8 % → nicht vielversprechend
+   Jahre: 2019 5.4 % · 2020 44.4 % · 2021 40.3 % · 2022 -0.6 % · 2023 18.4 % · 2024 0.2 % · 2025 -3.9 % · 2026 18.0 %
+
+Laufzeit 5 s

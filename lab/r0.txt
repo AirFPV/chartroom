@@ -1,0 +1,79 @@
+Kandidaten (USDT-Spot, je im Archiv, ohne Stablecoins/Hebel-Token): 689
+Mit ≥ 300 Tageskerzen: 553 (API 553, Archiv 0)
+Strukturbrüche getrennt: BNX 2023-02-22, COCOS 2021-01-23, DREP 2021-04-02, LUNA 2022-05-12/2022-05-31, QUICK 2023-07-21, SUN 2021-06-18
+Davon vor dem 5.11.2026 delistet/eingestellt: 189
+PIT-Auswahl: Anteil U40-Coins je Jahr (Ø von 40): 2019 9.2 · 2020 14.5 · 2021 20.2 · 2022 25.7 · 2023 21.7 · 2024 25.5 · 2025 26.2 · 2026 23.2
+PIT: 221 verschiedene Coins, davon später delistet 53
+IND: 323 verschiedene Coins, davon später delistet 100
+Funding-Daten für 325 von 363 benutzten Coins
+== Abgleich mit Engine-Ergebnissen (Diagnose 6.12.: U40 +8.0 %/8.3 %, PIT A +6.3/17.0, B +10.3/22.5, C +11.1/17.9) ==
+U40-C-engine               CAGR   7.9 % · DD  9.0 % · Sharpe 0.90 · Trades 624 · Ø 0.199 R · investiert 77.6 % · Ø brutto 9.6 % · Nachhol-Einstiege 0
+PIT-A-engine               CAGR   5.9 % · DD 17.1 % · Sharpe 0.77 · Trades 539 · Ø 0.177 R · investiert 42.9 % · Ø brutto 4.7 % · Nachhol-Einstiege 178
+PIT-B-engine               CAGR   9.1 % · DD 18.1 % · Sharpe 0.86 · Trades 1074 · Ø 0.136 R · investiert 80.9 % · Ø brutto 9.7 % · Nachhol-Einstiege 426
+PIT-C-engine               CAGR   8.9 % · DD 22.5 % · Sharpe 0.83 · Trades 1116 · Ø 0.128 R · investiert 81.5 % · Ø brutto 10.0 % · Nachhol-Einstiege 448
+U40-C                      CAGR   7.9 % · DD  9.0 % · Sharpe 0.90 · Trades 624 · Ø 0.199 R · investiert 77.6 % · Ø brutto 9.6 % · Nachhol-Einstiege 0
+PIT-A                      CAGR   4.1 % · DD 15.8 % · Sharpe 0.61 · Trades 385 · Ø 0.171 R · investiert 44.8 % · Ø brutto 5.2 % · Nachhol-Einstiege 0
+PIT-B (r1-0-Regeln)        CAGR   4.8 % · DD 21.3 % · Sharpe 0.58 · Trades 667 · Ø 0.118 R · investiert 80.9 % · Ø brutto 9.8 % · Nachhol-Einstiege 0
+PIT-C (ohne Not-Aus)       CAGR   5.8 % · DD 15.6 % · Sharpe 0.68 · Trades 676 · Ø 0.139 R · investiert 81.5 % · Ø brutto 10.0 % · Nachhol-Einstiege 0
+
+== Ertragsquellen: Basis PIT ohne Not-Aus, korrigiert (676 Trades) ==
+
+Richtung:
+  Long                   n  504 · Ø 0.154 R [0.004; 0.305] · Summe 77.8 R · Treffer 42 %
+  Short                  n  172 · Ø 0.094 R [-0.127; 0.316] · Summe 16.2 R · Treffer 44 %
+
+Richtung × BTC-Phase (BTC über MA200 beim Signal):
+  Long / BTC unter       n  101 · Ø 0.127 R [-0.172; 0.425] · Summe 12.8 R · Treffer 48 %
+  Long / BTC über        n  403 · Ø 0.161 R [-0.012; 0.334] · Summe 65 R · Treffer 41 %
+  Short / BTC unter      n   97 · Ø 0.071 R [-0.219; 0.362] · Summe 6.9 R · Treffer 44 %
+  Short / BTC über       n   75 · Ø 0.123 R [-0.221; 0.467] · Summe 9.2 R · Treffer 44 %
+
+Liquidität (Rang in der Monatsauswahl):
+  Rang 11–20             n  159 · Ø -0.109 R [-0.329; 0.11] · Summe -17.4 R · Treffer 36 %
+  Rang 1–10              n  272 · Ø 0.181 R [-0.019; 0.381] · Summe 49.2 R · Treffer 44 %
+  Rang 21–40             n  245 · Ø 0.254 R [0.031; 0.476] · Summe 62.1 R · Treffer 46 %
+
+Coin-Gruppe:
+  Entwicklungs-Coin (U40), später delistet n    2 · Ø 2.410 R [-0.643; 5.463] · Summe 4.8 R · Treffer 100 %
+  Entwicklungs-Coin (U40) n  439 · Ø 0.181 R [0.021; 0.341] · Summe 79.4 R · Treffer 44 %
+  andere, später delistet n   73 · Ø 0.182 R [-0.214; 0.579] · Summe 13.3 R · Treffer 47 %
+  andere                 n  162 · Ø -0.022 R [-0.25; 0.206] · Summe -3.6 R · Treffer 38 %
+
+Ausstieg:
+  Ende                   n    3 · Ø 3.765 R [3.447; 4.082] · Summe 11.3 R · Treffer 100 %
+  Nachgezogener Stopp    n  281 · Ø 1.557 R [1.371; 1.743] · Summe 437.4 R · Treffer 98 %
+  Stopp (Einstand)       n    3 · Ø -0.008 R [-0.013; -0.003] · Summe 0 R · Treffer 0 %
+  Stopp                  n  376 · Ø -1.012 R [-1.015; -1.009] · Summe -380.4 R · Treffer 0 %
+  Zeit                   n   13 · Ø 1.974 R [1.36; 2.589] · Summe 25.7 R · Treffer 100 %
+
+Haltedauer:
+  11–30 Tage             n  111 · Ø 0.720 R [0.386; 1.055] · Summe 79.9 R · Treffer 60 %
+  1–3 Tage               n  234 · Ø -0.393 R [-0.548; -0.238] · Summe -91.9 R · Treffer 27 %
+  31–59 Tage             n   28 · Ø 1.040 R [0.368; 1.711] · Summe 29.1 R · Treffer 71 %
+  4–10 Tage              n  289 · Ø 0.180 R [-0.023; 0.384] · Summe 52.1 R · Treffer 44 %
+  60 Tage (Zeit)         n   14 · Ø 1.766 R [1.065; 2.466] · Summe 24.7 R · Treffer 93 %
+
+Jahr:
+  2019                   n   32 · Ø 0.380 R [-0.311; 1.07] · Summe 12.1 R · Treffer 44 %
+  2020                   n  110 · Ø 0.338 R [0.04; 0.636] · Summe 37.1 R · Treffer 53 %
+  2021                   n  120 · Ø 0.319 R [-0.024; 0.662] · Summe 38.3 R · Treffer 44 %
+  2022                   n   55 · Ø -0.052 R [-0.393; 0.288] · Summe -2.9 R · Treffer 45 %
+  2023                   n  104 · Ø -0.076 R [-0.362; 0.21] · Summe -7.9 R · Treffer 38 %
+  2024                   n   94 · Ø 0.011 R [-0.347; 0.37] · Summe 1.1 R · Treffer 37 %
+  2025                   n   75 · Ø -0.021 R [-0.333; 0.292] · Summe -1.6 R · Treffer 41 %
+  2026                   n   86 · Ø 0.205 R [-0.164; 0.575] · Summe 17.7 R · Treffer 41 %
+
+Grosse Gewinner: Summe 94.0 R · ohne beste 10: 26.1 · ohne beste 20: -19.5 · ohne beste 40: -95.4 · beste 1 % der Trades = 54.7 % der Summe, beste 5 % = 178.7 %
+Verlustserien: längste Serie 15 Verlusttrades in Folge · grösster Rückgang in R-Summe 32.7 R
+
+Verpasste Signale (virtuell, einzeln gerechnet):
+  Richtung / Long          n  1524 · Ø 0.172 R [0.089; 0.254]
+  Richtung / Short         n  1397 · Ø -0.154 R [-0.215; -0.094]
+  Positionen / Short       n    11 · Ø 0.366 R [-0.269; 1.002]
+  Investition / Short      n    54 · Ø -0.484 R [-0.706; -0.262]
+  Positionen / Long        n    25 · Ø 0.571 R [-0.261; 1.403]
+  zum Vergleich ausgeführte Trades: n 676 · Ø 0.139 R
+
+Jahre Basis: 2019 6.1 % · 2020 20.2 % · 2021 19.9 % · 2022 0.9 % · 2023 -6.6 % · 2024 0.5 % · 2025 0.3 % · 2026 7.3 %
+
+Laufzeit 196 s

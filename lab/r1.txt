@@ -1,0 +1,50 @@
+Kandidaten (USDT-Spot, je im Archiv, ohne Stablecoins/Hebel-Token): 689
+Mit ≥ 300 Tageskerzen: 558 (API 0, Archiv 0)
+Strukturbrüche getrennt: keine
+Davon vor dem 5.11.2026 delistet/eingestellt: 189
+PIT-Auswahl: Anteil U40-Coins je Jahr (Ø von 40): 2019 9.2 · 2020 14.5 · 2021 20.2 · 2022 25.7 · 2023 21.7 · 2024 25.5 · 2025 26.2 · 2026 23.2
+PIT: 221 verschiedene Coins, davon später delistet 53
+IND: 323 verschiedene Coins, davon später delistet 100
+Funding-Daten für 325 von 363 benutzten Coins
+Bitcoin halten                 CAGR  35.8 % · DD 76.6 % · Calmar 0.47 · Sharpe 0.81
+Bitcoin über MA200             CAGR  33.6 % · DD 64.3 % · Calmar 0.52 · Sharpe 0.87
+B0 Basis                       CAGR   5.8 % · DD 15.6 % · Calmar 0.37 · Sharpe 0.68 · Trades 676 · Ø 0.139 R · investiert 81.5 % · Ø brutto 10.0 %
+r1-0-Regeln                    CAGR   4.8 % · DD 21.3 % · Calmar 0.22 · Sharpe 0.58 · Trades 667 · Ø 0.118 R · investiert 80.9 % · Ø brutto 9.8 %
+
+== H1 ==
+H1 Long, 5 Pos.                CAGR   8.6 % · DD 21.4 % · Calmar 0.40 · Sharpe 0.85 · Trades 709 · Ø 0.191 R · investiert 52.5 % · Ø brutto 8.2 %
+H1 Long, 10 Pos.               CAGR  11.0 % · DD 24.7 % · Calmar 0.44 · Sharpe 0.78 · Trades 1022 · Ø 0.169 R · investiert 52.8 % · Ø brutto 10.9 %
+H1 Long, 15 Pos.               CAGR  12.1 % · DD 30.9 % · Calmar 0.39 · Sharpe 0.75 · Trades 1174 · Ø 0.160 R · investiert 52.7 % · Ø brutto 11.9 %
+
+== H2 ==
+H2 Trail 2, max 60 T.          CAGR   5.8 % · DD 15.6 % · Calmar 0.37 · Sharpe 0.68 · Trades 676 · Ø 0.139 R · investiert 81.5 % · Ø brutto 10.0 %
+H2 Trail 2, max 180 T.         CAGR   5.2 % · DD 16.0 % · Calmar 0.32 · Sharpe 0.63 · Trades 664 · Ø 0.129 R · investiert 81.7 % · Ø brutto 10.1 %
+H2 Trail 3, max 60 T.          CAGR   8.2 % · DD 13.1 % · Calmar 0.63 · Sharpe 0.90 · Trades 586 · Ø 0.224 R · investiert 83.5 % · Ø brutto 10.8 %
+H2 Trail 3, max 180 T.         CAGR   8.0 % · DD 12.9 % · Calmar 0.61 · Sharpe 0.88 · Trades 566 · Ø 0.224 R · investiert 86.2 % · Ø brutto 11.0 %
+H2 Trail 4, max 60 T.          CAGR   7.6 % · DD 14.4 % · Calmar 0.53 · Sharpe 0.82 · Trades 534 · Ø 0.229 R · investiert 85.6 % · Ø brutto 11.5 %
+H2 Trail 4, max 180 T.         CAGR   7.5 % · DD 15.1 % · Calmar 0.50 · Sharpe 0.82 · Trades 504 · Ø 0.239 R · investiert 86.7 % · Ø brutto 11.9 %
+
+== H3 ==
+H3 RS 30 T.                    CAGR   8.2 % · DD 10.4 % · Calmar 0.78 · Sharpe 1.00 · Trades 218 · Ø 0.606 R · investiert 50.5 % · Ø brutto 4.7 %
+H3 RS 60 T.                    CAGR   7.5 % · DD 10.1 % · Calmar 0.74 · Sharpe 0.93 · Trades 158 · Ø 0.768 R · investiert 48.5 % · Ø brutto 4.5 %
+H3 RS 90 T.                    CAGR   1.8 % · DD 12.7 % · Calmar 0.14 · Sharpe 0.34 · Trades 139 · Ø 0.216 R · investiert 48.0 % · Ø brutto 3.9 %
+
+== Bewertung (Walk-Forward 2021–2026, gleiches Risiko, Stress, Mehrfachtest N = 84) ==
+B0 Basis 2021–2026             CAGR   3.5 % · DD 15.6 % · Calmar 0.22 · Sharpe 0.44 · Trades 534 · Ø 0.084 R · CAGR bei 25 % Rückgang 10.7 % (Risiko 0.9 %)
+H1: Walk-Forward-Wahlen 2021 Long, 5 Pos. · 2022 Long, 10 Pos. · 2023 Long, 10 Pos. · 2024 Long, 10 Pos. · 2025 Long, 10 Pos. · 2026 Long, 10 Pos.
+   Walk-Forward 2021–2026         CAGR   3.6 % · DD 26.3 % · Calmar 0.14 · Sharpe 0.34
+   zuletzt gewählt: H1 Long, 10 Pos. · CAGR bei 25 % Rückgang 11.2 % (Risiko je Trade 0.5 %) · Risiko-Stufen 0.3 %→4.6 %/10.7 % 0.5 %→11.0 %/24.7 % 1.0 %→21.5 %/40.4 % 1.5 %→35.5 %/48.7 % 2.0 %→38.4 %/55.2 % 3.0 %→33.9 %/73.7 %
+   Kosten 0.25 %: 9.5 % / 26.2 % (B0: 4.9 % / 18.4 %) · Summe 172.2 R, ohne beste 20: 44.2 R · DSR 91.8 % (Schwelle Sharpe 0.29) → nicht vielversprechend
+   Jahre: 2019 2.4 % · 2020 46.6 % · 2021 68.7 % · 2022 -8.1 % · 2023 9.2 % · 2024 -5.0 % · 2025 -8.9 % · 2026 3.8 %
+H2: Walk-Forward-Wahlen 2021 Trail 3, max 60 T. · 2022 Trail 4, max 60 T. · 2023 Trail 4, max 180 T. · 2024 Trail 4, max 60 T. · 2025 Trail 3, max 60 T. · 2026 Trail 3, max 60 T.
+   Walk-Forward 2021–2026         CAGR   4.7 % · DD 14.1 % · Calmar 0.33 · Sharpe 0.55
+   zuletzt gewählt: H2 Trail 3, max 60 T. · CAGR bei 25 % Rückgang 15.6 % (Risiko je Trade 1.0 %) · Risiko-Stufen 0.3 %→4.6 %/7.3 % 0.5 %→8.2 %/13.1 % 1.0 %→16.4 %/26.2 % 1.5 %→23.5 %/37.2 % 2.0 %→27.5 %/50.2 % 3.0 %→24.7 %/77.6 %
+   Kosten 0.25 %: 7.4 % / 14.3 % (B0: 4.9 % / 18.4 %) · Summe 131.5 R, ohne beste 20: -11.1 R · DSR 96.1 % (Schwelle Sharpe 0.29) → VIELVERSPRECHEND
+   Jahre: 2019 7.1 % · 2020 30.3 % · 2021 19.7 % · 2022 3.0 % · 2023 4.7 % · 2024 -3.6 % · 2025 -1.5 % · 2026 9.6 %
+H3: Walk-Forward-Wahlen 2021 RS 30 T. · 2022 RS 30 T. · 2023 RS 30 T. · 2024 RS 60 T. · 2025 RS 30 T. · 2026 RS 30 T.
+   Walk-Forward 2021–2026         CAGR   1.7 % · DD 10.4 % · Calmar 0.16 · Sharpe 0.31
+   zuletzt gewählt: H3 RS 30 T. · CAGR bei 25 % Rückgang 18.8 % (Risiko je Trade 1.0 %) · Risiko-Stufen 0.3 %→0.3 %/1.2 % 0.5 %→8.2 %/10.4 % 1.0 %→18.5 %/24.8 % 1.5 %→29.8 %/33.4 % 2.0 %→39.5 %/41.7 % 3.0 %→58.4 %/54.8 %
+   Kosten 0.25 %: 8.0 % / 10.7 % (B0: 4.9 % / 18.4 %) · Summe 132.0 R, ohne beste 20: -26.1 R · DSR 98.0 % (Schwelle Sharpe 0.29) → nicht vielversprechend
+   Jahre: 2019 -4.2 % · 2020 61.0 % · 2021 3.4 % · 2022 0.0 % · 2023 5.6 % · 2024 11.8 % · 2025 -3.4 % · 2026 2.4 %
+
+Laufzeit 8 s

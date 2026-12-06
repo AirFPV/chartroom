@@ -1,0 +1,42 @@
+Kandidaten (USDT-Spot, je im Archiv, ohne Stablecoins/Hebel-Token): 689
+Mit ≥ 300 Tageskerzen: 558 (API 0, Archiv 0)
+Strukturbrüche getrennt: keine
+Davon vor dem 5.11.2026 delistet/eingestellt: 189
+PIT-Auswahl: Anteil U40-Coins je Jahr (Ø von 40): 2019 9.2 · 2020 14.5 · 2021 20.2 · 2022 25.7 · 2023 21.7 · 2024 25.5 · 2025 26.2 · 2026 23.2
+PIT: 221 verschiedene Coins, davon später delistet 53
+IND: 323 verschiedene Coins, davon später delistet 100
+Funding-Daten für 325 von 363 benutzten Coins
+B0 Basis                           CAGR   5.8 % · DD 15.6 % · Calmar 0.37 · Sharpe 0.68 · Trades 676 · Ø 0.139 R · Ø brutto 10.0 %
+H2* Trail 3                        CAGR   8.2 % · DD 13.1 % · Calmar 0.63 · Sharpe 0.90 · Trades 586 · Ø 0.224 R · Ø brutto 10.8 %
+H3* RS 30                          CAGR   8.2 % · DD 10.4 % · Calmar 0.78 · Sharpe 1.00 · Trades 218 · Ø 0.606 R · Ø brutto 4.7 %
+
+== H4 ==
+H4 Trail 3 Long 5 Pos.             CAGR   9.9 % · DD 22.7 % · Calmar 0.44 · Sharpe 0.91 · Trades 628 · Ø 0.249 R · Ø brutto 8.7 %
+H4 Trail 3 Long 10 Pos.            CAGR  12.2 % · DD 27.2 % · Calmar 0.45 · Sharpe 0.80 · Trades 922 · Ø 0.207 R · Ø brutto 11.7 %
+
+== H5 ==
+H5 Mischung Trend 50 / RS 50       CAGR   8.4 % · DD 10.8 % · Calmar 0.77 · Sharpe 1.20 · Trades 804 · Ø 0.328 R
+H5 Mischung Trend 70 / RS 30       CAGR   8.4 % · DD 11.7 % · Calmar 0.72 · Sharpe 1.11 · Trades 804 · Ø 0.328 R
+Korrelation der Tagesrenditen Trend/RS: 0.24
+
+== H6 ==
+H6 Aufstocken max 1                CAGR  10.3 % · DD 15.2 % · Calmar 0.68 · Sharpe 0.94 · Trades 586 · Ø 0.281 R · Ø brutto 12.7 % · Zusatzeinheiten 263
+H6 Aufstocken max 2                CAGR  11.6 % · DD 16.3 % · Calmar 0.71 · Sharpe 0.97 · Trades 586 · Ø 0.315 R · Ø brutto 13.5 % · Zusatzeinheiten 390
+
+== Bewertung (Walk-Forward 2021–2026, 25 % Rückgang, Stress, N = 90) ==
+B0 Basis 2021–26                   CAGR   3.5 % · DD 15.6 % · Calmar 0.22 · Sharpe 0.44 · Trades 534 · Ø 0.084 R · bei 25 % Rückgang: 10.7 % (Risiko skaliert) / 9.3 % (Renditen skaliert ×1.66)
+H2* Trail 3 2021–26                CAGR   5.1 % · DD 13.1 % · Calmar 0.39 · Sharpe 0.59 · Trades 462 · Ø 0.149 R · bei 25 % Rückgang: 15.6 % (Risiko skaliert) / 15.9 % (Renditen skaliert ×1.96)
+H4: WF-Wahlen 2021 Trail 3 Long 5 Pos. · 2022 Trail 3 Long 5 Pos. · 2023 Trail 3 Long 10 Pos. · 2024 Trail 3 Long 10 Pos. · 2025 Trail 3 Long 10 Pos. · 2026 Trail 3 Long 10 Pos.
+   Walk-Forward 2021–2026             CAGR   5.0 % · DD 26.0 % · Calmar 0.19 · Sharpe 0.42
+   zuletzt gewählt: H4 Trail 3 Long 10 Pos. · bei 25 % Rückgang 11.2 % (Risiko 0.5 %) / 11.2 % (Renditen ×0.91) · Kosten 0.25 %: 10.8 % / 28.3 % (H2*: 7.4 % / 14.3 %) · ohne beste 20: 31.8 R · DSR 94.6 % → nicht vielversprechend
+   Jahre: 2019 2.4 % · 2020 54.8 % · 2021 70.0 % · 2022 -8.0 % · 2023 10.4 % · 2024 0.6 % · 2025 -12.4 % · 2026 3.4 %
+H5: WF-Wahlen 2021 Mischung Trend 70 / RS 30 · 2022 Mischung Trend 50 / RS 50 · 2023 Mischung Trend 50 / RS 50 · 2024 Mischung Trend 50 / RS 50 · 2025 Mischung Trend 50 / RS 50 · 2026 Mischung Trend 50 / RS 50
+   Walk-Forward 2021–2026             CAGR   4.8 % · DD 11.8 % · Calmar 0.40 · Sharpe 0.77
+   zuletzt gewählt: H5 Mischung Trend 50 / RS 50 · bei 25 % Rückgang  / 20.7 % (Renditen ×2.45) · Kosten 0.25 %: 7.9 % / 11.6 % (H2*: 7.4 % / 14.3 %) · ohne beste 20: 55.2 R · DSR 99.7 % → VIELVERSPRECHEND
+   Jahre: 2019 1.3 % · 2020 45.5 % · 2021 11.4 % · 2022 1.6 % · 2023 5.3 % · 2024 3.9 % · 2025 -2.3 % · 2026 6.0 %
+H6: WF-Wahlen 2021 Aufstocken max 2 · 2022 Aufstocken max 1 · 2023 Aufstocken max 2 · 2024 Aufstocken max 2 · 2025 Aufstocken max 2 · 2026 Aufstocken max 2
+   Walk-Forward 2021–2026             CAGR   7.8 % · DD 17.1 % · Calmar 0.46 · Sharpe 0.70
+   zuletzt gewählt: H6 Aufstocken max 2 · bei 25 % Rückgang 17.7 % (Risiko 0.8 %) / 18.3 % (Renditen ×1.59) · Kosten 0.25 %: 10.5 % / 17.5 % (H2*: 7.4 % / 14.3 %) · ohne beste 20: -30.9 R · DSR 98.3 % → VIELVERSPRECHEND
+   Jahre: 2019 9.4 % · 2020 37.6 % · 2021 29.1 % · 2022 5.1 % · 2023 8.7 % · 2024 -2.8 % · 2025 -5.1 % · 2026 16.8 %
+
+Laufzeit 7 s
