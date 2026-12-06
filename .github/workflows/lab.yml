@@ -1,0 +1,38 @@
+name: Forschungslabor
+# Runde laut bot/lab/ROUND → Ergebnisse im Branch lab-result (out/lab/). Kursdaten werden zwischengespeichert.
+on:
+  push:
+    paths: ['bot/lab/**', '.github/workflows/lab.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: lab
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Zwischenspeicher Kursdaten (Stand 5.12.2026)
+        uses: actions/cache@v4
+        with:
+          path: /tmp/labcache
+          key: lab-data-v1-2026-12-05
+      - name: Frühere Ergebnisse laden
+        run: |
+          mkdir -p out
+          if git fetch -q origin lab-result 2>/dev/null; then git --work-tree=out checkout FETCH_HEAD -- . ; git reset -q; fi
+      - run: node --max-old-space-size=12000 bot/lab/$(cat bot/lab/ROUND)
+      - name: Ergebnis speichern
+        if: always()
+        run: |
+          cd out
+          git init -q; git checkout -q -b lab-result
+          git config user.name "Forschungslabor"; git config user.email "actions@users.noreply.github.com"
+          git add -A; git commit -q -m "Labor $(cat ../bot/lab/ROUND) $(date -u +%FT%TZ)" || exit 0
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:lab-result
