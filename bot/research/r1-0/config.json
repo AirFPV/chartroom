@@ -1,0 +1,30 @@
+{
+ "version": "r1-0",
+ "name": "Forschung r1-0 (v2 + Not-Aus mit Neustart, historische Coin-Auswahl)",
+ "frozen": "2026-12-06",
+ "prereg": "bot/research-prereg.json @ b3db522, Änderung C1; Test research_test (Branch research-result)",
+ "badBase": "(USD|^EUR|^GBP|^AUD|^TRY|^BRL|^RUB|^BIDR|^IDRT|^BVND|^NGN|^UAH|^ZAR|^PAXG|^XAUT|^WBTC|^WBETH|^BETH|BULL$|BEAR$|^(BTC|ETH|BNB|XRP|ADA|DOT|LINK|LTC|EOS|TRX|XLM|XTZ|YFI|FIL|SXP|UNI|AAVE|SUSHI|1INCH|BCH)(UP|DOWN)$)",
+ "state": {
+  "tf": "1D",
+  "mode": "strong",
+  "sig": "trend",
+  "don": 50,
+  "team": false,
+  "bear": false,
+  "fixedRisk": 0.005,
+  "slip": 0.0005,
+  "trail": 2,
+  "beAt": 2,
+  "noLearn": true,
+  "noPause": true,
+  "ddStop": 0,
+  "newsTrades": false,
+  "newsBudget": 0,
+  "maxOpen": 5,
+  "maxHeat": 0.06,
+  "maxSide": 3,
+  "multi": true,
+  "sym": "MULTI",
+  "style": "research-r1-0"
+ }
+}

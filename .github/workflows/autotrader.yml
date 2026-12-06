@@ -5,7 +5,7 @@ on:
     - cron: '*/5 * * * *'
   workflow_dispatch:
   push:
-    paths: ['bot/news.mjs', 'bot/run.mjs', 'bot/tick.txt', 'bot/paper.mjs']
+    paths: ['bot/news.mjs', 'bot/run.mjs', 'bot/tick.txt', 'bot/paper.mjs', 'bot/paper-research.mjs']
 permissions:
   contents: write
 concurrency:
@@ -29,6 +29,9 @@ jobs:
       - name: Eingefrorener Paper-Vergleich (legacy-1.0 und v2-1.0)
         continue-on-error: true
         run: node bot/paper.mjs
+      - name: Forschungsversion r1-0 (Paper, getrennt)
+        continue-on-error: true
+        run: node bot/paper-research.mjs
       - name: Zustand speichern
         run: |
           if [ -f state/.changed ]; then
