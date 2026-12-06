@@ -46,6 +46,13 @@ const DATA = {}; let nApi = 0, nArc = 0;
 await pool(SYMS, 8, async s => { let B = await api(s), src = 'api'; if (!B.length || Date.now() - B[B.length - 1].t > 20 * 864e5 || B.length < 30) { const A = await archive(s); if (A.length > B.length) { B = A; src = 'arc' } }
   B = B.filter(b => b.t <= END + 864e5 && b.c > 0); if (B.length >= 300) { DATA[s] = B; src === 'api' ? nApi++ : nArc++ } });
 log('Mit ≥ 300 Tageskerzen: ' + Object.keys(DATA).length + ' (API ' + nApi + ', Archiv ' + nArc + ')');
+// Strukturbrüche (Neu-Stückelung, Neustart unter gleichem Kürzel, z. B. COCOS 2021, LUNA 2022): Tagesänderung über ×50 oder unter ÷50
+// → die Reihe wird dort getrennt; der Teil davor endet wie ein Delisting (offene Positionen zum letzten Schlusskurs), der Teil danach ist ein neuer Coin.
+const BREAKS = [];
+for (const s of Object.keys(DATA)) { const B = DATA[s]; const cuts = []; for (let i = 1; i < B.length; i++) if (Math.abs(Math.log(B[i].c / B[i - 1].c)) > Math.log(50)) cuts.push(i);
+  if (!cuts.length) continue; let a = 0; cuts.concat([B.length]).forEach((c, k) => { const seg = B.slice(a, c); const name = c === B.length ? s : s.slice(0, -4) + '_' + (k + 1) + 'USDT'; if (seg.length >= 300 || c === B.length) DATA[name] = seg; a = c });
+  if (DATA[s].length < 300) delete DATA[s]; BREAKS.push(s.replace('USDT', '') + ' ' + cuts.map(i => iso(B[i].t)).join('/')) }
+log('Strukturbrüche getrennt: ' + (BREAKS.join(', ') || 'keine'));
 const DEAD = new Set(Object.keys(DATA).filter(s => DATA[s][DATA[s].length - 1].t < END - 30 * 864e5));
 log('Davon vor dem 5.11.2026 delistet/eingestellt: ' + DEAD.size);
 
