@@ -1,0 +1,45 @@
+Kandidaten (USDT-Spot, je im Archiv, ohne Stablecoins/Hebel-Token): 689
+Mit ≥ 300 Tageskerzen: 553 (API 553, Archiv 0)
+Strukturbrüche getrennt: BNX 2023-02-22, COCOS 2021-01-23, DREP 2021-04-02, LUNA 2022-05-12/2022-05-31, QUICK 2023-07-21, SUN 2021-06-18
+Davon vor dem 5.11.2026 delistet/eingestellt: 189
+PIT-Auswahl: Anteil U40-Coins je Jahr (Ø von 40): 2019 9.2 · 2020 14.5 · 2021 20.2 · 2022 25.7 · 2023 21.7 · 2024 25.5 · 2025 26.2 · 2026 23.2
+PIT: 221 verschiedene Coins, davon später delistet 53
+IND: 323 verschiedene Coins, davon später delistet 100
+Funding-Daten für 325 von 363 benutzten Coins
+v2-U40                 CAGR   8.1 % · DD  8.4 % · Trades  641 · Ø 0.201 R [0.07; 0.33] · Not-Aus-Tage 0
+v2-U40-F               CAGR   8.0 % · DD  8.3 % · Trades  624 · Ø 0.205 R [0.07; 0.33] · Not-Aus-Tage 0 · Shorts ohne Perp blockiert 109 · Funding netto -0.65 %-Pkt.
+v2-PIT                 CAGR   5.7 % · DD 16.8 % · Trades  539 · Ø 0.169 R [0.03; 0.31] · Not-Aus-Tage 1223
+v2-PIT-F               CAGR   6.3 % · DD 17.0 % · Trades  512 · Ø 0.196 R [0.05; 0.34] · Not-Aus-Tage 1223 · Shorts ohne Perp blockiert 258 · Funding netto -0.18 %-Pkt.
+v2-IND                 CAGR   4.5 % · DD 14.0 % · Trades  353 · Ø 0.203 R [0.03; 0.37] · Not-Aus-Tage 1769
+v2-IND-F               CAGR   5.6 % · DD 14.5 % · Trades  320 · Ø 0.274 R [0.09; 0.46] · Not-Aus-Tage 1769 · Shorts ohne Perp blockiert 439 · Funding netto 0.38 %-Pkt.
+
+Long/Short-Beiträge (mit Funding):
+  U40 long   n  463 · Treffer 46 % · Ø 0.246 R [0.09; 0.40] · Summe 114.0 R · Funding 0.00 %-Pkt. (Ø 0.000 R/Trade)
+  U40 short  n  161 · Treffer 44 % · Ø 0.085 R [-0.13; 0.31] · Summe 13.7 R · Funding -0.65 %-Pkt. (Ø -0.008 R/Trade)
+  PIT long   n  410 · Treffer 46 % · Ø 0.248 R [0.08; 0.41] · Summe 101.7 R · Funding 0.00 %-Pkt. (Ø 0.000 R/Trade)
+  PIT short  n  102 · Treffer 43 % · Ø -0.013 R [-0.28; 0.25] · Summe -1.4 R · Funding -0.18 %-Pkt. (Ø -0.004 R/Trade)
+  IND long   n  289 · Treffer 47 % · Ø 0.321 R [0.12; 0.52] · Summe 92.9 R · Funding 0.00 %-Pkt. (Ø 0.000 R/Trade)
+  IND short  n   31 · Treffer 39 % · Ø -0.165 R [-0.57; 0.24] · Summe -5.1 R · Funding 0.38 %-Pkt. (Ø 0.025 R/Trade)
+
+Jahre (Summe R, mit Funding) Long | Short:
+  U40  2019 11.1|0 · 2020 22.6|2.2 · 2021 41.8|-6.7 · 2022 -4.1|5.8 · 2023 22.4|3.7 · 2024 15.3|-1 · 2025 -5.2|-2.1 · 2026 10.2|11.9
+  PIT  2019 12.1|0 · 2020 35.7|3.9 · 2021 70.6|-15.3 · 2022 -0.9|10.4 · 2023 -16|-0.4
+  IND  2019 -4.8|0 · 2020 59.1|4 · 2021 42.6|-11.6 · 2022 -4|2.5
+
+Beste 8 Trades v2-IND-F: BTT L 2021-03-30 7.4 R · KEY L 2020-08-25 6.9 R · CHZ L 2021-03-04 6.4 R · OMG L 2020-08-19 6.3 R · BAT L 2021-01-22 5.1 R · DASH L 2020-01-14 4.9 R · DASH L 2021-02-12 4.8 R · DASH L 2020-11-16 4.4 R
+Schlechteste 5: ONT L 2020-06-22 -1.0 R Stopp · XMR L 2020-09-30 -1.0 R Stopp · EOS L 2020-11-21 -1.0 R Stopp · FTT L 2020-11-30 -1.0 R Stopp · XMR L 2020-04-29 -1.0 R Stopp
+Summe 87.7 R · ohne beste 10: 32.9 R · ohne beste 20: -4.8 R
+
+Beste 8 Trades v2-PIT-F: ETC L 2021-04-07 8.3 R · BTT L 2021-03-30 7.4 R · ADA L 2021-02-01 7.0 R · ONE L 2021-02-03 6.5 R · OMG L 2020-08-19 6.3 R · ZIL L 2022-03-27 5.4 R · BTC L 2019-06-20 5.3 R · BAT L 2021-01-22 5.1 R
+Schlechteste 5: BTC L 2023-06-21 -1.0 R Stopp · BTC L 2019-04-23 -1.0 R Stopp · ETH L 2023-07-13 -1.0 R Stopp · TRX L 2023-06-02 -1.0 R Stopp · TRX L 2023-05-05 -1.0 R Stopp
+Summe 100.3 R · ohne beste 10: 39.6 R · ohne beste 20: -2.7 R
+
+Beste 8 Trades v2-U40-F: ETC L 2021-04-07 8.3 R · DOGE L 2024-11-06 8.0 R · TON L 2026-05-04 7.4 R · ADA L 2021-02-01 7.0 R · INJ L 2023-10-18 7.0 R · LINK L 2026-08-14 6.1 R · XLM L 2024-11-15 5.7 R · BTC L 2019-06-20 5.3 R
+Schlechteste 5: TRX L 2024-07-01 -1.0 R Stopp · TRX L 2026-01-15 -1.0 R Stopp · TRX L 2026-10-29 -1.0 R Stopp · TRX L 2026-08-22 -1.0 R Stopp · TRX L 2026-08-11 -1.1 R Stopp
+Summe 127.8 R · ohne beste 10: 62.6 R · ohne beste 20: 16.8 R
+
+Tagessprünge > ×3 oder < ÷3 in IND-Coins: 25 – ONG 2021-05-20 4.72x, MTL 2021-03-29 3.19x, FTT 2022-11-08 0.25x, LUNA_1 2022-05-11 0.06x, BTCST 2021-03-19 0.13x, TRU 2021-08-05 3.44x, GXS 2021-12-02 4.51x, BAKE 2025-09-10 3.39x, UNFI 2022-06-07 5.52x, DNT 2021-01-07 3.28x, WING 2022-07-28 3.00x, ANC 2022-05-12 0.28x, ANC 2022-05-23 3.39x, VIDT 2022-11-09 0.05x, VIDT 2025-04-12 0.18x, ALPINE 2025-10-01 0.27x, HIFI 2025-09-12 5.40x, STRAX 2024-03-28 0.10x, OM 2025-04-13 0.16x, PNUT 2024-11-13 3.83x, TNSR 2025-11-20 3.21x, PORTAL 2026-11-27 3.31x, HYPER 2025-07-10 4.93x, DEXE 2026-07-21 0.17x, MMT 2025-11-05 0.28x
+
+Funding je Tag über alle Coins: Ø 0.0026 % (≈ 0.9 %/Jahr, Longs zahlen Shorts) · Median 0.0300 % · 5 %/95 %: -0.096 / 0.115 %
+
+Laufzeit 271 s

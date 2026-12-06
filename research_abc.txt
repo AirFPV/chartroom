@@ -1,0 +1,43 @@
+Kandidaten (USDT-Spot, je im Archiv, ohne Stablecoins/Hebel-Token): 689
+Mit ≥ 300 Tageskerzen: 553 (API 553, Archiv 0)
+Strukturbrüche getrennt: BNX 2023-02-22, COCOS 2021-01-23, DREP 2021-04-02, LUNA 2022-05-12/2022-05-31, QUICK 2023-07-21, SUN 2021-06-18
+Davon vor dem 5.11.2026 delistet/eingestellt: 189
+PIT-Auswahl: Anteil U40-Coins je Jahr (Ø von 40): 2019 9.2 · 2020 14.5 · 2021 20.2 · 2022 25.7 · 2023 21.7 · 2024 25.5 · 2025 26.2 · 2026 23.2
+PIT: 221 verschiedene Coins, davon später delistet 53
+IND: 323 verschiedene Coins, davon später delistet 100
+Funding-Daten für 325 von 363 benutzten Coins
+Strukturbrüche: BNX 2023-02-22 ×0.00903 (vor 175.5, nach 1.585, +3 Tage 1.342, Segment 470 Tage behalten) · COCOS 2021-01-23 ×1.30e+3 (vor 0.000695, nach 0.9003, +3 Tage 0.67, Segment 518 Tage behalten) · DREP 2021-04-02 ×108 (vor 0.026288, nach 2.828, +3 Tage 2.425, Segment 439 Tage behalten) · LUNA 2022-05-12 ×0.000297 (vor 1.0769, nach 0.00032, +3 Tage 6.5295, Segment 629 Tage behalten) · LUNA 2022-05-31 ×1.77e+5 (vor 0.00005, nach 8.87, +3 Tage 6.4892, Segment verworfen, 2 Tage) · QUICK 2023-07-21 ×0.000804 (vor 74.2, nach 0.05967, +3 Tage 0.04659, Segment 704 Tage behalten) · SUN 2021-06-18 ×0.00120 (vor 27.572, nach 0.03305, +3 Tage 0.02036, Segment verworfen, 267 Tage)
+A-IND                  CAGR   5.6 % · DD 14.5 % · Trades  320 · Ø 0.274 R [0.09; 0.46] · Not-Aus-Tage 1769 · Shorts ohne Perp blockiert 439 · Funding netto 0.38 %-Pkt.
+   Verlustphase 2042 T. (2021-05-03–2026-12-05, nicht erholt) · investiert 21 % der Tage · Ø Long 2 % / Short 0 % des Kontos · Delisting-Schliessungen 0 · Schliessungen ausserhalb der Auswahl 5 · Positions-Tage ausserhalb 69
+B-IND                  CAGR  12.0 % · DD 16.9 % · Trades 1109 · Ø 0.170 R [0.06; 0.28] · Not-Aus-Tage 30 · Shorts ohne Perp blockiert 439 · Funding netto 0.31 %-Pkt.
+   Verlustphase 1309 T. (2021-05-03–2024-12-02) · investiert 74 % der Tage · Ø Long 4 % / Short 3 % des Kontos · Delisting-Schliessungen 1 · Schliessungen ausserhalb der Auswahl 17 · Positions-Tage ausserhalb 369
+C-IND                  CAGR  11.8 % · DD 18.2 % · Trades 1114 · Ø 0.166 R [0.06; 0.27] · Not-Aus-Tage 0 · Shorts ohne Perp blockiert 439 · Funding netto 0.31 %-Pkt.
+   Verlustphase 1338 T. (2021-05-03–2024-12-31) · investiert 75 % der Tage · Ø Long 4 % / Short 3 % des Kontos · Delisting-Schliessungen 1 · Schliessungen ausserhalb der Auswahl 17 · Positions-Tage ausserhalb 369
+A-PIT                  CAGR   6.3 % · DD 17.0 % · Trades  512 · Ø 0.196 R [0.05; 0.34] · Not-Aus-Tage 1223 · Shorts ohne Perp blockiert 258 · Funding netto -0.18 %-Pkt.
+   Verlustphase 1917 T. (2021-09-05–2026-12-05, nicht erholt) · investiert 43 % der Tage · Ø Long 3 % / Short 2 % des Kontos · Delisting-Schliessungen 0 · Schliessungen ausserhalb der Auswahl 5 · Positions-Tage ausserhalb 82
+B-PIT                  CAGR  10.3 % · DD 22.5 % · Trades  980 · Ø 0.167 R [0.06; 0.27] · Not-Aus-Tage 30 · Shorts ohne Perp blockiert 258 · Funding netto -0.58 %-Pkt.
+   Verlustphase 1824 T. (2021-09-05–2026-09-03) · investiert 81 % der Tage · Ø Long 6 % / Short 4 % des Kontos · Delisting-Schliessungen 0 · Schliessungen ausserhalb der Auswahl 17 · Positions-Tage ausserhalb 289
+C-PIT                  CAGR  11.1 % · DD 17.9 % · Trades  996 · Ø 0.176 R [0.07; 0.28] · Not-Aus-Tage 0 · Shorts ohne Perp blockiert 258 · Funding netto -0.52 %-Pkt.
+   Verlustphase 1536 T. (2021-09-05–2025-11-19) · investiert 81 % der Tage · Ø Long 6 % / Short 4 % des Kontos · Delisting-Schliessungen 0 · Schliessungen ausserhalb der Auswahl 17 · Positions-Tage ausserhalb 289
+A-U40                  CAGR   8.0 % · DD  8.3 % · Trades  624 · Ø 0.205 R [0.07; 0.33] · Not-Aus-Tage 0 · Shorts ohne Perp blockiert 109 · Funding netto -0.65 %-Pkt.
+   Verlustphase 540 T. (2024-12-08–2026-06-01) · investiert 77 % der Tage · Ø Long 6 % / Short 4 % des Kontos · Delisting-Schliessungen 0 · Schliessungen ausserhalb der Auswahl 0 · Positions-Tage ausserhalb 0
+B-U40                  CAGR   8.0 % · DD  8.3 % · Trades  624 · Ø 0.205 R [0.07; 0.33] · Not-Aus-Tage 0 · Shorts ohne Perp blockiert 109 · Funding netto -0.65 %-Pkt.
+   Verlustphase 540 T. (2024-12-08–2026-06-01) · investiert 77 % der Tage · Ø Long 6 % / Short 4 % des Kontos · Delisting-Schliessungen 0 · Schliessungen ausserhalb der Auswahl 0 · Positions-Tage ausserhalb 0
+C-U40                  CAGR   8.0 % · DD  8.3 % · Trades  624 · Ø 0.205 R [0.07; 0.33] · Not-Aus-Tage 0 · Shorts ohne Perp blockiert 109 · Funding netto -0.65 %-Pkt.
+   Verlustphase 540 T. (2024-12-08–2026-06-01) · investiert 77 % der Tage · Ø Long 6 % / Short 4 % des Kontos · Delisting-Schliessungen 0 · Schliessungen ausserhalb der Auswahl 0 · Positions-Tage ausserhalb 0
+A-PITLIVE              CAGR   6.3 % · DD 16.5 % · Trades  381 · Ø 0.263 R [0.09; 0.44] · Not-Aus-Tage 1710 · Shorts ohne Perp blockiert 244 · Funding netto 0.17 %-Pkt.
+   Verlustphase 1917 T. (2021-09-05–2026-12-05, nicht erholt) · investiert 28 % der Tage · Ø Long 2 % / Short 1 % des Kontos · Delisting-Schliessungen 0 · Schliessungen ausserhalb der Auswahl 3 · Positions-Tage ausserhalb 11
+B-PITLIVE              CAGR  10.6 % · DD 22.1 % · Trades  967 · Ø 0.174 R [0.06; 0.28] · Not-Aus-Tage 30 · Shorts ohne Perp blockiert 244 · Funding netto -0.60 %-Pkt.
+   Verlustphase 1810 T. (2021-09-05–2026-08-20) · investiert 80 % der Tage · Ø Long 6 % / Short 4 % des Kontos · Delisting-Schliessungen 0 · Schliessungen ausserhalb der Auswahl 18 · Positions-Tage ausserhalb 243
+C-PITLIVE              CAGR  11.3 % · DD 18.2 % · Trades  979 · Ø 0.182 R [0.07; 0.29] · Not-Aus-Tage 0 · Shorts ohne Perp blockiert 244 · Funding netto -0.50 %-Pkt.
+   Verlustphase 1342 T. (2021-09-05–2025-05-09) · investiert 81 % der Tage · Ø Long 6 % / Short 4 % des Kontos · Delisting-Schliessungen 0 · Schliessungen ausserhalb der Auswahl 18 · Positions-Tage ausserhalb 243
+
+Konservative Gegenprüfung: Positionen über einen Strukturbruch werden zum ungünstigen Kurs danach geschlossen
+A-IND-kons             CAGR   5.6 % · DD 14.5 % · Trades  320 · Ø 0.274 R [0.09; 0.46] · Not-Aus-Tage 1769 · Shorts ohne Perp blockiert 439 · Funding netto 0.38 %-Pkt.
+B-IND-kons             CAGR  12.0 % · DD 16.9 % · Trades 1109 · Ø 0.170 R [0.06; 0.28] · Not-Aus-Tage 30 · Shorts ohne Perp blockiert 439 · Funding netto 0.31 %-Pkt.
+C-IND-kons             CAGR  11.8 % · DD 18.2 % · Trades 1114 · Ø 0.166 R [0.06; 0.27] · Not-Aus-Tage 0 · Shorts ohne Perp blockiert 439 · Funding netto 0.31 %-Pkt.
+A-PIT-kons             CAGR   6.3 % · DD 17.0 % · Trades  512 · Ø 0.196 R [0.05; 0.34] · Not-Aus-Tage 1223 · Shorts ohne Perp blockiert 258 · Funding netto -0.18 %-Pkt.
+B-PIT-kons             CAGR  10.3 % · DD 22.5 % · Trades  980 · Ø 0.167 R [0.06; 0.27] · Not-Aus-Tage 30 · Shorts ohne Perp blockiert 258 · Funding netto -0.58 %-Pkt.
+C-PIT-kons             CAGR  11.1 % · DD 17.9 % · Trades  996 · Ø 0.176 R [0.07; 0.28] · Not-Aus-Tage 0 · Shorts ohne Perp blockiert 258 · Funding netto -0.52 %-Pkt.
+
+Laufzeit 364 s
