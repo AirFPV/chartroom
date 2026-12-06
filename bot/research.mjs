@@ -3,7 +3,7 @@
 // Schritt 2 (MODE=test): höchstens drei VORAB festgelegte Änderungen aus bot/research-prereg.json, gleiches Risikobudget.
 // Historisch korrekte Coin-Auswahl ("PIT"): Kandidaten = alle USDT-Spot-Paare, die Binance je im öffentlichen Archiv geführt hat
 // (inkl. später delisteter); jeden Monat die 40 mit dem höchsten Ø-Handelsvolumen der letzten 90 Tage, nur mit Daten bis zum Vortag.
-// Unabhängige Auswahl ("IND"): dieselbe Regel, aber ohne die 40 Entwicklungs-Coins (U40) – diese Coins wurden nie zur Regelwahl benutzt.
+// Auswahl "IND": dieselbe Regel ohne die 40 Entwicklungs-Coins (U40). Achtung: seit 6.12.2026 (Wahl von r1-0) bereits zur Auswahl verwendet, nicht mehr unberührt.
 // Start: MODE=diag node --max-old-space-size=12000 bot/research.mjs   (GitHub Actions: .github/workflows/research.yml → Branch research-result)
 import fs from 'fs';
 import { execSync } from 'child_process';
@@ -48,9 +48,10 @@ await pool(SYMS, 8, async s => { let B = await api(s), src = 'api'; if (!B.lengt
 log('Mit ≥ 300 Tageskerzen: ' + Object.keys(DATA).length + ' (API ' + nApi + ', Archiv ' + nArc + ')');
 // Strukturbrüche (Neu-Stückelung, Neustart unter gleichem Kürzel, z. B. COCOS 2021, LUNA 2022): Tagesänderung über ×50 oder unter ÷50
 // → die Reihe wird dort getrennt; der Teil davor endet wie ein Delisting (offene Positionen zum letzten Schlusskurs), der Teil danach ist ein neuer Coin.
-const BREAKS = [];
+const BREAKS = [], SEG = {}, BRK = [];
 for (const s of Object.keys(DATA)) { const B = DATA[s]; const cuts = []; for (let i = 1; i < B.length; i++) if (Math.abs(Math.log(B[i].c / B[i - 1].c)) > Math.log(50)) cuts.push(i);
-  if (!cuts.length) continue; let a = 0; cuts.concat([B.length]).forEach((c, k) => { const seg = B.slice(a, c); const name = c === B.length ? s : s.slice(0, -4) + '_' + (k + 1) + 'USDT'; if (seg.length >= 300 || c === B.length) DATA[name] = seg; a = c });
+  if (!cuts.length) continue; let a = 0; cuts.concat([B.length]).forEach((c, k) => { const seg = B.slice(a, c); const name = c === B.length ? s : s.slice(0, -4) + '_' + (k + 1) + 'USDT'; if (seg.length >= 300 || c === B.length) DATA[name] = seg;
+    if (c < B.length) { SEG[name] = { orig: s, breakT: B[c].t, pre: B[c - 1].c, post: B[c].c, post3: (B[c + 3] || B[c]).c }; BRK.push({ sym: s, segment: name, kept: seg.length >= 300, bars: seg.length, date: iso(B[c].t), pre: B[c - 1].c, post: B[c].c, ratio: B[c].c / B[c - 1].c, post3: (B[c + 3] || B[c]).c }) } a = c });
   if (DATA[s].length < 300) delete DATA[s]; BREAKS.push(s.replace('USDT', '') + ' ' + cuts.map(i => iso(B[i].t)).join('/')) }
 log('Strukturbrüche getrennt: ' + (BREAKS.join(', ') || 'keine'));
 const DEAD = new Set(Object.keys(DATA).filter(s => DATA[s][DATA[s].length - 1].t < END - 30 * 864e5));
@@ -88,14 +89,17 @@ function lastIdx(s, t) { const B = DATA[s]; let lo = 0, hi = B.length - 1, r = -
 function rankAt(t, N, excl) { const c = []; for (const s in DATA) { if (excl && excl.has(s)) continue; const j = lastIdx(s, t); if (j < 260 || t - DATA[s][j].t > 3 * 864e5) continue; let q = 0; for (let k = j - 89; k <= j; k++) q += DATA[s][k].q || 0; c.push([s, q / 90]) }
   return c.sort((a, b) => b[1] - a[1]).slice(0, N).map(x => x[0]) }
 const MONTHS = [...new Set(DAYS.map(t => iso(t).slice(0, 7)))];
-const UNIV = { U40: {}, PIT: {}, IND: {} }; const exU = new Set(U40);
-for (const m of MONTHS) { const t = Date.parse(m + '-01T00:00:00Z'); UNIV.U40[m] = U40.filter(s => DATA[s]); UNIV.PIT[m] = rankAt(t, 40); UNIV.IND[m] = rankAt(t, 40, exU) }
+// live-nah: wie der Paper-Bot zuerst die 150 Paare mit dem höchsten Volumen des Vortags, daraus Top 40 nach 90-Tage-Ø
+function rankAtLive(t, N) { const c = []; for (const s in DATA) { const j = lastIdx(s, t); if (j < 0 || t - DATA[s][j].t > 3 * 864e5) continue; c.push([s, DATA[s][j].q || 0]) } const pre = new Set(c.sort((a, b) => b[1] - a[1]).slice(0, 150).map(x => x[0]));
+  return rankAt(t, N, new Set(Object.keys(DATA).filter(s => !pre.has(s)))) }
+const UNIV = { U40: {}, PIT: {}, IND: {}, PITLIVE: {} }; const exU = new Set(U40);
+for (const m of MONTHS) { const t = Date.parse(m + '-01T00:00:00Z'); UNIV.U40[m] = U40.filter(s => DATA[s]); UNIV.PIT[m] = rankAt(t, 40); UNIV.IND[m] = rankAt(t, 40, exU); if (MODE === 'abc') UNIV.PITLIVE[m] = rankAtLive(t, 40) }
 { const ov = {}; for (const m of MONTHS) { const y = m.slice(0, 4); (ov[y] = ov[y] || []).push(UNIV.PIT[m].filter(s => exU.has(s)).length) }
   log('PIT-Auswahl: Anteil U40-Coins je Jahr (Ø von 40): ' + Object.entries(ov).map(([y, a]) => y + ' ' + (a.reduce((x, z) => x + z, 0) / a.length).toFixed(1)).join(' · '));
   for (const u of ['PIT', 'IND']) { const all = new Set(MONTHS.flatMap(m => UNIV[u][m])); log(u + ': ' + all.size + ' verschiedene Coins, davon später delistet ' + [...all].filter(s => DEAD.has(s)).length) } }
 
 // ---------- Funding (Short-Kosten über USDT-Perpetuals) ----------
-const used = new Set(MONTHS.flatMap(m => [...UNIV.PIT[m], ...UNIV.IND[m], ...UNIV.U40[m]]));
+const used = new Set(MONTHS.flatMap(m => [...UNIV.PIT[m], ...UNIV.IND[m], ...UNIV.U40[m], ...(UNIV.PITLIVE[m] || [])]));
 const PERPS = new Set((await s3list('data/futures/um/monthly/fundingRate/')).dirs.map(d => d.split('/')[5]).filter(Boolean));
 const FUND = {}; // FUND[sym][yyyy-mm-dd] = Summe der Funding-Raten des Tages (positiv: Long zahlt Short)
 await pool([...used], 6, async s => { const base = s.slice(0, -4), p = [s, '1000' + base + 'USDT', '1000000' + base + 'USDT', '1M' + base + 'USDT'].find(x => PERPS.has(x)); if (!p) return;
@@ -108,7 +112,7 @@ const perpAt = (s, t) => FUND[s] && iso(t) >= FUND[s].first;
 // ---------- Simulation ----------
 const V2 = { tf: '1D', mode: 'strong', trail: 2, beAt: 2, noLearn: true, team: false, bear: false, maxOpen: 5, maxHeat: .06, maxSide: 3, slip: .0005, fixedRisk: .005, noPause: true, ddStop: .15 };
 function simulate(uni, cfg, opt = {}) {
-  const stat = { blockedNoPerp: 0, fundPaid: 0, delistClose: 0 }, fundBy = new Map();
+  const stat = { blockedNoPerp: 0, fundPaid: 0, delistClose: 0, breakPos: [], closedOutside: 0, openOutsideDays: 0, gl: 0, gs: 0 }, fundBy = new Map();
   const L = opt.don || 50;
   const sig = (M, R, B, i) => { let s = C0.trendSignal(R, B, i, L); if (!s) return null;
     if (s.dir < 0 && opt.longOnly) return null;
@@ -120,20 +124,27 @@ function simulate(uni, cfg, opt = {}) {
   for (const t of DAYS) { const m = iso(t).slice(0, 7); if (m !== mon) { mon = m; act = UNIV[uni][m] || [] }
     const open = Object.entries(st.subs).filter(([, v]) => v && v.pos).map(([k]) => k);
     // Delisting: keine Kerze mehr → zum letzten Schlusskurs schliessen
-    for (const s of open) { const B = DATA[s]; if (B[B.length - 1].t < t) { const v = st.subs[s], w = { ...st, sym: s, pos: v.pos, trades: st.trades }; closePos(w, B[B.length - 1].c, B[B.length - 1].t, 'Delisting', C0); st.equity = w.equity; st.peak = Math.max(st.peak, st.equity); v.pos = null; stat.delistClose++ } }
+    for (const s of open) { const B = DATA[s]; if (B[B.length - 1].t < t) { const v = st.subs[s], w = { ...st, sym: s, pos: v.pos, trades: st.trades }; let px = B[B.length - 1].c, why = 'Delisting';
+      if (SEG[s]) { const g = SEG[s], adverse = (v.pos.side > 0 && g.post < g.pre) || (v.pos.side < 0 && g.post > g.pre); if (opt.conservative && adverse) { px = g.post; why = 'Strukturbruch konservativ' } else why = 'Strukturbruch';
+        stat.breakPos.push({ sym: s, side: v.pos.side, entry: v.pos.e, pre: g.pre, post: g.post, closedAt: px, R: v.pos.risk ? C0.tradeEff(v.pos.side, v.pos.size, v.pos.e, px) / v.pos.risk : null }) }
+      closePos(w, px, B[B.length - 1].t, why, C0); st.equity = w.equity; st.peak = Math.max(st.peak, st.equity); v.pos = null; stat.delistClose++ } }
     const syms = [...new Set([...act, ...open])].filter(s => IDX[s].get(t) != null); st.syms = syms; const data = {};
     for (const s of syms) { const j = IDX[s].get(t); if (j < 260 && !st.subs[s]?.pos) continue; const B = DATA[s]; data[s] = B.slice(Math.max(0, j - WIN + 1), j + 1).concat([B[j + 1] || B[j]]) }
-    stepMulti(st, data, C, LIVE, t + 864e5); if (st.halted) haltDays++;
+    const nT0 = st.trades.length; stepMulti(st, data, C, LIVE, t + 864e5); if (st.halted) haltDays++;
+    for (const tr of st.trades.slice(nT0)) if (!act.includes(tr.sym)) stat.closedOutside++;
+    for (const [s, v] of Object.entries(st.subs)) if (v && v.pos && !act.includes(s)) stat.openOutsideDays++;
     // Funding für Shorts (Perpetual): Short erhält positive, zahlt negative Funding-Raten; ab dem Tag nach dem Einstieg
     if (opt.funding) for (const [s, v] of Object.entries(st.subs)) { if (!v || !v.pos || v.pos.side > 0 || v.pos.t >= t) continue; const f = FUND[s] && FUND[s].day[iso(t)]; if (!f) continue;
       const amt = v.pos.size * f; st.equity *= 1 + amt; stat.fundPaid -= amt; const k = s + '|' + v.pos.t; fundBy.set(k, (fundBy.get(k) || 0) + amt) }
-    let o = 0, g = 0; for (const [s, v] of Object.entries(st.subs)) if (v && v.pos) { const j = IDX[s].get(t); if (j == null) continue; const c = DATA[s][j].c, p = v.pos; o += C0.tradeEff(p.side, p.size, p.e, c) - 2 * (cfg.slip || 0) * p.size; g += p.size }
+    let o = 0, g = 0; for (const [s, v] of Object.entries(st.subs)) if (v && v.pos) { const j = IDX[s].get(t); if (j == null) continue; const c = DATA[s][j].c, p = v.pos; o += C0.tradeEff(p.side, p.size, p.e, c) - 2 * (cfg.slip || 0) * p.size; g += p.size; if (p.side > 0) stat.gl += p.size; else stat.gs += p.size }
     const ev = st.equity * (1 + o); eq.push([t, ev]); gross.push(g); if (g > 0) invested++;
     if (opt.mtmHalt) { if (st.halted && t >= haltUntil) { st.halted = false; pkM = ev } else if (!st.halted) { pkM = Math.max(pkM, ev); if (ev / pkM - 1 <= -.15) { st.halted = true; haltUntil = t + 30 * 864e5 } } } }
   for (const [s, v] of Object.entries(st.subs)) if (v && v.pos) { const B = DATA[s]; let j = B.length - 1; while (j > 0 && B[j].t > END) j--; const w = { ...st, sym: s, pos: v.pos, trades: st.trades }; closePos(w, B[j].c, B[j].t, 'Ende', C0); st.equity = w.equity; v.pos = null }
   for (const tr of st.trades) tr.fund = fundBy.get(tr.sym + '|' + tr.t0) || 0; // Funding-Ertrag (+) / -Kosten (−) in Anteilen des Kontos
-  const m = metrics(eq, st.trades, gross, invested, cfg); m.haltDays = haltDays; Object.assign(m, stat); m.eqM = eq.filter((_, i) => i % 7 === 0 || i === eq.length - 1);
+  const m = metrics(eq, st.trades, gross, invested, cfg); m.haltDays = haltDays; Object.assign(m, stat); m.avgLong = stat.gl / eq.length; m.avgShort = stat.gs / eq.length; m.uw = underwater(eq); m.eqM = eq.filter((_, i) => i % 7 === 0 || i === eq.length - 1);
   return { m, trades: st.trades, eq } }
+function underwater(eq) { let pk = eq[0][1], pkI = 0, best = 0, bF = 0, bT = 0; for (let i = 0; i < eq.length; i++) { if (eq[i][1] >= pk) { pk = eq[i][1]; pkI = i } else if (i - pkI > best) { best = i - pkI; bF = pkI; bT = i } }
+  return { days: Math.round((eq[bT][0] - eq[bF][0]) / 864e5), from: iso(eq[bF][0]), to: iso(eq[bT][0]), recovered: bT < eq.length - 1 } }
 const ci = a => { const n = a.length, mu = n ? a.reduce((x, y) => x + y, 0) / n : 0, sd = n > 1 ? Math.sqrt(a.reduce((x, y) => x + (y - mu) ** 2, 0) / (n - 1)) : 0; return { n, mean: mu, lo: mu - 1.96 * sd / Math.sqrt(Math.max(1, n)), hi: mu + 1.96 * sd / Math.sqrt(Math.max(1, n)), sum: mu * n } };
 function sides(tr) { const o = {}; for (const d of [1, -1]) { const T = tr.filter(t => t.side === d), R = T.map(t => t.risk ? t.eff / t.risk : 0);
   o[d > 0 ? 'long' : 'short'] = { ...ci(R), effSum: T.reduce((a, t) => a + t.eff, 0), win: T.filter(t => t.eff > 0).length, fund: T.reduce((a, t) => a + (t.fund || 0), 0), fundR: ci(T.map(t => t.risk ? (t.fund || 0) / t.risk : 0)).mean,
@@ -180,6 +191,17 @@ if (MODE === 'test') {
   { const csv = ['variante,universum,kosten_je_seite,cagr,max_dd,trades,long_n,long_R,short_n,short_R,funding_pctpkt,not_aus_tage,expR,R_lo,R_hi'];
     for (const [k, r] of Object.entries(OUT.runs)) { const s = r.sides; csv.push([k.split('-')[0], k.split('-')[1], (r.m.costSide = k.includes('-k') ? k.split('-k')[1] : '0.15'), r.m.cagr.toFixed(4), r.m.dd.toFixed(4), r.m.trades, s.long.n, s.long.sum.toFixed(1), s.short.n, s.short.sum.toFixed(1), (-(r.m.fundPaid || 0) * 100).toFixed(2), r.m.haltDays, r.m.expR.toFixed(3), r.m.ciR[0].toFixed(3), r.m.ciR[1].toFixed(3)].join(',')) }
     fs.mkdirSync('out', { recursive: true }); fs.writeFileSync('out/research_test.csv', csv.join('\n')) }
+}
+if (MODE === 'abc') {
+  // Diagnose, keine Optimierung: drei Not-Aus-Varianten bei identischer Coin-Auswahl, Ausführung und Kosten (0.1 % + 0.05 % je Seite, Funding, Shorts nur mit Perpetual)
+  // IND ist ab jetzt als bereits zur Auswahl verwendet gekennzeichnet (Entscheidung r1-0 vom 6.12.2026).
+  OUT.labels = { IND: 'IND – bereits zur Auswahl von r1-0 verwendet', PIT: 'PIT – historisch korrekte Auswahl (live-Regel von r1-0)', U40: 'U40 – Entwicklungs-Coins', PITLIVE: 'PIT live-nah – Vorauswahl Top 150 nach Vortagsvolumen wie im Paper-Bot' };
+  OUT.breaks = BRK; log('Strukturbrüche: ' + BRK.map(b => b.sym.replace('USDT', '') + ' ' + b.date + ' ×' + b.ratio.toPrecision(3) + ' (vor ' + b.pre + ', nach ' + b.post + ', +3 Tage ' + b.post3 + ', Segment ' + (b.kept ? b.bars + ' Tage behalten' : 'verworfen, ' + b.bars + ' Tage') + ')').join(' · '));
+  const V = { A: [V2, {}], B: [{ ...V2, ddStop: 0 }, { mtmHalt: true }], C: [{ ...V2, ddStop: 0 }, {}] };
+  for (const u of ['IND', 'PIT', 'U40', 'PITLIVE']) for (const [k, [cfg, o]] of Object.entries(V)) { const key = k + '-' + u; const r = simulate(u, cfg, { funding: true, ...o }); keep(key, r);
+    log('   Verlustphase ' + r.m.uw.days + ' T. (' + r.m.uw.from + '–' + r.m.uw.to + (r.m.uw.recovered ? '' : ', nicht erholt') + ') · investiert ' + (r.m.invested * 100).toFixed(0) + ' % der Tage · Ø Long ' + (r.m.avgLong * 100).toFixed(0) + ' % / Short ' + (r.m.avgShort * 100).toFixed(0) + ' % des Kontos · Delisting-Schliessungen ' + r.m.delistClose + ' · Schliessungen ausserhalb der Auswahl ' + r.m.closedOutside + ' · Positions-Tage ausserhalb ' + r.m.openOutsideDays + (r.m.breakPos.length ? ' · Positionen an Brüchen: ' + JSON.stringify(r.m.breakPos) : '')) }
+  log('\nKonservative Gegenprüfung: Positionen über einen Strukturbruch werden zum ungünstigen Kurs danach geschlossen');
+  for (const u of ['IND', 'PIT']) for (const [k, [cfg, o]] of Object.entries(V)) { const key = k + '-' + u + '-kons'; const r = simulate(u, cfg, { funding: true, conservative: true, ...o }); keep(key, r); if (r.m.breakPos.length) log('   ' + JSON.stringify(r.m.breakPos)) }
 }
 fs.mkdirSync('out', { recursive: true });
 fs.writeFileSync('out/research_' + MODE + '.json', JSON.stringify(OUT));
