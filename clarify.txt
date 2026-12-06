@@ -1,0 +1,116 @@
+Coins U40: 40 · zusätzliche historische/delistete Coins: 40
+  + LUNAUSDT: 2281 Tage, noch gehandelt, 2020-08-21–2026-12-05, API
+  + FTTUSDT: 2233 Tage, noch gehandelt, 2019-12-20–2026-12-05, API
+  + SRMUSDT: 840 Tage, DELISTET, 2020-08-11–2022-11-28, API
+  + XMRUSDT: 1804 Tage, DELISTET, 2019-03-15–2024-02-20, API
+  + WAVESUSDT: 1978 Tage, DELISTET, 2019-01-18–2024-06-17, API
+  + BCCUSDT: 371 Tage, DELISTET, 2017-11-11–2018-11-20, API
+  + MATICUSDT: 1965 Tage, DELISTET, 2019-04-26–2024-09-10, API
+  + EOSUSDT: 2556 Tage, DELISTET, 2018-05-28–2025-05-26, API
+  + OMGUSDT: 1903 Tage, DELISTET, 2019-04-03–2024-06-17, API
+  + ANCUSDT: 337 Tage, DELISTET, 2022-01-25–2022-12-27, API
+  + MIRUSDT: 618 Tage, DELISTET, 2021-04-19–2022-12-27, API
+  + BTTUSDT: 1083 Tage, DELISTET, 2019-01-31–2022-01-17, API
+  + XEMUSDT: 1302 Tage, DELISTET, 2020-11-24–2024-06-17, API
+  + HNTUSDT: 751 Tage, DELISTET, 2020-09-24–2022-10-14, API
+  + ZECUSDT: 2818 Tage, noch gehandelt, 2019-03-21–2026-12-06, API
+  + DASHUSDT: 2811 Tage, noch gehandelt, 2019-03-28–2026-12-06, API
+  + BTSUSDT: 1401 Tage, DELISTET, 2020-02-06–2023-12-07, API
+  + NANOUSDT: 1028 Tage, DELISTET, 2019-04-03–2022-01-24, API
+  + QTUMUSDT: 3185 Tage, noch gehandelt, 2018-03-19–2026-12-06, API
+  + ICXUSDT: 3005 Tage, DELISTET, 2018-06-13–2026-09-03, API
+  + ONTUSDT: 3104 Tage, noch gehandelt, 2018-06-08–2026-12-06, API
+  + IOTAUSDT: 3112 Tage, noch gehandelt, 2018-05-31–2026-12-06, API
+  + NEOUSDT: 3304 Tage, noch gehandelt, 2017-11-20–2026-12-06, API
+  + ZILUSDT: 2848 Tage, noch gehandelt, 2019-02-19–2026-12-06, API
+  + KNCUSDT: 2369 Tage, noch gehandelt, 2020-06-12–2026-12-06, API
+  + MKRUSDT: 1881 Tage, DELISTET, 2020-07-23–2025-09-15, API
+  + COMPUSDT: 2356 Tage, noch gehandelt, 2020-06-25–2026-12-06, API
+  + YFIUSDT: 2310 Tage, noch gehandelt, 2020-08-10–2026-12-06, API
+  + SXPUSDT: 2082 Tage, DELISTET, 2020-07-20–2026-04-01, API
+  + CVCUSDT: 2506 Tage, noch gehandelt, 2019-08-27–2026-12-06, API
+  + REPUSDT: 924 Tage, DELISTET, 2020-06-12–2022-12-22, API
+  + MCOUSDT: 340 Tage, DELISTET, 2019-11-19–2020-10-23, API
+  + HCUSDT: 413 Tage, DELISTET, 2019-09-25–2020-11-10, API
+  + TOMOUSDT: 1550 Tage, DELISTET, 2019-08-24–2023-11-20, API
+  + BNTUSDT: 2496 Tage, noch gehandelt, 2020-02-06–2026-12-06, API
+  + AGIXUSDT: 501 Tage, DELISTET, 2023-02-17–2024-07-01, API
+  + OCEANUSDT: 1413 Tage, DELISTET, 2020-08-19–2024-07-01, API
+  + FETUSDT: 2839 Tage, noch gehandelt, 2019-02-28–2026-12-06, API
+  + RNDRUSDT: 969 Tage, DELISTET, 2021-11-27–2024-07-22, API
+  + FTMUSDT: 2044 Tage, DELISTET, 2019-06-11–2025-01-13, API
+NEU-Coins mit > 300 Tagen: 40 von 40 (QNTUSDT, FLOWUSDT, CHZUSDT, KAVAUSDT, GALAUSDT, APEUSDT, DYDXUSDT, 1INCHUSDT, SNXUSDT, ZRXUSDT, ENSUSDT, LRCUSDT, ROSEUSDT, CFXUSDT, KSMUSDT, IOTXUSDT, CELOUSDT, ANKRUSDT, BATUSDT, ENJUSDT, SUSHIUSDT, STORJUSDT, WOOUSDT, MINAUSDT, JASMYUSDT, GMXUSDT, LDOUSDT, IMXUSDT, STXUSDT, SEIUSDT, TIAUSDT, WLDUSDT, JUPUSDT, ENAUSDT, PENDLEUSDT, WIFUSDT, BONKUSDT, FLOKIUSDT, ORDIUSDT, RENDERUSDT)
+Fear & Greed: 3227 Tage (ab 2018-02); vorher keine Daten → Filter inaktiv
+Modell U40 2020: Training bis 2019-09-13 (5433 Beispiele), Schwellen L 1.01 / S 1.01
+Modell U40 2021: Training bis 2020-08-01 (10720 Beispiele), Schwellen L 0.59 / S 1.01
+Modell U40 2022: Training bis 2021-07-16 (20232 Beispiele), Schwellen L 0.55 / S 0.5275
+Modell U40 2023: Training bis 2022-05-07 (30268 Beispiele), Schwellen L 1.01 / S 1.01
+Modell U40 2024: Training bis 2023-03-15 (41197 Beispiele), Schwellen L 0.555 / S 0.5575
+Modell U40 2025: Training bis 2024-01-11 (52669 Beispiele), Schwellen L 0.66 / S 0.55
+Modell U40 2026: Training bis 2024-11-04 (64349 Beispiele), Schwellen L 0.5325 / S 0.5525
+Modell HIST 2019: Training bis 2018-10-27 (2912 Beispiele), Schwellen L 1.01 / S 0.5275
+Modell HIST 2020: Training bis 2019-09-27 (10182 Beispiele), Schwellen L 1.01 / S 0.5425
+Modell HIST 2021: Training bis 2020-08-21 (22752 Beispiele), Schwellen L 0.55 / S 1.01
+Modell HIST 2022: Training bis 2021-07-10 (42008 Beispiele), Schwellen L 0.5525 / S 1.01
+Modell HIST 2023: Training bis 2022-04-27 (61715 Beispiele), Schwellen L 1.01 / S 0.5725
+Modell HIST 2024: Training bis 2023-02-09 (80935 Beispiele), Schwellen L 0.635 / S 0.55
+Modell HIST 2025: Training bis 2023-11-15 (99368 Beispiele), Schwellen L 0.5775 / S 0.5625
+Modell HIST 2026: Training bis 2024-08-02 (116346 Beispiele), Schwellen L 0.55 / S 0.5275
+NEU-Coins ab: QNT 2021-07-29, FLOW 2021-07-30, CHZ 2019-09-06, KAVA 2019-10-25, GALA 2021-09-13, APE 2022-03-17, DYDX 2021-09-09, 1INCH 2020-12-25, SNX 2020-07-09, ZRX 2019-02-28, ENS 2021-11-10, LRC 2020-06-12, ROSE 2020-11-19, CFX 2021-03-29, KSM 2020-09-04, IOTX 2019-11-14, CELO 2021-01-05, ANKR 2019-07-23, BAT 2019-03-04, ENJ 2019-04-18, SUSHI 2020-09-01, STORJ 2020-07-30, WOO 2022-02-08, MINA 2021-08-10, JASMY 2021-11-22, GMX 2022-10-05, LDO 2022-05-09, IMX 2022-01-10, STX 2019-10-25, SEI 2023-08-15, TIA 2023-10-31, WLD 2023-07-24, JUP 2024-01-31, ENA 2024-04-02, PENDLE 2023-07-03, WIF 2024-03-05, BONK 2023-12-15, FLOKI 2023-05-05, ORDI 2023-11-07, RENDER 2024-07-26
+A0       CAGR    0.8 % · MaxDD 11.7 % · Trades 320 · Ø 0.057 R [-0.12; 0.23] · Kosten 419 CHF · Not-Aus-Tage 0 · max. realisierter DD 10.2 % · Referenz: bisheriger Bot (alte Regeln, inkl. 2 %-Regel)
+A0b      CAGR    0.3 % · MaxDD 10.1 % · Trades 321 · Ø 0.055 R [-0.12; 0.23] · Kosten 278 CHF · Not-Aus-Tage 0 · max. realisierter DD 9.2 % · Referenz ohne 2 %-Regel
+A        CAGR    0.1 % · MaxDD 10.8 % · Trades 307 · Ø 0.037 R [-0.14; 0.21] · Kosten 430 CHF · Not-Aus-Tage 0 · max. realisierter DD 9.8 % · Kandidat: vollständiger Bot (korrigiert, 0.5 % Risiko)
+B        CAGR    4.2 % · MaxDD 8.1 % · Trades 582 · Ø 0.202 R [0.07; 0.34] · Kosten 935 CHF · Not-Aus-Tage 0 · max. realisierter DD 7.5 % · Einfache Trendfolge (50-T.-Ausbruch + MA200), ohne Modell/Agenten
+C        CAGR    5.1 % · MaxDD 8.5 % · Trades 511 · Ø 0.208 R [0.07; 0.35] · Kosten 905 CHF · Not-Aus-Tage 0 · max. realisierter DD 7.2 % · Trendfolge + Lernmodell
+D        CAGR    0.5 % · MaxDD 9.7 % · Trades 341 · Ø 0.122 R [-0.04; 0.29] · Kosten 415 CHF · Not-Aus-Tage 0 · max. realisierter DD 8.9 % · Trendfolge + Lernmodell + Agenten (inkl. BTC-Filter)
+A-bear   CAGR    1.6 % · MaxDD 8.3 % · Trades 376 · Ø 0.076 R [-0.08; 0.24] · Kosten 551 CHF · Not-Aus-Tage 0 · max. realisierter DD 7.3 % · A ohne Bitcoin-200-T.-Filter
+A-fg     CAGR    0.1 % · MaxDD 11.8 % · Trades 323 · Ø 0.041 R [-0.13; 0.21] · Kosten 384 CHF · Not-Aus-Tage 0 · max. realisierter DD 11.1 % · A ohne Angst/Gier-Filter
+A-fginv  CAGR    0.1 % · MaxDD 11.8 % · Trades 323 · Ø 0.041 R [-0.13; 0.21] · Kosten 384 CHF · Not-Aus-Tage 0 · max. realisierter DD 11.1 % · A mit umgekehrtem Angst/Gier-Filter
+A-vol    CAGR   -0.3 % · MaxDD 10.7 % · Trades 311 · Ø -0.011 R [-0.19; 0.16] · Kosten 385 CHF · Not-Aus-Tage 0 · max. realisierter DD 10.5 % · A ohne Volatilitäts-Agent
+A-trend  CAGR   -0.1 % · MaxDD 14.0 % · Trades 346 · Ø -0.031 R [-0.19; 0.13] · Kosten 414 CHF · Not-Aus-Tage 0 · max. realisierter DD 13.2 % · A ohne Trend-Agent (MA200/MA20/50)
+A-pause  CAGR    0.8 % · MaxDD 17.5 % · Trades 320 · Ø 0.044 R [-0.13; 0.22] · Kosten 719 CHF · Not-Aus-Tage 0 · max. realisierter DD 16.8 % · A ohne Verlustpausen
+A-cost   CAGR   -0.3 % · MaxDD 11.4 % · Trades 305 · Ø -0.008 R [-0.18; 0.17] · Kosten 638 CHF · Not-Aus-Tage 0 · max. realisierter DD 10.2 % · A Kostenstress (0.25 % je Seite)
+B-cost   CAGR    2.9 % · MaxDD 8.8 % · Trades 568 · Ø 0.173 R [0.04; 0.31] · Kosten 1314 CHF · Not-Aus-Tage 0 · max. realisierter DD 8.1 % · B Kostenstress (0.25 % je Seite)
+A-hist   CAGR   -1.7 % · MaxDD 15.3 % · Trades 452 · Ø -0.102 R [-0.24; 0.03] · Kosten 376 CHF · Not-Aus-Tage 0 · max. realisierter DD 15.5 % · A mit historischen/delisteten Coins
+B-hist   CAGR    2.1 % · MaxDD 8.1 % · Trades 626 · Ø 0.132 R [0.01; 0.25] · Kosten 817 CHF · Not-Aus-Tage 0 · max. realisierter DD 8.4 % · B mit historischen/delisteten Coins
+A-tr15   CAGR   -0.1 % · MaxDD 11.5 % · Trades 333 · Ø -0.024 R [-0.17; 0.12] · Kosten 415 CHF · Not-Aus-Tage 0 · max. realisierter DD 10.8 % · A Empfindlichkeit: Trail 1.5 ATR
+A-tr25   CAGR    0.6 % · MaxDD 10.3 % · Trades 281 · Ø 0.078 R [-0.13; 0.29] · Kosten 405 CHF · Not-Aus-Tage 0 · max. realisierter DD 9.2 % · A Empfindlichkeit: Trail 2.5 ATR
+A-be15   CAGR    1.3 % · MaxDD 12.1 % · Trades 337 · Ø 0.042 R [-0.14; 0.22] · Kosten 466 CHF · Not-Aus-Tage 0 · max. realisierter DD 11.0 % · A Empfindlichkeit: Einstand ab 1.5 ATR
+A-be25   CAGR    1.5 % · MaxDD 10.6 % · Trades 287 · Ø 0.120 R [-0.08; 0.32] · Kosten 470 CHF · Not-Aus-Tage 0 · max. realisierter DD 9.5 % · A Empfindlichkeit: Einstand ab 2.5 ATR
+B-30     CAGR    6.6 % · MaxDD 9.7 % · Trades 610 · Ø 0.222 R [0.09; 0.36] · Kosten 1153 CHF · Not-Aus-Tage 0 · max. realisierter DD 9.0 % · B Empfindlichkeit: 30-T.-Ausbruch
+B-100    CAGR    3.3 % · MaxDD 8.3 % · Trades 457 · Ø 0.206 R [0.05; 0.37] · Kosten 684 CHF · Not-Aus-Tage 0 · max. realisierter DD 7.4 % · B Empfindlichkeit: 100-T.-Ausbruch
+B-tr15   CAGR    3.2 % · MaxDD 9.8 % · Trades 602 · Ø 0.155 R [0.04; 0.27] · Kosten 832 CHF · Not-Aus-Tage 0 · max. realisierter DD 8.7 % · B Empfindlichkeit: Trail 1.5 ATR
+B-tr25   CAGR    4.4 % · MaxDD 7.4 % · Trades 534 · Ø 0.205 R [0.06; 0.35] · Kosten 810 CHF · Not-Aus-Tage 0 · max. realisierter DD 6.7 % · B Empfindlichkeit: Trail 2.5 ATR
+B-long   CAGR    4.6 % · MaxDD 7.3 % · Trades 419 · Ø 0.261 R [0.09; 0.43] · Kosten 788 CHF · Not-Aus-Tage 0 · max. realisierter DD 6.2 % · B nur Long
+B-pause  CAGR    8.0 % · MaxDD 8.4 % · Trades 643 · Ø 0.196 R [0.07; 0.32] · Kosten 1565 CHF · Not-Aus-Tage 0 · max. realisierter DD 7.4 % · B ohne Verlustpausen
+V2       CAGR    8.0 % · MaxDD 8.4 % · Trades 643 · Ø 0.196 R [0.07; 0.32] · Kosten 1565 CHF · Not-Aus-Tage 0 · max. realisierter DD 7.4 % · v2 (empfohlen): B mit festem Risiko + Not-Aus 15 % statt Selbsteinschätzung
+V2-cost  CAGR    7.0 % · MaxDD 9.0 % · Trades 643 · Ø 0.174 R [0.05; 0.30] · Kosten 2510 CHF · Not-Aus-Tage 0 · max. realisierter DD 8.1 % · v2 Kostenstress (0.25 % je Seite)
+V2-hist  CAGR    7.9 % · MaxDD 12.0 % · Trades 704 · Ø 0.189 R [0.07; 0.31] · Kosten 1690 CHF · Not-Aus-Tage 0 · max. realisierter DD 11.5 % · v2 mit historischen/delisteten Coins
+A-live   CAGR    9.2 % · MaxDD 9.0 % · Trades 453 · Ø 0.304 R [0.14; 0.47] · Kosten 756 CHF · Not-Aus-Tage 0 · max. realisierter DD 8.7 % · Info: bisheriger Bot mit heutigem Live-Modell (kennt die Daten = geschönt)
+A0-ref   CAGR    0.8 % · MaxDD 11.7 % · Trades 320 · Ø 0.057 R [-0.12; 0.23] · Kosten 419 CHF · Not-Aus-Tage 0 · max. realisierter DD 10.2 % · Gegencheck: bisheriger Bot, eingefrorener Originalcode referenz-v1
+C2       CAGR    7.5 % · MaxDD 9.3 % · Trades 565 · Ø 0.210 R [0.08; 0.34] · Kosten 1375 CHF · Not-Aus-Tage 0 · max. realisierter DD 7.8 % · v2 + Lernmodell-Filter (sonst identisch mit v2, 0.5 % Risiko)
+V2-r35   CAGR    6.6 % · MaxDD 6.8 % · Trades 620 · Ø 0.238 R [0.11; 0.37] · Kosten 1026 CHF · Not-Aus-Tage 0 · max. realisierter DD 5.9 % · v2 mit 0.35 % Risiko je Trade
+V2-r75   CAGR   12.2 % · MaxDD 12.4 % · Trades 640 · Ø 0.200 R [0.07; 0.33] · Kosten 2859 CHF · Not-Aus-Tage 0 · max. realisierter DD 10.9 % · v2 mit 0.75 % Risiko je Trade
+V2-r100  CAGR   16.2 % · MaxDD 16.2 % · Trades 640 · Ø 0.200 R [0.07; 0.33] · Kosten 4593 CHF · Not-Aus-Tage 0 · max. realisierter DD 14.3 % · v2 mit 1.0 % Risiko je Trade
+C2-r75   CAGR   11.1 % · MaxDD 13.6 % · Trades 565 · Ø 0.207 R [0.08; 0.34] · Kosten 2448 CHF · Not-Aus-Tage 0 · max. realisierter DD 11.5 % · C2 mit 0.75 % Risiko je Trade
+C2-r100  CAGR   10.1 % · MaxDD 16.9 % · Trades 488 · Ø 0.169 R [0.03; 0.30] · Kosten 3075 CHF · Not-Aus-Tage 315 · max. realisierter DD 15.1 % · C2 mit 1.0 % Risiko je Trade
+C2-c25   CAGR    6.7 % · MaxDD 10.1 % · Trades 565 · Ø 0.188 R [0.06; 0.32] · Kosten 2216 CHF · Not-Aus-Tage 0 · max. realisierter DD 8.6 % · C2 Kosten 0.25 % je Seite
+V2-c40   CAGR    5.6 % · MaxDD 10.5 % · Trades 643 · Ø 0.141 R [0.01; 0.27] · Kosten 3795 CHF · Not-Aus-Tage 0 · max. realisierter DD 9.3 % · v2 Kosten 0.40 % je Seite
+C2-c40   CAGR    5.4 % · MaxDD 12.9 % · Trades 565 · Ø 0.154 R [0.02; 0.29] · Kosten 3375 CHF · Not-Aus-Tage 0 · max. realisierter DD 11.6 % · C2 Kosten 0.40 % je Seite
+V2-c60   CAGR    3.7 % · MaxDD 12.4 % · Trades 643 · Ø 0.097 R [-0.03; 0.22] · Kosten 5285 CHF · Not-Aus-Tage 0 · max. realisierter DD 11.3 % · v2 Kosten 0.60 % je Seite
+C2-c60   CAGR    2.3 % · MaxDD 15.7 % · Trades 487 · Ø 0.079 R [-0.06; 0.21] · Kosten 3923 CHF · Not-Aus-Tage 320 · max. realisierter DD 15.1 % · C2 Kosten 0.60 % je Seite
+V2-neu   CAGR   -0.1 % · MaxDD 15.7 % · Trades 397 · Ø 0.002 R [-0.14; 0.14] · Kosten 519 CHF · Not-Aus-Tage 422 · max. realisierter DD 15.3 % · v2 auf 40 nie benutzten Coins (NEU)
+C2-neu   CAGR    0.4 % · MaxDD 15.8 % · Trades 193 · Ø 0.037 R [-0.18; 0.26] · Kosten 241 CHF · Not-Aus-Tage 1285 · max. realisierter DD 15.0 % · C2 auf NEU (Modell nur mit U40-Coins trainiert)
+A0-neu   CAGR    0.9 % · MaxDD 9.7 % · Trades 241 · Ø 0.144 R [-0.05; 0.34] · Kosten 218 CHF · Not-Aus-Tage 0 · max. realisierter DD 8.4 % · bisheriger Bot auf NEU
+V2-neu-x CAGR    0.9 % · MaxDD 19.5 % · Trades 467 · Ø 0.037 R [-0.10; 0.17] · Kosten 613 CHF · Not-Aus-Tage 0 · max. realisierter DD 19.1 % · v2 auf NEU ohne Not-Aus (zeigt den Effekt des Not-Aus)
+C2-neu-x CAGR    1.8 % · MaxDD 20.3 % · Trades 447 · Ø 0.071 R [-0.07; 0.22] · Kosten 596 CHF · Not-Aus-Tage 0 · max. realisierter DD 19.2 % · C2 auf NEU ohne Not-Aus
+V2-x     CAGR    8.0 % · MaxDD 8.4 % · Trades 643 · Ø 0.196 R [0.07; 0.32] · Kosten 1565 CHF · Not-Aus-Tage 0 · max. realisierter DD 7.4 % · v2 ohne Not-Aus (U40)
+
+Frage 1 – Zeitmaschine (Original wf-trades.json, 2021-01…2026-11, 1055 Trades): Median 6.9 %, chronologisch mit Deckel 7.9 %/J, ohne Deckel 14.3 %/J
+  gleiche Methode mit Audit-Modellen: Median 7.4 % · chronologisch 9.3 %/J · A0 Portfolio 2021-01…2026-11 1.0 %/J · A0 2019–2026 0.8 %/J
+
+Frage 5 – v2 vs. C2: Monats-Bootstrap Differenz 0.4 %/J [-2.5; 3.7] · v2 besser in 66 % der Stichproben
+  Leave-one-out: v2 6.7…9.2 % · C2 6.5…9.5 % · v2 > C2 in 29/40
+  Modell-Filter auf v2-Trades: angenommen 496 Ø 0.225 R · abgelehnt 99 Ø 0.041 R · Differenz 0.184 [-0.131; 0.499]
+
+Laufzeit 315 s
