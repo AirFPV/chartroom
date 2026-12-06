@@ -387,7 +387,7 @@ button{font:inherit;color:inherit}
   <small id="shareNote">Wer den Link öffnet, landet direkt in deinem Raum.</small>
 </div>
 
-<script src="core.js?v=46"></script>
+<script src="core.js?v=47"></script>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
 {
@@ -401,7 +401,7 @@ const SYMNAME={MULTI:'Multi-Coin',AAPL:'Apple (AAPL)',TSLA:'Tesla (TSLA)',NVDA:'
 const TFS={'1m':{m:1,bn:'1m',td:'1min'},'5m':{m:5,bn:'5m',td:'5min'},'15m':{m:15,bn:'15m',td:'15min'},'1h':{m:60,bn:'1h',td:'1h'},'4h':{m:240,bn:'4h',td:'4h'},'1D':{m:1440,bn:'1d',td:'1day'}};
 const isCrypto=s=>/USDT$/.test(s);
 const PFX='lumsnap-chartroom/v1/';
-const VER=46,CID=Math.random().toString(36).slice(2,10);
+const VER=47,CID=Math.random().toString(36).slice(2,10);
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 
 let me={n:store.get('cr.name')||'',col:store.get('cr.col')||COLS[Math.floor(Math.random()*COLS.length)]};
@@ -1472,10 +1472,10 @@ $('#logoutBtn').addEventListener('click',()=>{const id=(Math.random().toString(3
 
 /* ---------- Eingefrorener Paper-Vergleich (legacy-1.0 vs. v2-1.0), Daten aus dem Branch bot-state ---------- */
 $('#frzBox').addEventListener('toggle',async()=>{if(!$('#frzBox').open)return;const out=$('#frzOut');out.textContent='Lade …';
-  try{const j=await (await fetch('https://raw.githubusercontent.com/AirFPV/chartroom/bot-state/paper/summary.json?'+Date.now())).json();try{const k=await (await fetch('https://raw.githubusercontent.com/AirFPV/chartroom/bot-state/paper-research/summary.json?'+Date.now())).json();for(const [v,x] of Object.entries(k.versions||{}))j.versions[v+' (Forschung)']=x}catch(e){}out.replaceChildren();
+  try{const j=await (await fetch('https://raw.githubusercontent.com/AirFPV/chartroom/bot-state/paper/summary.json?'+Date.now())).json();let rep={};try{rep=await (await fetch('https://raw.githubusercontent.com/AirFPV/chartroom/bot-state/paper/report.json?'+Date.now())).json()}catch(e){}try{const k=await (await fetch('https://raw.githubusercontent.com/AirFPV/chartroom/bot-state/paper-research/summary.json?'+Date.now())).json();for(const [v,x] of Object.entries(k.versions||{}))j.versions[v+' (Forschung)']=x}catch(e){}out.replaceChildren();
     const g=document.createElement('div');g.className='botgrid';
     for(const [v,x] of Object.entries(j.versions||{})){if(x.error){g.append(cell(v,'⛔ '+x.error,'neg'));continue}
-      g.append(cell((x.name||v)+' · '+v,pp(x.rendite*100)+' · '+x.trades+' Trades · '+x.offen.length+' offen'+(x.notAus?' · ⛔ Not-Aus':''),x.rendite>=0?'pos':'neg'))}
+      const rk=Object.keys(rep.bots||{}).find(b=>v.startsWith(b)),rb=rk&&rep.bots[rk];g.append(cell((x.name||v)+' · '+v,pp(x.rendite*100)+' · '+x.trades+' Trades · '+x.offen.length+' offen'+(rb?' · Gesamt-Rückgang '+(rb.gesamtRueckgang*100).toFixed(1)+' %':'')+(x.notAus?' · ⛔ Not-Aus':''),x.rendite>=0?'pos':'neg'))}
     const p=document.createElement('p');p.className='btnote';p.textContent='Stand '+new Date(j.at).toLocaleString('de-CH')+' · Protokoll: github.com/AirFPV/chartroom/tree/bot-state/paper';out.append(g,p)}
   catch(e){out.textContent='Noch keine Daten (erster Lauf folgt beim nächsten Server-Durchgang).'}});
 /* ---------- Zeitmaschine: 10'000 Jahre aus echten Walk-Forward-Trades (Monats-Bootstrap) ---------- */
