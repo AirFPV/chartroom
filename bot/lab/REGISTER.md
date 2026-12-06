@@ -60,3 +60,23 @@ Referenzen: B0 und H2* (Trail 3, max 60 Tage).
 
 Bewertung wie R1 (Walk-Forward je Hypothese, CAGR bei 25 % Rückgang, Kosten-Stress 0.25 %, beste 20 Trades, DSR mit N = 84 + R2-Varianten).
 „Vielversprechend“ zusätzlich nur, wenn besser als H2* (nicht nur als B0).
+
+### R2 – Ergebnis (Lauf 6.12.2026, `lab/r2.txt`)
+
+| Variante | CAGR | max. Rückgang | Sharpe | Walk-Forward 2021–26 | bei 25 % Rückgang | ohne beste 20 | Urteil |
+|---|---|---|---|---|---|---|---|
+| H2* Trail 3 (Referenz) | +8.2 % | 13.1 % | 0.90 | +5.1 % / 13.1 % | 15.6 % | −11 R | – |
+| H4 Trail 3, Long, 10 Pos. | +12.2 % | 27.2 % | 0.80 | +5.0 % / 26.0 % | 11.2 % | +32 R | nicht vielversprechend |
+| H5 Mischung Trend/RS 50/50 | +8.4 % | 10.8 % | 1.20 | +4.8 % / 11.8 % | 20.7 % (Näherung) | +55 R | vielversprechend |
+| H6 Aufstocken max 2 | +11.6 % | 16.3 % | 0.97 | +7.8 % / 17.1 % | 17.7 % | −31 R | vielversprechend |
+
+Korrelation Trend/RS (Tagesrenditen): 0.24. Varianten in R2: 6 → Zählung 90.
+
+## R3 – zwei Hypothesen (festgelegt 6.12.2026 vor dem Lauf, letzte Runde auf diesen Daten)
+
+Referenzen: H6* (Trail 3, Aufstocken max 2), H5* (Mischung 50/50).
+- **H7 Kombination**: tägliche Mischung H6* / RS 30 Tage, Gewichte ∈ {50/50, 70/30}.
+- **H8 Exposition nach Marktphase** (aus R0: Longs etwas besser bei BTC über MA200, KI überlappen): H6* mit Risiko-Faktor (BTC über / unter MA200) ∈ {1.5 / 0.5, 1 / 0}.
+
+Bewertung wie R2; „vielversprechend“ nur, wenn besser als die bessere der beiden Referenzen.
+Danach Kandidatenwahl: höchste CAGR bei 25 % Rückgang unter den vielversprechenden Varianten, mit Walk-Forward-Calmar ≥ Referenzen. Keine weiteren Runden auf denselben Daten.
