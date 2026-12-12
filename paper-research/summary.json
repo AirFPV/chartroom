@@ -1,0 +1,19 @@
+{
+ "at": "2026-12-12T12:21:27.057Z",
+ "versions": {
+  "r1-0": {
+   "name": "Forschung r1-0 (v2 + Not-Aus mit Neustart, historische Coin-Auswahl)",
+   "start": "2026-12-06T00:52:55.314Z",
+   "konto": 9898.97,
+   "rendite": -0.0101,
+   "realisiert": 9898.97,
+   "trades": 2,
+   "gewinner": 0,
+   "R": -2.03,
+   "offen": [],
+   "notAus": false,
+   "rueckgangTageswert": 0.0101,
+   "auswahl": "2026-12"
+  }
+ }
+}
