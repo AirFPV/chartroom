@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Chart Room Pro</title>
+<meta name="theme-color" content="#131722">
+<style>
+:root{--bg:#131722;--panel:#1e222d;--panel2:#2a2e39;--line:#2a2e39;--line2:#363a45;--tx:#d1d4dc;--tx2:#787b86;--acc:#2962ff;--up:#089981;--dn:#f23645;--hov:#2a2e39;--grid:#1f2433;--warn:#ff9800;--shadow:0 6px 24px rgba(0,0,0,.45)}
+:root[data-theme=light]{--bg:#ffffff;--panel:#ffffff;--panel2:#f0f3fa;--line:#e0e3eb;--line2:#d1d4dc;--tx:#131722;--tx2:#787b86;--hov:#f0f3fa;--grid:#f0f3fa;--shadow:0 6px 24px rgba(0,0,0,.15)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:13px -apple-system,BlinkMacSystemFont,"Trebuchet MS",Roboto,Ubuntu,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+input,select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:5px 8px;outline:none}
+input:focus,select:focus{border-color:var(--acc)}
+svg{display:block}
+#app{display:grid;grid-template-columns:52px 1fr auto;grid-template-rows:46px 1fr auto;height:100%;gap:0}
+#top{grid-column:1/4;display:flex;align-items:center;gap:2px;padding:0 6px;border-bottom:4px solid var(--bg);background:var(--panel);overflow-x:auto;scrollbar-width:none}
+#top::-webkit-scrollbar{display:none}
+.sep{width:1px;height:24px;background:var(--line);margin:0 4px;flex:none}
+.tb{height:34px;min-width:34px;padding:0 8px;border-radius:4px;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;flex:none}
+.tb:hover{background:var(--hov)}
+.tb.on{color:var(--acc)}
+.tb svg{width:26px;height:26px}
+#logo{font-weight:700;letter-spacing:.2px;padding:0 10px 0 6px;display:flex;align-items:center;gap:7px;flex:none}
+#logo i{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#2962ff,#089981);display:block}
+#symBtn{font-weight:700;font-size:14px;gap:8px}
+#symBtn svg{width:18px;height:18px;color:var(--tx2)}
+.tfb{min-width:30px;padding:0 6px;font-weight:600}
+#tfMore{min-width:20px;padding:0 2px}
+.grow{flex:1;min-width:8px}
+#acct{font-size:12px;color:var(--tx2);padding:0 8px;line-height:1.2;text-align:right;flex:none}
+#acct b{color:var(--tx);font-size:13px}
+.btnp{background:var(--acc);color:#fff;border-radius:4px;height:32px;padding:0 14px;font-weight:600;flex:none}
+.btnp:hover{filter:brightness(1.1)}
+#left{background:var(--panel);border-right:4px solid var(--bg);display:flex;flex-direction:column;align-items:center;padding:4px 0;gap:2px;overflow-y:auto;scrollbar-width:none;position:relative;z-index:20}
+#left::-webkit-scrollbar{display:none}
+.lt{position:relative;width:44px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:4px;color:var(--tx);flex:none}
+.lt:hover{background:var(--hov)}
+.lt.on{color:var(--acc);background:rgba(41,98,255,.12)}
+.lt svg{width:28px;height:28px}
+.lt .ar{position:absolute;right:1px;bottom:3px;width:8px;height:8px;opacity:0;border-right:1.5px solid var(--tx2);border-bottom:1.5px solid var(--tx2);transform:rotate(-45deg) scale(.6)}
+.lgrp:hover .ar{opacity:1}
+.lsep{width:28px;height:1px;background:var(--line);margin:4px 0;flex:none}
+.fly{position:fixed;background:var(--panel);border:1px solid var(--line);border-radius:6px;box-shadow:var(--shadow);padding:6px 0;z-index:100;min-width:240px}
+.fly .hd{font-size:11px;color:var(--tx2);text-transform:uppercase;letter-spacing:.6px;padding:6px 14px 4px}
+.fly button{display:flex;align-items:center;gap:10px;width:100%;padding:6px 14px;text-align:left}
+.fly button:hover{background:var(--hov)}
+.fly button.on{color:var(--acc)}
+.fly button svg{width:26px;height:26px;flex:none}
+.fly kbd{margin-left:auto;color:var(--tx2);font:11px inherit}
+#center{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--bg)}
+#chartwrap{position:relative;flex:1;min-height:0;touch-action:none}
+#ov{position:absolute;left:0;top:0;pointer-events:none;z-index:4}
+#legend{position:absolute;left:10px;top:8px;z-index:6;pointer-events:none;font-size:13px;max-width:calc(100% - 90px)}
+#legend .l1{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+#legend .nm{font-size:15px;font-weight:600}
+#legend .src{color:var(--tx2);font-size:12px}
+#legend .ohlc span{margin-right:8px}
+#legend .ohlc em{font-style:normal;color:var(--tx2);margin-right:2px}
+#legend .ir{display:flex;align-items:center;gap:6px;margin-top:3px;pointer-events:auto;width:max-content;padding:1px 4px;border-radius:3px;border:1px solid transparent}
+#legend .ir:hover{border-color:var(--line2);background:var(--bg)}
+#legend .ir .ic{display:none;gap:2px}
+#legend .ir:hover .ic{display:flex}
+#legend .ir .ic button{width:20px;height:20px;border-radius:3px;color:var(--tx2)}
+#legend .ir .ic button:hover{background:var(--hov);color:var(--tx)}
+#legend .ir .ic svg{width:18px;height:18px;margin:auto}
+#legend .ir.off .v{opacity:.35}
+#qt{display:flex;gap:4px;margin-top:8px;pointer-events:auto;width:max-content}
+#qt button{border-radius:4px;padding:3px 10px;text-align:center;line-height:1.15;min-width:84px;border:1px solid}
+#qt .s{color:var(--dn);border-color:var(--dn)}
+#qt .b{color:var(--up);border-color:var(--up)}
+#qt .s:hover{background:var(--dn);color:#fff}#qt .b:hover{background:var(--up);color:#fff}
+#qt small{display:block;font-size:10px;opacity:.8}
+#qt input{width:72px;text-align:center;padding:2px 4px}
+#banner{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:7;background:var(--panel);border:1px solid var(--line2);border-radius:8px;padding:16px 20px;max-width:380px;text-align:center;box-shadow:var(--shadow);display:none}
+#banner p{margin:0 0 12px;line-height:1.45}
+#ftb{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:8;display:none;align-items:center;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:6px;box-shadow:var(--shadow);padding:3px}
+#ftb .tb{height:30px;min-width:30px;padding:0 6px}
+#ftb .tb svg{width:22px;height:22px}
+#ftb .sw{width:18px;height:18px;border-radius:3px;border:2px solid var(--line2)}
+#ftb select{padding:3px 4px;background:var(--panel);border:0}
+.pop{position:absolute;z-index:120;background:var(--panel);border:1px solid var(--line);border-radius:6px;box-shadow:var(--shadow);padding:10px}
+.pal{display:grid;grid-template-columns:repeat(8,20px);gap:5px}
+.pal button{width:20px;height:20px;border-radius:3px;border:1px solid rgba(128,128,128,.4)}
+#goRT{position:absolute;right:80px;bottom:40px;z-index:6;width:30px;height:30px;border-radius:50%;background:var(--panel);border:1px solid var(--line2);display:none;box-shadow:var(--shadow)}
+#goRT svg{width:18px;height:18px;margin:auto}
+#bottom{grid-column:2/4;background:var(--panel);border-top:4px solid var(--bg);display:flex;flex-direction:column;min-height:0}
+#bottom.col #bbody{display:none}
+#bhead{display:flex;align-items:center;gap:2px;padding:0 6px;height:38px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+#bhead .tab{height:38px;padding:0 12px;border-bottom:2px solid transparent;color:var(--tx2);font-weight:600;white-space:nowrap}
+#bhead .tab.on{color:var(--tx);border-color:var(--acc)}
+#bsum{display:flex;gap:18px;font-size:12px;color:var(--tx2);padding:0 10px;white-space:nowrap}
+#bsum b{display:block;color:var(--tx);font-size:13px}
+#bbody{height:210px;overflow:auto}
+#bottom.big #bbody{height:360px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th{position:sticky;top:0;background:var(--panel);color:var(--tx2);font-weight:500;text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:hover td{background:var(--hov)}
+td input{width:90px;padding:2px 6px}
+.pos{color:var(--up)}.neg{color:var(--dn)}.mut{color:var(--tx2)}
+.xb{border:1px solid var(--line2);border-radius:4px;padding:3px 9px;font-size:12px}
+.xb:hover{background:var(--hov)}
+.empty{padding:28px;text-align:center;color:var(--tx2)}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px 22px;padding:14px 16px}
+.kgrid label{display:flex;flex-direction:column;gap:5px;color:var(--tx2);font-size:12px}
+.stat{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;padding:0 16px 16px}
+.stat div{background:var(--panel2);border-radius:6px;padding:9px 11px;color:var(--tx2);font-size:11.5px}
+.stat b{display:block;color:var(--tx);font-size:16px;margin-top:3px}
+#right{grid-row:2/4;grid-column:3;width:310px;background:var(--panel);border-left:4px solid var(--bg);display:flex;flex-direction:column;min-height:0}
+#right.hide{display:none}
+#rtabs{display:flex;border-bottom:1px solid var(--line);flex:none}
+#rtabs button{flex:1;height:38px;color:var(--tx2);font-weight:600;border-bottom:2px solid transparent}
+#rtabs button.on{color:var(--tx);border-color:var(--acc)}
+#rbody{flex:1;overflow:auto;min-height:0}
+.wl{display:grid;grid-template-columns:1fr auto auto 18px;gap:0 10px;align-items:center;padding:7px 12px;cursor:pointer;border-left:3px solid transparent}
+.wl:hover{background:var(--hov)}
+.wl.on{background:rgba(41,98,255,.1);border-left-color:var(--acc)}
+.wl .s{font-weight:600}.wl .n{display:block;font-size:11px;color:var(--tx2);font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:120px}
+.wl .p{text-align:right;font-variant-numeric:tabular-nums}.wl .c{text-align:right;min-width:58px;font-variant-numeric:tabular-nums}
+.wl .x{opacity:0;color:var(--tx2)}.wl:hover .x{opacity:1}
+.rh{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;color:var(--tx2);font-size:12px;border-bottom:1px solid var(--line)}
+.rh button{border-radius:4px;padding:3px 6px}.rh button:hover{background:var(--hov);color:var(--tx)}
+.ob{display:flex;align-items:center;gap:8px;padding:6px 12px;cursor:pointer}
+.ob:hover{background:var(--hov)}.ob.on{background:rgba(41,98,255,.12)}
+.ob .nm{flex:1}.ob button{color:var(--tx2);width:22px;height:22px;border-radius:3px}.ob button:hover{color:var(--tx);background:var(--panel2)}
+.ob svg{width:20px;height:20px;margin:auto}
+.ob .dot{width:10px;height:10px;border-radius:2px;flex:none}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:none;align-items:flex-start;justify-content:center;padding-top:8vh}
+.modal.on{display:flex}
+.mbox{background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);width:min(560px,94vw);max-height:80vh;display:flex;flex-direction:column}
+.mh{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;font-size:16px;font-weight:600;border-bottom:1px solid var(--line)}
+.mh button{width:28px;height:28px;border-radius:4px;color:var(--tx2)}.mh button:hover{background:var(--hov)}
+.mb{padding:14px 18px;overflow:auto}
+#sq{width:100%;font-size:15px;padding:9px 12px}
+.cats{display:flex;gap:6px;margin:10px 0 6px;flex-wrap:wrap}
+.cats button{border:1px solid var(--line2);border-radius:14px;padding:3px 12px;font-size:12px}
+.cats button.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.sr{display:flex;align-items:center;gap:10px;padding:8px 6px;border-radius:4px;cursor:pointer}
+.sr:hover,.sr.act{background:var(--hov)}
+.sr b{min-width:90px}.sr .d{flex:1;color:var(--tx2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{font-size:10.5px;padding:2px 7px;border-radius:10px;background:var(--panel2);color:var(--tx2);white-space:nowrap}
+.il{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:4px;cursor:pointer}
+.il:hover{background:var(--hov)}.il span{flex:1}.il small{color:var(--tx2)}
+#ticket{position:absolute;right:12px;top:56px;z-index:30;width:300px;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);display:none}
+#ticket.on{display:block}
+#ticket .th{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;font-weight:600;border-bottom:1px solid var(--line);cursor:move}
+#ticket .tbd{padding:12px;display:flex;flex-direction:column;gap:10px}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sides button{border-radius:5px;padding:7px 6px;border:1px solid var(--line2);line-height:1.2}
+.sides button small{display:block;font-size:11px;opacity:.85}
+.sides .s.on{background:var(--dn);border-color:var(--dn);color:#fff}
+.sides .b.on{background:var(--up);border-color:var(--up);color:#fff}
+.seg{display:flex;border:1px solid var(--line2);border-radius:5px;overflow:hidden}
+.seg button{flex:1;padding:5px 0;color:var(--tx2)}.seg button.on{background:var(--panel2);color:var(--tx)}
+.frow{display:grid;grid-template-columns:86px 1fr;align-items:center;gap:8px;font-size:12px;color:var(--tx2)}
+.frow input{width:100%}
+.frow label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.tsum{background:var(--panel2);border-radius:6px;padding:8px 10px;font-size:12px;display:grid;grid-template-columns:1fr auto;gap:3px 8px;color:var(--tx2)}
+.tsum b{color:var(--tx);font-weight:500;text-align:right}
+#tSubmit{height:38px;border-radius:5px;color:#fff;font-weight:700}
+#toasts{position:fixed;right:16px;bottom:16px;z-index:300;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.toast{background:var(--panel);border:1px solid var(--line2);border-left:4px solid var(--acc);border-radius:6px;padding:10px 14px;box-shadow:var(--shadow);max-width:360px;animation:tin .2s}
+.toast.up{border-left-color:var(--up)}.toast.dn{border-left-color:var(--dn)}.toast.wa{border-left-color:var(--warn)}
+@keyframes tin{from{transform:translateY(10px);opacity:0}}
+#txtEd{position:absolute;z-index:40;display:none;min-width:160px;min-height:34px;font:14px inherit;background:var(--panel);color:var(--tx);border:1px solid var(--acc);border-radius:4px;padding:6px;resize:both}
+.hint{color:var(--tx2);font-size:12px;line-height:1.5}
+a{color:var(--acc)}
+@media (max-width:900px){#right{position:fixed;right:0;top:46px;bottom:0;z-index:50;box-shadow:var(--shadow)}#acct{display:none}#app{grid-template-columns:46px 1fr}#bottom{grid-column:2/3}.lt{width:40px}#bbody{height:170px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <a id="logo" href="./" title="Zurück zum Chart Room (Multiplayer)" style="color:inherit;text-decoration:none"><i></i>Chart Room <span style="color:var(--acc)">Pro</span></a>
+    <div class="sep"></div>
+    <button class="tb" id="symBtn" title="Symbolsuche (einfach lostippen)"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7.5" cy="7.5" r="5"/><path d="M11.5 11.5l4 4"/></svg><span id="symTxt">BTCUSDT</span></button>
+    <button class="tb" id="cmpAdd" title="Zur Watchlist hinzufügen"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 8v12M8 14h12"/><circle cx="14" cy="14" r="9"/></svg></button>
+    <div class="sep"></div>
+    <div id="tfs" style="display:flex;gap:1px"></div>
+    <div class="sep"></div>
+    <button class="tb" id="ctBtn" title="Chart-Typ"></button>
+    <button class="tb" id="indBtn" title="Indikatoren"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 21l6-7 5 4 9-11"/><path d="M19 7h5v5"/></svg><span>Indikatoren</span></button>
+    <button class="tb" id="alBtn" title="Preisalarm erstellen"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 19V13a6 6 0 0 1 12 0v6l2 2H6z"/><path d="M12 23a2 2 0 0 0 4 0"/></svg><span>Alarm</span></button>
+    <div class="sep"></div>
+    <button class="tb" id="undoB" title="Rückgängig (Strg+Z)"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 11h11a5 5 0 0 1 0 10h-6"/><path d="M12 7l-4 4 4 4"/></svg></button>
+    <button class="tb" id="redoB" title="Wiederholen (Strg+Y)"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 11H9a5 5 0 0 0 0 10h6"/><path d="M16 7l4 4-4 4"/></svg></button>
+    <div class="grow"></div>
+    <div id="acct"></div>
+    <button class="btnp" id="tradeBtn">Handeln</button>
+    <div class="sep"></div>
+    <button class="tb" id="keyBtn" title="Datenquellen / API-Key"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="17" r="5"/><path d="M14 13l9-9M19 8l3 3M17 10l2 2"/></svg></button>
+    <button class="tb" id="shotBtn" title="Screenshot"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 9h5l2-3h6l2 3h5v13H4z"/><circle cx="14" cy="15" r="4"/></svg></button>
+    <button class="tb" id="fsBtn" title="Vollbild"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 11V5h6M17 5h6v6M23 17v6h-6M11 23H5v-6"/></svg></button>
+    <button class="tb" id="thBtn" title="Hell / Dunkel"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 17A8 8 0 0 1 11 8a8 8 0 1 0 9 9z"/></svg></button>
+    <button class="tb" id="rpBtn" title="Watchlist ein/aus"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="6" width="18" height="16" rx="2"/><path d="M17 6v16"/></svg></button>
+  </div>
+  <div id="left"></div>
+  <div id="center">
+    <div id="chartwrap">
+      <canvas id="ov"></canvas>
+      <div id="legend"><div class="l1"><span class="nm" id="lgNm"></span><span class="src" id="lgSrc"></span><span class="ohlc" id="lgO"></span></div><div id="lgInd"></div>
+        <div id="qt"><button class="s" id="qSell">Verkaufen<small id="qsP">–</small></button><input id="qQty" title="Menge"><button class="b" id="qBuy">Kaufen<small id="qbP">–</small></button></div>
+      </div>
+      <div id="ftb"></div>
+      <div id="banner"></div>
+      <button id="goRT" title="Zur Echtzeit"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4l5 5-5 5M12 4v10"/></svg></button>
+      <textarea id="txtEd" placeholder="Text…"></textarea>
+    </div>
+    <div id="ticket">
+      <div class="th" id="tHead"><span id="tTitle">Order</span><button id="tClose" class="tb" style="height:24px;min-width:24px">✕</button></div>
+      <div class="tbd">
+        <div class="sides"><button class="s" id="tSell">Verkaufen<small id="tsP">–</small></button><button class="b" id="tBuy">Kaufen<small id="tbP">–</small></button></div>
+        <div class="seg" id="tType"><button data-v="market" class="on">Markt</button><button data-v="limit">Limit</button><button data-v="stop">Stop</button></div>
+        <div class="frow" id="tPriceRow" style="display:none"><span>Preis</span><input id="tPrice" type="number" step="any"></div>
+        <div class="frow"><span>Menge</span><input id="tQty" type="number" step="any" min="0"></div>
+        <div class="frow"><label><input type="checkbox" id="tSlOn"> Stop-Loss</label><input id="tSl" type="number" step="any"></div>
+        <div class="frow"><label><input type="checkbox" id="tTpOn"> Take-Profit</label><input id="tTp" type="number" step="any"></div>
+        <div class="frow"><span>Risiko %</span><div style="display:flex;gap:6px"><input id="tRisk" type="number" step="0.1" min="0.1" style="width:70px"><button class="xb" id="tCalc" title="Menge aus Risiko und Stop berechnen">Menge berechnen</button></div></div>
+        <div class="tsum" id="tSum"></div>
+        <button id="tSubmit">Kaufen</button>
+        <div class="hint">Linien im Chart ziehen, um Preis, Stop und Ziel zu ändern. Papertrading mit Spielgeld.</div>
+      </div>
+    </div>
+  </div>
+  <div id="right">
+    <div id="rtabs"><button data-t="watch" class="on">Watchlist</button><button data-t="obj">Objekte</button><button data-t="alerts">Alarme</button></div>
+    <div id="rbody"></div>
+  </div>
+  <div id="bottom">
+    <div id="bhead">
+      <button class="tb" id="bCol" title="Ein-/Ausklappen" style="height:30px;min-width:30px"><svg id="bColI" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 16l5-5 5 5"/></svg></button>
+      <button class="tab on" data-t="pos">Positionen</button><button class="tab" data-t="ord">Orders</button><button class="tab" data-t="hist">Verlauf</button><button class="tab" data-t="acc">Konto &amp; Statistik</button>
+      <div class="grow"></div><div id="bsum"></div>
+    </div>
+    <div id="bbody"></div>
+  </div>
+</div>
+<div class="modal" id="mSearch"><div class="mbox"><div class="mh"><span id="sTitle">Symbolsuche</span><button data-close>✕</button></div><div class="mb"><input id="sq" placeholder="Symbol oder Name, z. B. AAPL, BTC, EUR/USD, LMT" autocomplete="off" spellcheck="false"><div class="cats" id="sCats"></div><div id="sRes"></div></div></div></div>
+<div class="modal" id="mInd"><div class="mbox"><div class="mh"><span>Indikatoren</span><button data-close>✕</button></div><div class="mb"><input id="iq" placeholder="Suchen" style="width:100%;margin-bottom:8px"><div id="iList"></div></div></div></div>
+<div class="modal" id="mKey"><div class="mbox"><div class="mh"><span>Datenquellen</span><button data-close>✕</button></div><div class="mb">
+  <p class="hint" style="margin-top:0"><b style="color:var(--tx)">Krypto</b> (BTC, ETH, SOL …) kommt live und ohne Key von Binance.<br><b style="color:var(--tx)">Aktien, ETFs, Forex, Gold</b> kommen von Twelve Data. Dafür brauchst du deinen Gratis-Key (derselbe wie im Chart Room).</p>
+  <label class="hint">Twelve-Data-API-Key<input id="kIn" style="width:100%;margin-top:6px" placeholder="Key einfügen" autocomplete="off"></label>
+  <p class="hint" id="kUse"></p>
+  <p class="hint">Gratis-Plan: 8 Abfragen pro Minute und 800 pro Tag. Der Chart holt bei Aktien jede Minute neue Kurse, die Watchlist alle 5 Minuten. Der Key bleibt nur in deinem Browser. <a href="https://twelvedata.com/account/api-keys" target="_blank" rel="noopener">Key bei Twelve Data holen</a></p>
+  <div style="display:flex;justify-content:flex-end;gap:8px"><button class="xb" data-close>Abbrechen</button><button class="btnp" id="kSave">Speichern</button></div>
+</div></div></div>
+<div class="modal" id="mAlert"><div class="mbox" style="width:min(380px,94vw)"><div class="mh"><span>Preisalarm</span><button data-close>✕</button></div><div class="mb">
+  <div class="frow" style="margin-bottom:10px"><span>Symbol</span><b id="aSym" style="color:var(--tx)"></b></div>
+  <div class="frow" style="margin-bottom:10px"><span>Preis</span><input id="aPrice" type="number" step="any"></div>
+  <div class="frow" style="margin-bottom:14px"><span>Notiz</span><input id="aNote" placeholder="optional"></div>
+  <div style="display:flex;justify-content:flex-end;gap:8px"><button class="xb" data-close>Abbrechen</button><button class="btnp" id="aSave">Alarm erstellen</button></div>
+</div></div></div>
+<div class="modal" id="mConf"><div class="mbox" style="width:min(380px,94vw)"><div class="mh"><span id="cT">Sicher?</span><button data-close>✕</button></div><div class="mb"><p id="cM" style="margin-top:0"></p><div style="display:flex;justify-content:flex-end;gap:8px"><button class="xb" data-close>Abbrechen</button><button class="btnp" id="cOk" style="background:var(--dn)">Ja</button></div></div></div></div>
+<div id="toasts"></div>
+<script src="https://unpkg.com/lightweight-charts@5.1.0/dist/lightweight-charts.standalone.production.js"></script>
+<script src="pro.js"></script>
+</body>
+</html>
