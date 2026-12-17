@@ -169,6 +169,7 @@ td input{width:90px;padding:2px 6px}
 #rbar .tb{height:32px;min-width:32px;padding:0 7px}#rbar .tb svg{width:22px;height:22px}#rbar .tb[disabled]{opacity:.35;pointer-events:none}
 #rbar .rplay{background:var(--acc);color:#fff}#rbar .rplay:hover{background:var(--acc);filter:brightness(1.1)}
 #rbar .rl{font-size:10.5px;font-weight:700;letter-spacing:.8px;color:var(--warn);padding:0 8px 0 4px}#rbar select{padding:4px 6px;background:var(--panel)}
+#rbar input[type=date],#rbar input[type=time]{padding:4px 6px;background:var(--panel);color-scheme:dark}:root[data-theme=light] #rbar input{color-scheme:light}#rbar #rPre{max-width:118px}#rbar #rGo{font-weight:600;color:var(--acc)}
 #rbar .rchk{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--tx2);padding:0 6px;cursor:pointer}#rbar .rd{font-size:12px;color:var(--tx2);padding:0 8px;font-variant-numeric:tabular-nums}
 .hint{color:var(--tx2);font-size:12px;line-height:1.5}
 a{color:var(--acc)}
@@ -193,6 +194,7 @@ a{color:var(--acc)}
     <button class="tb" id="undoB" title="Rückgängig (Strg+Z)"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 11h11a5 5 0 0 1 0 10h-6"/><path d="M12 7l-4 4 4 4"/></svg></button>
     <button class="tb" id="redoB" title="Wiederholen (Strg+Y)"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 11H9a5 5 0 0 0 0 10h6"/><path d="M16 7l4 4-4 4"/></svg></button>
     <div class="grow"></div>
+    <button class="tb" id="tzBtn" title="Zeitzone des Charts"></button>
     <div id="acct"></div>
     <button class="btnp" id="tradeBtn">Handeln</button>
     <div class="sep"></div>
