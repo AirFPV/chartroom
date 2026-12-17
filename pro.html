@@ -165,6 +165,11 @@ td input{width:90px;padding:2px 6px}
 .toast.up{border-left-color:var(--up)}.toast.dn{border-left-color:var(--dn)}.toast.wa{border-left-color:var(--warn)}
 @keyframes tin{from{transform:translateY(10px);opacity:0}}
 #txtEd{position:absolute;z-index:40;display:none;min-width:160px;min-height:34px;font:14px inherit;background:var(--panel);color:var(--tx);border:1px solid var(--acc);border-radius:4px;padding:6px;resize:both}
+#rbar{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:9;display:none;align-items:center;gap:2px;background:var(--panel);border:1px solid var(--line2);border-radius:8px;box-shadow:var(--shadow);padding:4px 6px;white-space:nowrap;max-width:calc(100% - 20px);overflow-x:auto;scrollbar-width:none}
+#rbar .tb{height:32px;min-width:32px;padding:0 7px}#rbar .tb svg{width:22px;height:22px}#rbar .tb[disabled]{opacity:.35;pointer-events:none}
+#rbar .rplay{background:var(--acc);color:#fff}#rbar .rplay:hover{background:var(--acc);filter:brightness(1.1)}
+#rbar .rl{font-size:10.5px;font-weight:700;letter-spacing:.8px;color:var(--warn);padding:0 8px 0 4px}#rbar select{padding:4px 6px;background:var(--panel)}
+#rbar .rchk{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--tx2);padding:0 6px;cursor:pointer}#rbar .rd{font-size:12px;color:var(--tx2);padding:0 8px;font-variant-numeric:tabular-nums}
 .hint{color:var(--tx2);font-size:12px;line-height:1.5}
 a{color:var(--acc)}
 @media (max-width:900px){#right{position:fixed;right:0;top:46px;bottom:0;z-index:50;box-shadow:var(--shadow)}#acct{display:none}#app{grid-template-columns:46px 1fr}#bottom{grid-column:2/3}.lt{width:40px}#bbody{height:170px}}
@@ -182,6 +187,7 @@ a{color:var(--acc)}
     <div class="sep"></div>
     <button class="tb" id="ctBtn" title="Chart-Typ"></button>
     <button class="tb" id="indBtn" title="Indikatoren"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 21l6-7 5 4 9-11"/><path d="M19 7h5v5"/></svg><span>Indikatoren</span></button>
+    <button class="tb" id="rpB" title="Replay: Vergangenheit Kerze für Kerze abspielen"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 8l-7 6 7 6zM22 8l-7 6 7 6z"/></svg><span>Replay</span></button>
     <button class="tb" id="alBtn" title="Preisalarm erstellen"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 19V13a6 6 0 0 1 12 0v6l2 2H6z"/><path d="M12 23a2 2 0 0 0 4 0"/></svg><span>Alarm</span></button>
     <div class="sep"></div>
     <button class="tb" id="undoB" title="Rückgängig (Strg+Z)"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 11h11a5 5 0 0 1 0 10h-6"/><path d="M12 7l-4 4 4 4"/></svg></button>
@@ -206,6 +212,7 @@ a{color:var(--acc)}
       <div id="ftb"></div>
       <div id="banner"></div>
       <button id="goRT" title="Zur Echtzeit"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4l5 5-5 5M12 4v10"/></svg></button>
+      <div id="rbar"></div>
       <textarea id="txtEd" placeholder="Text…"></textarea>
     </div>
     <div id="ticket">
