@@ -1,0 +1,38 @@
+{
+ "at": "2026-12-19T19:24:18.825Z",
+ "versions": {
+  "k1-0": {
+   "name": "Labor-Kandidat k1-0 (Trend Trail 3 + Relative Stärke, je 50 %)",
+   "start": "2026-12-06T10:06:14.706Z",
+   "konto": 9959.29,
+   "rendite": -0.0041,
+   "trades": 1,
+   "offen": [
+    {
+     "teil": "T",
+     "sym": "BCHUSDT",
+     "side": -1,
+     "e": 170.4,
+     "sl": 195.24643696397803
+    },
+    {
+     "teil": "T",
+     "sym": "NEARUSDT",
+     "side": -1,
+     "e": 2.493,
+     "sl": 2.9468644700727444
+    },
+    {
+     "teil": "T",
+     "sym": "ZECUSDT",
+     "side": -1,
+     "e": 629,
+     "sl": 770.361629566687
+    }
+   ],
+   "T": 4959.29,
+   "RS": 5000,
+   "notAus": false
+  }
+ }
+}
