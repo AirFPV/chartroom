@@ -34,7 +34,7 @@ const P={
  gear:'<circle cx="14" cy="14" r="3.5"/><path d="M14 4v3M14 21v3M4 14h3M21 14h3M7 7l2 2M19 19l2 2M7 21l2-2M19 9l2-2"/>',x:'<path d="M8 8l12 12M20 8L8 20"/>',
  bell:'<path d="M8 19V13a6 6 0 0 1 12 0v6l2 2H6z"/><path d="M12 23a2 2 0 0 0 4 0"/>',order:'<path d="M6 7h16v14H6z"/><path d="M10 12h8M10 16h5"/>',
  candles:'<path d="M9 5v18M19 7v14"/><rect x="7" y="9" width="4" height="9" fill="currentColor"/><rect x="17" y="10" width="4" height="7"/>',
- hollow:'<path d="M9 5v18M19 7v14"/><rect x="7" y="9" width="4" height="9"/><rect x="17" y="10" width="4" height="7" fill="currentColor"/>',
+ mono:'<path d="M9 5v18M19 7v14" stroke-width="1.4"/><rect x="7" y="9" width="4" height="9" fill="var(--panel)"/><rect x="17" y="10" width="4" height="7" fill="var(--panel)" opacity=".6"/>', hollow:'<path d="M9 5v18M19 7v14"/><rect x="7" y="9" width="4" height="9"/><rect x="17" y="10" width="4" height="7" fill="currentColor"/>',
  bars:'<path d="M9 5v18M6 9h3M9 19h3M19 7v14M16 17h3M19 10h3"/>',line:'<path d="M4 20l6-7 5 4 9-10"/>',area:'<path d="M4 20l6-7 5 4 9-10v16H4z" fill="currentColor" fill-opacity=".25"/><path d="M4 20l6-7 5 4 9-10"/>',
  baseline:'<path d="M4 14h20" stroke-dasharray="2 2"/><path d="M4 18l5-8 5 6 5-9 5 5"/>',ha:'<path d="M9 5v18M19 7v14"/><rect x="7" y="8" width="4" height="10" rx="1.5" fill="currentColor"/><rect x="17" y="10" width="4" height="7" rx="1.5"/>',
 };
@@ -44,7 +44,7 @@ const ic=(n,s=1.4)=>`<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" 
 const TFS={'1m':{s:60,bn:'1m',td:'1min',l:'1m'},'3m':{s:180,bn:'3m',td:null,l:'3m'},'5m':{s:300,bn:'5m',td:'5min',l:'5m'},'15m':{s:900,bn:'15m',td:'15min',l:'15m'},'30m':{s:1800,bn:'30m',td:'30min',l:'30m'},
  '1h':{s:3600,bn:'1h',td:'1h',l:'1h'},'2h':{s:7200,bn:'2h',td:'2h',l:'2h'},'4h':{s:14400,bn:'4h',td:'4h',l:'4h'},'1D':{s:86400,bn:'1d',td:'1day',l:'1D'},'1W':{s:604800,bn:'1w',td:'1week',l:'1W'},'1M':{s:2592000,bn:'1M',td:'1month',l:'1M'}};
 const TF_MAIN=['1m','5m','15m','1h','4h','1D','1W'];
-const CTYPES=[['candles','Kerzen'],['hollow','Hohle Kerzen'],['ha','Heikin Ashi'],['bars','Balken (OHLC)'],['line','Linie'],['area','Fläche'],['baseline','Basislinie']];
+const CTYPES=[['mono','Hohl Weiss/Grau (wie dein TradingView)'],['candles','Kerzen'],['hollow','Hohle Kerzen'],['ha','Heikin Ashi'],['bars','Balken (OHLC)'],['line','Linie'],['area','Fläche'],['baseline','Basislinie']];
 const TOOLS={
  cross:{n:'Fadenkreuz',g:'cur'},dot:{n:'Punkt',g:'cur'},arrow:{n:'Pfeil',g:'cur'},eraser:{n:'Radierer',g:'cur'},
  trend:{n:'Trendlinie',g:'line',k:'Alt+T',np:2},ray:{n:'Strahl',g:'line',np:2},ext:{n:'Verlängerte Linie',g:'line',np:2},arrowline:{n:'Pfeil',g:'line',np:2},
@@ -74,6 +74,7 @@ const IND={
 /* ---------- Zustand ---------- */
 const S=Object.assign({tz:'America/New_York',sym:DEF_WATCH[0],tf:'1h',ct:'candles',theme:'dark',magnet:false,stay:false,right:innerWidth>900,inds:[{id:uid(),t:'vol',p:{},on:true},{id:uid(),t:'ema',p:{len:20},c:['#2962ff'],on:true},{id:uid(),t:'ema',p:{len:50},c:['#ff9800'],on:true}],watch:DEF_WATCH,lastTool:{},btab:'pos',bcol:false,rtab:'watch'},store.get('crp.state',{}));
 const saveS=()=>store.set('crp.state',S);
+if(!S.monoSet){S.monoSet=true;S.ct='mono';store.set('crp.state',S)}
 if(!S.luxAdded){S.luxAdded=true;if(!S.inds.some(i=>i.t==='luxfvg'))S.inds.push({id:uid(),t:'luxfvg',p:{...IND.luxfvg.p},c:[...IND.luxfvg.c],on:true});store.set('crp.state',S)}
 let tdKey=store.raw('cr.tdkey').replace(/"/g,'');
 const symKey=s=>s.src+':'+s.s;
@@ -90,7 +91,7 @@ const chart=L.createChart(cw,{autoSize:true,layout:{attributionLogo:true,fontFam
 cw.insertBefore(ov,cw.firstChild);
 function applyTheme(){
  document.documentElement.dataset.theme=S.theme;
- const bg=css('--bg'),tx=css('--tx2'),gr=css('--grid'),ln=css('--line');
+ const dk=S.theme==='dark',bg=dk?'#0f0f0f':css('--bg'),tx=css('--tx2'),gr=dk?'#1c1c1c':css('--grid'),ln=css('--line');
  chart.applyOptions({layout:{background:{type:'solid',color:bg},textColor:S.theme==='dark'?'#b2b5be':'#131722',panes:{separatorColor:ln,separatorHoverColor:'rgba(41,98,255,.3)'}},grid:{vertLines:{color:gr},horzLines:{color:gr}},
   rightPriceScale:{borderColor:ln},timeScale:{borderColor:ln},crosshair:{vertLine:{color:tx,labelBackgroundColor:S.theme==='dark'?'#363a45':'#131722'},horzLine:{color:tx,labelBackgroundColor:S.theme==='dark'?'#363a45':'#131722'}}});
 }
@@ -101,7 +102,8 @@ function mkMain(){
  if(main){chart.removeSeries(main);main=null}
  const up='#089981',dn='#f23645',pf={type:'price',precision:dec,minMove:Math.pow(10,-dec)};
  const c=S.ct;
- if(c==='candles'||c==='ha')main=chart.addSeries(L.CandlestickSeries,{upColor:up,downColor:dn,borderUpColor:up,borderDownColor:dn,wickUpColor:up,wickDownColor:dn,priceFormat:pf});
+ if(c==='mono')main=chart.addSeries(L.CandlestickSeries,{upColor:'rgba(0,0,0,0)',downColor:'rgba(0,0,0,0)',borderUpColor:'#ffffff',borderDownColor:'#808080',wickUpColor:'#ffffff',wickDownColor:'#808080',priceFormat:pf});
+ else if(c==='candles'||c==='ha')main=chart.addSeries(L.CandlestickSeries,{upColor:up,downColor:dn,borderUpColor:up,borderDownColor:dn,wickUpColor:up,wickDownColor:dn,priceFormat:pf});
  else if(c==='hollow')main=chart.addSeries(L.CandlestickSeries,{upColor:'rgba(0,0,0,0)',downColor:dn,borderUpColor:up,borderDownColor:dn,wickUpColor:up,wickDownColor:dn,priceFormat:pf});
  else if(c==='bars')main=chart.addSeries(L.BarSeries,{upColor:up,downColor:dn,thinBars:false,priceFormat:pf});
  else if(c==='line')main=chart.addSeries(L.LineSeries,{color:'#2962ff',lineWidth:2,priceFormat:pf});
@@ -876,7 +878,10 @@ function setStart(i){
  if(PT.pos.length||PT.ord.length){PT.pos=[];PT.ord=[];savePT()}
  showUpTo(i);onPrice(S.sym,bars[bars.length-1].close,null,null,true);ts.setVisibleLogicalRange({from:i-130,to:i+35});
 }
-function randomStart(){const n=R.full.length;const lo=Math.min(Math.max(150,Math.round(n*.2)),n-80),hi=Math.max(lo+1,n-60);if(!R.on)enterReplay();setStart(lo+Math.floor(Math.random()*(hi-lo)))}
+function randomStart(){const rr=S.rr||{};
+ if(rr.from&&rr.to){const a=Date.parse(rr.from+'T00:00:00Z'),b=Date.parse(rr.to+'T00:00:00Z');if(b>=a){let d,t=0;do{d=new Date(a+Math.floor(Math.random()*((b-a)/86400000+1))*86400000);t++}while((d.getUTCDay()===0||d.getUTCDay()===6)&&rr.wd&&t<30);const ds=d.toISOString().slice(0,10);
+  if(rr.ny)return jumpTo(ds,rr.time||'09:30','America/New_York');const hh=String(Math.floor(Math.random()*24)).padStart(2,'0'),mm=String(Math.floor(Math.random()*12)*5).padStart(2,'0');return jumpTo(ds,hh+':'+mm,S.tz)}}
+ const n=R.full.length;const lo=Math.min(Math.max(150,Math.round(n*.2)),n-80),hi=Math.max(lo+1,n-60);if(!R.on)enterReplay();setStart(lo+Math.floor(Math.random()*(hi-lo)))}
 function rEnd(){pause();toast('Replay am Ende: Du bist wieder in der Gegenwart angekommen.','wa',5000);renderReplay();return false}
 function pushBar(b,isNew,hi,lo){
  if(isNew){bars.push(b);T.push(b.time);main.update(mainPoint(bars.length-1));feedInds()}else{bars[bars.length-1]=b;main.update(mainPoint(bars.length-1));tickInds()}
@@ -914,7 +919,7 @@ function renderReplay(){
  if(!el.dataset.built){el.dataset.built=1;
   el.innerHTML=`<span class="rl">REPLAY</span>
   <button class="tb" id="rPick" title="Startpunkt im Chart wählen">${ic('crossline')}<span>Start wählen</span></button>
-  <button class="tb" id="rRand" title="Zufälliger Startpunkt">🎲<span>Zufällig</span></button><div class="sep"></div>
+  <button class="tb" id="rRand" title="Zufälliger Startpunkt">🎲<span>Zufällig</span></button><button class="tb" id="rRange" title="Zeitraum für Zufällig festlegen" data-pop="1">${ic('gear')}</button><div class="sep"></div>
   <input type="date" id="rDate" title="Datum"><input type="time" id="rTime" value="09:30" title="Uhrzeit (in der gewählten Zeitzone)">
   <select id="rPre" title="Schnellwahl"><option value="">Uhrzeit …</option><option value="America/New_York|08:00">NY-Session 08:00 NY</option><option value="America/New_York|09:30">NY-Börse 09:30 NY</option><option value="America/New_York|07:00">NY Killzone 07:00 NY</option><option value="Europe/London|08:00">London 08:00 London</option><option value="Asia/Tokyo|09:00">Asien 09:00 Tokio</option></select>
   <button class="tb" id="rGo" title="Replay genau ab diesem Zeitpunkt">Springen</button><div class="sep"></div>
@@ -925,7 +930,7 @@ function renderReplay(){
   <label class="rchk" title="Jede Kerze baut sich auf: Open, Hoch/Tief, Close"><input type="checkbox" id="rBuild"> Kerzen aufbauen</label><div class="sep"></div>
   <span class="rd" id="rInfo"></span>
   <button class="tb" id="rExit" title="Replay beenden">${ic('x')}</button>`;
-  $('#rPick').onclick=startPick;$('#rRand').onclick=randomStart;$('#rBack').onclick=stepBack;$('#rPlay').onclick=togglePlay;$('#rStep').onclick=()=>{pause();stepBar()};$('#rExit').onclick=()=>exitReplay();
+  $('#rPick').onclick=startPick;$('#rRand').onclick=randomStart;$('#rRange').onclick=e=>rangePop(e.currentTarget);$('#rBack').onclick=stepBack;$('#rPlay').onclick=togglePlay;$('#rStep').onclick=()=>{pause();stepBar()};$('#rExit').onclick=()=>exitReplay();
   $('#rSpd').value=String(R.speed);$('#rBuild').checked=R.build;
   $('#rSpd').onchange=e=>{R.speed=+e.target.value;store.set('crp.rspeed',R.speed);if(R.play)play()};$('#rBuild').onchange=e=>{R.build=e.target.checked;store.set('crp.rbuild',R.build);if(R.play)play()};
   $('#rGo').onclick=()=>jumpTo($('#rDate').value,$('#rTime').value,S.tz);
@@ -938,6 +943,19 @@ function renderReplay(){
  $('#rPlay').innerHTML=R.play?'<svg viewBox="0 0 28 28" fill="currentColor"><path d="M9 7h3.5v14H9zM15.5 7H19v14h-3.5z"/></svg>':'<svg viewBox="0 0 28 28" fill="currentColor"><path d="M9 6l13 8-13 8z"/></svg>';
  $('#rInfo').textContent=R.pick?'Klick in den Chart …':b?dtf(b.u,{weekday:'short',day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'})+` ${tzShort()} · noch ${left} Kerzen`:'';
 }
+function rangePop(anchor){$$('.pop').forEach(p=>p.remove());const rr=Object.assign({from:'',to:'',ny:true,wd:true,time:'09:30'},S.rr||{});const p=document.createElement('div');p.className='pop';const r=anchor.getBoundingClientRect(),cr=cw.getBoundingClientRect();
+ p.style.left=Math.max(8,r.left-cr.left-120)+'px';p.style.bottom=(cr.bottom-r.top+8)+'px';p.style.width='280px';
+ p.innerHTML=`<div style="font-weight:600;margin-bottom:8px">Zufällig: Zeitraum</div>
+ <div class="frow" style="margin-bottom:6px"><span>Von</span><input type="date" id="rrF" value="${rr.from}"></div>
+ <div class="frow" style="margin-bottom:6px"><span>Bis</span><input type="date" id="rrT" value="${rr.to}"></div>
+ <label class="hint" style="display:flex;gap:6px;align-items:center;margin:8px 0"><input type="checkbox" id="rrW" ${rr.wd?'checked':''}> nur Werktage (Mo–Fr)</label>
+ <label class="hint" style="display:flex;gap:6px;align-items:center;margin:8px 0"><input type="checkbox" id="rrN" ${rr.ny?'checked':''}> immer zur gleichen NY-Uhrzeit starten</label>
+ <div class="frow" style="margin-bottom:10px"><span>NY-Uhrzeit</span><input type="time" id="rrH" value="${rr.time}"></div>
+ <div class="hint" style="margin-bottom:10px">Ohne Datum wählt „Zufällig“ irgendwo in den geladenen Kursen. Ältere Kurse werden bei Bedarf nachgeladen.</div>
+ <div style="display:flex;justify-content:space-between;gap:8px"><button class="xb" id="rrX">Zurücksetzen</button><button class="btnp" id="rrS" style="height:30px">Speichern</button></div>`;
+ cw.appendChild(p);p.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>e.stopPropagation()));
+ p.querySelector('#rrS').onclick=()=>{const f=p.querySelector('#rrF').value,t=p.querySelector('#rrT').value;if(f&&t&&t<f)return toast('„Bis“ liegt vor „Von“','wa');S.rr={from:f,to:t,wd:p.querySelector('#rrW').checked,ny:p.querySelector('#rrN').checked,time:p.querySelector('#rrH').value||'09:30'};saveS();p.remove();toast(f&&t?`Zufällig wählt jetzt zwischen ${f} und ${t}`:'Zufällig wählt wieder in allen geladenen Kursen')};
+ p.querySelector('#rrX').onclick=()=>{S.rr=null;saveS();p.remove();toast('Zeitraum zurückgesetzt')}}
 function ymd(u){const p={};for(const x of new Intl.DateTimeFormat('en-CA',{timeZone:tzName(S.tz),year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(u*1000)))p[x.type]=x.value;return`${p.year}-${p.month}-${p.day}`}
 async function jumpTo(date,time,z){
  if(!date)return toast('Bitte zuerst ein Datum wählen','wa');
