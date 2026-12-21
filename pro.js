@@ -451,17 +451,47 @@ function onPrice(sym,px,hi,lo,fromReplay){
 }
 
 /* ---------- Overlay: Handels-Linien ---------- */
-let tradeTargets=[];
+let tradeTargets=[],posBtns=[];
+const TPC='#089981',SLC='#ff9800',DARKB='#131722';
+const inBox=(p,b)=>b&&p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h;
+function circBtn(x,y,r,fill,stroke,glyph,gc){cx.beginPath();cx.arc(x,y,r,0,Math.PI*2);cx.fillStyle=fill;cx.fill();cx.lineWidth=1.2;cx.strokeStyle=stroke;cx.stroke();cx.fillStyle=gc||'#fff';cx.strokeStyle=gc||'#fff';cx.lineWidth=1.6;
+ if(glyph==='x'){cx.beginPath();cx.moveTo(x-3.5,y-3.5);cx.lineTo(x+3.5,y+3.5);cx.moveTo(x+3.5,y-3.5);cx.lineTo(x-3.5,y+3.5);cx.stroke()}
+ else if(glyph==='-'){cx.beginPath();cx.moveTo(x-4,y);cx.lineTo(x+4,y);cx.stroke()}
+ else if(glyph==='rev'){cx.lineWidth=1.3;cx.beginPath();cx.moveTo(x-2.5,y+4);cx.lineTo(x-2.5,y-4);cx.lineTo(x-4.5,y-2);cx.moveTo(x+2.5,y-4);cx.lineTo(x+2.5,y+4);cx.lineTo(x+4.5,y+2);cx.stroke()}
+ return{x:x-r,y:y-r,w:2*r,h:2*r}}
+function segLabel(xr,y,parts,border){cx.font=FONT;const h=22;const ws=parts.map(q=>q.w||cx.measureText(q.t).width+14);const W=ws.reduce((a,b)=>a+b,0);let x=xr-W;const x0=x;
+ cx.save();rr(x0,y-h/2,W,h,4);cx.clip();parts.forEach((q,i)=>{cx.fillStyle=q.bg;cx.fillRect(x,y-h/2,ws[i],h);cx.fillStyle=q.fg;cx.textAlign='left';cx.textBaseline='middle';
+  if(q.grip){for(const dx of[-2.5,2.5])for(const dy of[-4,0,4]){cx.beginPath();cx.arc(x+ws[i]/2+dx,y+dy,1.2,0,7);cx.fill()}}else cx.fillText(q.t,x+7,y+.5);x+=ws[i]});cx.restore();
+ cx.lineWidth=1.2;cx.strokeStyle=border;rr(x0+.5,y-h/2+.5,W-1,h-1,4);cx.stroke();return{x:x0,y:y-h/2,w:W,h}}
+function drawPosTV(p,px){
+ const L=p.side==='buy',col=L?'#2962ff':'#f23645',ey=pToY(p.entry);const xr=Math.max(260,PW-90);const pl=px!=null?pnlOf(p,px):0;const q=String(+p.qty.toPrecision(6));
+ const dr=drag&&drag.trade&&drag.trade.ref===p?drag.trade.f:null;
+ // Zone beim Ziehen
+ for(const f of['tp','sl'])if(p[f]!=null&&(dr===f)){const y2=pToY(p[f]);if(ey!=null&&y2!=null){cx.fillStyle=hexA(f==='tp'?TPC:SLC,.16);cx.fillRect(0,Math.min(ey,y2),PW,Math.abs(y2-ey))}}
+ const hl=(price,color,dash,w)=>{const y=pToY(price);if(y==null||y<-10||y>PH+10)return null;cx.save();cx.strokeStyle=color;cx.lineWidth=w||1;cx.setLineDash(dash);cx.beginPath();cx.moveTo(0,y);cx.lineTo(PW,y);cx.stroke();cx.restore();lbl(fmt(price),PW+1,y,color,'#fff','left');return y};
+ // TP / SL Linien
+ for(const f of['tp','sl']){if(p[f]==null)continue;const c=f==='tp'?TPC:SLC;const y=hl(p[f],c,f==='tp'?[8,3,2,3]:[5,4]);if(y==null)continue;const v=pnlOf(p,p[f]);
+  const b=segLabel(xr,y,[{grip:1,w:16,bg:c,fg:'#fff'},{t:q,bg:DARKB,fg:c},{t:'|',w:12,bg:DARKB,fg:hexA(c,.6)},{t:sgnMoney(v)+' USD',bg:DARKB,fg:c}],c);
+  tradeTargets.push({y,box:b,k:'pos',ref:p,f,drag:true});
+  const cb=circBtn(b.x-16,y,9,DARKB,c,'-',c);posBtns.push({box:cb,act:'rm'+f,ref:p})}
+ // Positionslinie
+ if(ey==null||ey<-10||ey>PH+10)return;
+ hl(p.entry,col,[],1.2);
+ const b=segLabel(xr,ey,[{t:q,bg:col,fg:'#fff'},{t:sgnMoney(pl)+' USD',bg:DARKB,fg:pl>=0?TPC:'#f23645'}],col);
+ const c1=circBtn(b.x-16,ey,10,col,col,'rev');posBtns.push({box:c1,act:'rev',ref:p});
+ const c0=circBtn(b.x-40,ey,10,col,col,'x');posBtns.push({box:c0,act:'close',ref:p});
+ // TP/SL Knöpfe zum Herausziehen
+ const pill=(f,dy)=>{const t=f.toUpperCase();cx.font='10px -apple-system,BlinkMacSystemFont,sans-serif';const w=26,h=16,x=b.x+6,y=ey+dy-h/2;cx.fillStyle=DARKB;rr(x,y,w,h,3);cx.fill();cx.strokeStyle='#5d606b';cx.lineWidth=1;cx.stroke();cx.fillStyle='#d1d4dc';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(t,x+w/2,y+h/2+.5);
+  posBtns.push({box:{x,y,w,h},act:'new'+f,ref:p})};
+ if(p.tp==null)pill('tp',L?-22:22);if(p.sl==null)pill('sl',L?22:-22);
+}
 function tradeLines(){
- tradeTargets=[];const key=symKey(S.sym);const R=FW;
+ tradeTargets=[];posBtns=[];const key=symKey(S.sym);const R=FW;
  const line=(price,color,text,dashed,target,closeId)=>{const y=pToY(price);if(y==null||y<-10||y>PH+10)return;cx.save();cx.strokeStyle=color;cx.lineWidth=1;cx.setLineDash(dashed?[5,4]:[]);cx.beginPath();cx.moveTo(0,y);cx.lineTo(PW,y);cx.stroke();cx.setLineDash([]);
   const r=lbl(text,PW-80,y,color,'#fff','right');let cr=null;if(closeId!=null){cx.fillStyle=css('--panel');cx.strokeStyle=color;rr(r.x+r.w+2,r.y,20,20,3);cx.fill();cx.stroke();cx.fillStyle=color;cx.textAlign='center';cx.fillText('✕',r.x+r.w+12,r.y+10.5);cr={x:r.x+r.w+2,y:r.y,w:20,h:20}}
   lbl(fmt(price),PW+1,y,color,'#fff','left');cx.restore();if(target)tradeTargets.push(Object.assign({y,box:r,cbox:cr},target))};
  const px=pxOf(key);
- for(const p of PT.pos){if(p.key!==key)continue;const pl=px!=null?pnlOf(p,px):0;
-  line(p.entry,p.side==='buy'?'#2962ff':'#f23645',`${p.side==='buy'?'LONG':'SHORT'} ${+p.qty.toPrecision(5)}  ${sgnMoney(pl)} USD`,false,{k:'pos',ref:p,f:'sl'},p.id);
-  if(p.sl!=null)line(p.sl,'#f23645',`SL ${sgnMoney(pnlOf(p,p.sl))}`,true,{k:'pos',ref:p,f:'sl',drag:true},null);
-  if(p.tp!=null)line(p.tp,'#089981',`TP ${sgnMoney(pnlOf(p,p.tp))}`,true,{k:'pos',ref:p,f:'tp',drag:true},null)}
+ for(const p of PT.pos){if(p.key!==key)continue;drawPosTV(p,px)}
  for(const o of PT.ord){if(o.key!==key)continue;line(o.price,'#ff9800',`${o.type==='limit'?'LIMIT':'STOP'} ${o.side==='buy'?'KAUF':'VERKAUF'} ${+o.qty.toPrecision(5)}`,true,{k:'ord',ref:o,f:'price',drag:true},'o'+o.id);
   if(o.sl!=null)line(o.sl,hexA('#f23645',.7),'SL',true,{k:'ord',ref:o,f:'sl',drag:true});if(o.tp!=null)line(o.tp,hexA('#089981',.7),'TP',true,{k:'ord',ref:o,f:'tp',drag:true})}
  for(const a of ALERTS){if(a.key!==key)continue;line(a.price,'#ff9800',`🔔 ${a.note||'Alarm'}`,true,{k:'al',ref:a,f:'price',drag:true},'a'+a.id)}
@@ -502,9 +532,15 @@ cw.addEventListener('pointerdown',e=>{
  const block=()=>{e.preventDefault();e.stopPropagation();lockChart(true);try{cw.setPointerCapture(e.pointerId)}catch(_){}};
  hideTxt(true);
  // Handels-Linien
+ if(!isDrawTool(tool)&&tool!=='eraser')for(const t of posBtns){if(!inBox(p,t.box))continue;block();const r=t.ref;
+  if(t.act==='close'){blockChart=false;lockChart(false);closePos(r.id,null,'Manuell')}
+  else if(t.act==='rev'){blockChart=false;lockChart(false);const sym=r.sym,q=r.qty,sd=r.side==='buy'?'sell':'buy';closePos(r.id,null,'Umgekehrt');placeOrder(sym,sd,'market',q)}
+  else if(t.act==='rmtp'||t.act==='rmsl'){blockChart=false;lockChart(false);r[t.act.slice(2)]=null;savePT()}
+  else{const f=t.act.slice(3);r[f]=+yToP(clamp(p.y,0,PH)).toFixed(dec);drag={trade:{k:'pos',ref:r,f}}}
+  return}
  for(const t of tradeTargets){if(t.cbox&&p.x>=t.cbox.x&&p.x<=t.cbox.x+t.cbox.w&&p.y>=t.cbox.y&&p.y<=t.cbox.y+t.cbox.h){block();blockChart=false;lockChart(false);
    if(t.k==='pos')closePos(t.ref.id,null,'Manuell');else if(t.k==='ord'){PT.ord=PT.ord.filter(o=>o!==t.ref);savePT();toast('Order storniert')}else if(t.k==='al'){ALERTS=ALERTS.filter(a=>a!==t.ref);saveAl()}return}}
- if(!isDrawTool(tool)&&tool!=='eraser')for(const t of tradeTargets){if(t.drag&&Math.abs(p.y-t.y)<5&&p.x<FW){block();drag={trade:t};return}}
+ if(!isDrawTool(tool)&&tool!=='eraser')for(const t of tradeTargets){if(t.drag&&(Math.abs(p.y-t.y)<5||inBox(p,t.box))&&p.x<FW){block();drag={trade:t};return}}
  if(p.x>PW)return;
  if(R.pick){block();setStart(Math.round(xToL(p.x)));lockChart(false);return}
  if(isDrawTool(tool)){
@@ -544,7 +580,7 @@ window.addEventListener('pointermove',e=>{
   if(drag.move){const s=drag.start,dl=xToL(p.x)-tToL(s.t),dlr=Math.round(dl),dp=yToP(p.y)-s.p;drag.moved=true;drag.d.pts=drag.orig.map(o=>({t:lToT(tToL(o.t)+(drag.d.type==='brush'?dl:dlr)),p:o.p+dp}));return}
   setHandle(drag.d,drag.h,pt);return}
  if(p.x<0||p.y<0||p.x>FW||p.y>PH){hover=null;return}
- let cur='';const tt=tradeTargets.find(t=>t.drag&&Math.abs(p.y-t.y)<5)||tradeTargets.find(t=>t.cbox&&p.x>=t.cbox.x&&p.x<=t.cbox.x+t.cbox.w&&p.y>=t.cbox.y&&p.y<=t.cbox.y+t.cbox.h);
+ let cur='';const pb=posBtns.find(t=>inBox(p,t.box));const tt=pb?{cbox:pb.box}:tradeTargets.find(t=>t.drag&&(Math.abs(p.y-t.y)<5||inBox(p,t.box)))||tradeTargets.find(t=>t.cbox&&p.x>=t.cbox.x&&p.x<=t.cbox.x+t.cbox.w&&p.y>=t.cbox.y&&p.y<=t.cbox.y+t.cbox.h);
  if(isDrawTool(tool))cur='crosshair';else if(tool==='eraser')cur=hitAny(p)?'pointer':'cell';else if(tt&&!isDrawTool(tool))cur=tt.cbox&&!tt.drag?'pointer':'ns-resize';
  else if(p.x<=PW){const s=getSel();if(hitHandle(s,p))cur='pointer';else{const d=hitAny(p);hover=d?d.id:null;if(d)cur=d.locked||lockAll?'pointer':'move'}}
  cw.style.cursor=cur||(tool==='dot'?'none':tool==='arrow'?'default':'');
