@@ -878,6 +878,13 @@ function setStart(i){
  if(PT.pos.length||PT.ord.length){PT.pos=[];PT.ord=[];savePT()}
  showUpTo(i);onPrice(S.sym,bars[bars.length-1].close,null,null,true);ts.setVisibleLogicalRange({from:i-130,to:i+35});
 }
+function nyOpenRandom(){
+ const days=Math.max(3,Math.min(45,Math.floor(14000*tfS()/86400)));const now=Date.now(),c=[];
+ for(let k=2;k<=days;k++){const d=new Date(now-k*86400000),wd=d.getUTCDay(),m=d.getUTCMonth()+1,dd=d.getUTCDate();
+  if(wd===0||wd===6)continue;if((m===12&&dd>=22)||(m===1&&dd<=2)||(m===7&&dd===4))continue;
+  if(m===11&&wd>=4&&wd<=5&&dd>=22&&dd<=29)continue;c.push(d.toISOString().slice(0,10))}
+ if(!c.length)return toast('Kein passender Tag gefunden','wa');
+ const ds=c[Math.floor(Math.random()*c.length)];return jumpTo(ds,'09:30','America/New_York')}
 function randomStart(){const rr=S.rr||{};
  if(rr.from&&rr.to){const a=Date.parse(rr.from+'T00:00:00Z'),b=Date.parse(rr.to+'T00:00:00Z');if(b>=a){let d,t=0;do{d=new Date(a+Math.floor(Math.random()*((b-a)/86400000+1))*86400000);t++}while((d.getUTCDay()===0||d.getUTCDay()===6)&&rr.wd&&t<30);const ds=d.toISOString().slice(0,10);
   if(rr.ny)return jumpTo(ds,rr.time||'09:30','America/New_York');const hh=String(Math.floor(Math.random()*24)).padStart(2,'0'),mm=String(Math.floor(Math.random()*12)*5).padStart(2,'0');return jumpTo(ds,hh+':'+mm,S.tz)}}
@@ -919,7 +926,7 @@ function renderReplay(){
  if(!el.dataset.built){el.dataset.built=1;
   el.innerHTML=`<span class="rl">REPLAY</span>
   <button class="tb" id="rPick" title="Startpunkt im Chart wählen">${ic('crossline')}<span>Start wählen</span></button>
-  <button class="tb" id="rRand" title="Zufälliger Startpunkt">🎲<span>Zufällig</span></button><button class="tb" id="rRange" title="Zeitraum für Zufällig festlegen" data-pop="1">${ic('gear')}</button><div class="sep"></div>
+  <button class="btnp" id="rNy" title="Zufälliger Werktag, startet genau vor der NY-Börseneröffnung 09:30" style="height:30px;padding:0 12px;white-space:nowrap">🗽 NY-Open zufällig</button><button class="tb" id="rRand" title="Zufälliger Startpunkt irgendwann">🎲<span>Zufällig</span></button><button class="tb" id="rRange" title="Zeitraum für Zufällig festlegen" data-pop="1">${ic('gear')}</button><div class="sep"></div>
   <input type="date" id="rDate" title="Datum"><input type="time" id="rTime" value="09:30" title="Uhrzeit (in der gewählten Zeitzone)">
   <select id="rPre" title="Schnellwahl"><option value="">Uhrzeit …</option><option value="America/New_York|08:00">NY-Session 08:00 NY</option><option value="America/New_York|09:30">NY-Börse 09:30 NY</option><option value="America/New_York|07:00">NY Killzone 07:00 NY</option><option value="Europe/London|08:00">London 08:00 London</option><option value="Asia/Tokyo|09:00">Asien 09:00 Tokio</option></select>
   <button class="tb" id="rGo" title="Replay genau ab diesem Zeitpunkt">Springen</button><div class="sep"></div>
@@ -930,7 +937,7 @@ function renderReplay(){
   <label class="rchk" title="Jede Kerze baut sich auf: Open, Hoch/Tief, Close"><input type="checkbox" id="rBuild"> Kerzen aufbauen</label><div class="sep"></div>
   <span class="rd" id="rInfo"></span>
   <button class="tb" id="rExit" title="Replay beenden">${ic('x')}</button>`;
-  $('#rPick').onclick=startPick;$('#rRand').onclick=randomStart;$('#rRange').onclick=e=>rangePop(e.currentTarget);$('#rBack').onclick=stepBack;$('#rPlay').onclick=togglePlay;$('#rStep').onclick=()=>{pause();stepBar()};$('#rExit').onclick=()=>exitReplay();
+  $('#rPick').onclick=startPick;$('#rRand').onclick=randomStart;$('#rNy').onclick=nyOpenRandom;$('#rRange').onclick=e=>rangePop(e.currentTarget);$('#rBack').onclick=stepBack;$('#rPlay').onclick=togglePlay;$('#rStep').onclick=()=>{pause();stepBar()};$('#rExit').onclick=()=>exitReplay();
   $('#rSpd').value=String(R.speed);$('#rBuild').checked=R.build;
   $('#rSpd').onchange=e=>{R.speed=+e.target.value;store.set('crp.rspeed',R.speed);if(R.play)play()};$('#rBuild').onchange=e=>{R.build=e.target.checked;store.set('crp.rbuild',R.build);if(R.play)play()};
   $('#rGo').onclick=()=>jumpTo($('#rDate').value,$('#rTime').value,S.tz);
@@ -976,7 +983,7 @@ function setTz(z){saveDraws();S.tz=z;saveS();offCache.clear();
 function renderTz(){const now=Date.now()/1000;$('#tzBtn').innerHTML=`<span style="font-variant-numeric:tabular-nums">${dtf(now,{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</span><span class="mut">${tzShort()}</span>`}
 setInterval(renderTz,1000);
 $('#tzBtn').onclick=e=>menu(e.currentTarget,TZS.map(([k,l])=>[k,l+(S.tz===k?' ✓':'')]),z=>{if(z!==S.tz){setTz(z);toast('Zeitzone: '+tzShort())}});
-$('#rpB').onclick=()=>R.on?exitReplay():enterReplay();
+$('#rpB').onclick=()=>R.on?exitReplay():enterReplay();$('#nyB').onclick=nyOpenRandom;
 
 /* ---------- Start ---------- */
 renderTz();renderTop();renderLeft();renderRight();renderBottom();renderAcct();
