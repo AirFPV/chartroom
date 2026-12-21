@@ -239,6 +239,7 @@ function startTdPoll(g){
  const iv=tfS()>=14400?300000:60000;
  tdTimer=setInterval(async()=>{if(g!==gen||document.hidden)return;try{const j=await tdFetch(`time_series?symbol=${encodeURIComponent(S.sym.s)}&interval=${TFS[S.tf].td}&outputsize=2&timezone=UTC${S.sym.ex?'&exchange='+encodeURIComponent(S.sym.ex):''}`);if(g!==gen)return;for(const b of tdRows(j.values||[]))applyBar(b)}catch(e){}},iv);
 }
+let oldErr=0;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function loadOlder(){
  if(loadingOld||!hasMore||!bars.length)return;loadingOld=true;const g=gen,sym=S.sym;
  try{let rows;
@@ -246,8 +247,8 @@ async function loadOlder(){
   else{const end=new Date(bars[0].u*1000).toISOString().slice(0,19).replace('T',' ');const j=await tdFetch(`time_series?symbol=${encodeURIComponent(sym.s)}&interval=${TFS[S.tf].td}&outputsize=5000&timezone=UTC&end_date=${encodeURIComponent(end)}${sym.ex?'&exchange='+encodeURIComponent(sym.ex):''}`);rows=tdRows(j.values||[]).filter(b=>b.time<bars[0].time);hasMore=rows.length>100}
   if(g!==gen||!rows.length){loadingOld=false;return}
   const r=ts.getVisibleLogicalRange();if(R.on){R.full=rows.concat(R.full);R.idx+=rows.length}bars=rows.concat(bars);T=bars.map(b=>b.time);setMainData();feedInds();
-  if(r)ts.setVisibleLogicalRange({from:r.from+rows.length,to:r.to+rows.length});
- }catch(e){hasMore=false}
+  if(r)try{ts.setVisibleLogicalRange({from:r.from+rows.length,to:r.to+rows.length})}catch(e){}
+ oldErr=0}catch(e){if(++oldErr>=3)hasMore=false}
  loadingOld=false;
 }
 ts.subscribeVisibleLogicalRangeChange(r=>{if(r&&r.from<40)loadOlder();const sp=ts.scrollPosition();$('#goRT').style.display=sp<-5?'block':'none'});
@@ -920,13 +921,18 @@ function setStart(i){
  if(PT.pos.length||PT.ord.length){PT.pos=[];PT.ord=[];savePT()}
  showUpTo(i);onPrice(S.sym,bars[bars.length-1].close,null,null,true);ts.setVisibleLogicalRange({from:i-130,to:i+35});
 }
-function nyOpenRandom(){
+async function nyOpenRandom(){
  const days=Math.max(3,Math.min(45,Math.floor(14000*tfS()/86400)));const now=Date.now(),c=[];
  for(let k=2;k<=days;k++){const d=new Date(now-k*86400000),wd=d.getUTCDay(),m=d.getUTCMonth()+1,dd=d.getUTCDate();
   if(wd===0||wd===6)continue;if((m===12&&dd>=22)||(m===1&&dd<=2)||(m===7&&dd===4))continue;
   if(m===11&&wd>=4&&wd<=5&&dd>=22&&dd<=29)continue;c.push(d.toISOString().slice(0,10))}
  if(!c.length)return toast('Kein passender Tag gefunden','wa');
- const ds=c[Math.floor(Math.random()*c.length)];return jumpTo(ds,'09:30','America/New_York')}
+ R.seen=R.seen||[];let pool=c.filter(d=>!R.seen.includes(d));if(!pool.length){R.seen=[];pool=c}
+ const ds=pool[Math.floor(Math.random()*pool.length)];R.seen.push(ds);
+ if(R.jumping)return;R.jumping=true;$('#nyB').disabled=true;const nb=$('#rNy');if(nb)nb.disabled=true;
+ try{const ok=await jumpTo(ds,'09:30','America/New_York');
+  if(ok===false&&R.full.length){const lo=R.full[0].u+86400,inr=c.filter(d=>Date.parse(d+'T14:30:00Z')/1000>lo);if(inr.length)await jumpTo(inr[Math.floor(Math.random()*inr.length)],'09:30','America/New_York')}}
+ finally{R.jumping=false;$('#nyB').disabled=false;const nb2=$('#rNy');if(nb2)nb2.disabled=false}}
 function randomStart(){const rr=S.rr||{};
  if(rr.from&&rr.to){const a=Date.parse(rr.from+'T00:00:00Z'),b=Date.parse(rr.to+'T00:00:00Z');if(b>=a){let d,t=0;do{d=new Date(a+Math.floor(Math.random()*((b-a)/86400000+1))*86400000);t++}while((d.getUTCDay()===0||d.getUTCDay()===6)&&rr.wd&&t<30);const ds=d.toISOString().slice(0,10);
   if(rr.ny)return jumpTo(ds,rr.time||'09:30','America/New_York');const hh=String(Math.floor(Math.random()*24)).padStart(2,'0'),mm=String(Math.floor(Math.random()*12)*5).padStart(2,'0');return jumpTo(ds,hh+':'+mm,S.tz)}}
@@ -1011,11 +1017,12 @@ async function jumpTo(date,time,z){
  if(!R.on){enterReplay();if(!R.on)return}
  pause();let target=tfS()>=86400?Date.UTC(...date.split('-').map((v,i)=>i===1?v-1:+v))/1000:wallToUTC(date,time,z);
  if(target>R.full[R.full.length-1].u)return toast('Dieser Zeitpunkt liegt in der Zukunft oder ist noch nicht geladen','wa');
+ if(!hasMore&&oldErr>=3){hasMore=true;oldErr=0}
  let n=0;if(R.full[0].u>=target)toast('Lade ältere Kurse …');
- while(R.full[0].u>=target&&hasMore&&n<15){n++;await loadOlder()}
- if(R.full[0].u>=target)return toast('So weit zurück gibt es keine Kursdaten. Ältester Kurs: '+dtf(R.full[0].u,{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}),'wa',6000);
+ while(R.full[0].u>=target&&hasMore&&n<60){while(loadingOld)await sleep(80);if(R.full[0].u<target)break;n++;const b0=R.full[0].u;await loadOlder();if(R.full[0].u===b0)await sleep(400)}
+ if(R.full[0].u>=target){toast('So weit zurück gibt es keine Kursdaten. Ältester Kurs: '+dtf(R.full[0].u,{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}),'wa',6000);return false}
  let i=R.full.length-1;while(i>0&&R.full[i].u>=target)i--;
- setStart(i);const nb=R.full[i+1];
+ setStart(i);R.lastJump=date;const nb=R.full[i+1];
  toast(nb?`Replay steht kurz vor ${dtf(nb.u,{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})} ${tzShort()}. Drück Play.`:'Bereit');
 }
 function setTz(z){saveDraws();S.tz=z;saveS();offCache.clear();
