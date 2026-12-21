@@ -401,7 +401,9 @@ function hitAny(p){for(let i=draws.length-1;i>=0;i--)if(hitD(draws[i],p))return 
 function hitHandle(d,p){if(!d||d.locked||lockAll)return null;for(const h of handles(d))if(Math.hypot(h.x-p.x,h.y-p.y)<8)return h;return null}
 
 /* ---------- Papertrading ---------- */
-const PT=Object.assign({start:10000,bal:10000,lev:10,risk:1,fee:0.05,pos:[],ord:[],hist:[],seq:1},store.get('crp.paper',{}));
+const MYACC={start:40,bal:40,lev:5,risk:2,fee:0.05};
+function ptDefaults(){return store.get('crp.myacc',false)?MYACC:{start:10000,bal:10000,lev:10,risk:1,fee:0.05}}
+const PT=Object.assign({start:10000,bal:10000,lev:10,risk:1,fee:0.05},ptDefaults(),{pos:[],ord:[],hist:[],seq:1},store.get('crp.paper',{}));
 const savePT=()=>{store.set(R.on?'crp.paper.replay':'crp.paper',PT);renderAcct();renderBottom();startTickers()};
 const pnlOf=(p,px)=>(px-p.entry)*p.qty*(p.side==='buy'?1:-1);
 const pxOf=key=>lastPx[key];
@@ -736,12 +738,16 @@ function renderBottom(){
  }else{const H=PT.hist,w=H.filter(h=>h.pnl>0),l=H.filter(h=>h.pnl<=0),gw=w.reduce((s,h)=>s+h.pnl,0),gl=-l.reduce((s,h)=>s+h.pnl,0);
   let peak=PT.start,eq=PT.start,dd=0;for(const h of H.slice().reverse()){eq+=h.pnl;peak=Math.max(peak,eq);dd=Math.max(dd,(peak-eq)/peak)}
   const Rs=H.filter(h=>h.sl0).map(h=>h.gross/Math.abs((h.entry-h.sl0)*h.qty));
-  b.innerHTML=`<div class="kgrid"><label>Startkapital (USD)<input id="kStart" type="number" value="${PT.start}"></label><label>Hebel<select id="kLev">${[1,2,5,10,20,30,50,100].map(v=>`<option ${PT.lev==v?'selected':''}>${v}</option>`).join('')}</select></label><label>Risiko pro Trade (%)<input id="kRisk" type="number" step="0.1" value="${PT.risk}"></label><label>Gebühr pro Seite (%)<input id="kFee" type="number" step="0.01" value="${PT.fee}"></label><label>&nbsp;<button class="xb" id="kReset" style="height:31px;color:var(--dn);border-color:var(--dn)">Konto zurücksetzen</button></label></div>
+  b.innerHTML=`<div class="kgrid"><label>Startkapital (USD)<input id="kStart" type="number" value="${PT.start}"></label><label>Hebel<select id="kLev">${[1,2,5,10,20,30,50,100].map(v=>`<option ${PT.lev==v?'selected':''}>${v}</option>`).join('')}</select></label><label>Risiko pro Trade (%)<input id="kRisk" type="number" step="0.1" value="${PT.risk}"></label><label>Gebühr pro Seite (%)<input id="kFee" type="number" step="0.01" value="${PT.fee}"></label><label>&nbsp;<button class="btnp" id="kMine" style="height:31px;white-space:nowrap" title="40 USD · Hebel 5 · 2 % Risiko · 0,05 % Gebühr pro Seite">⭐ Wie mein Capital.com-Konto</button></label><label>&nbsp;<button class="xb" id="kReset" style="height:31px;color:var(--dn);border-color:var(--dn)">Konto zurücksetzen</button></label></div>
   <div class="stat"><div>Trades<b>${H.length}</b></div><div>Trefferquote<b>${H.length?(w.length/H.length*100).toFixed(1)+'%':'–'}</b></div><div>Gewinn gesamt<b class="${gw-gl>=0?'pos':'neg'}">${sgnMoney(gw-gl)}</b></div><div>Profit-Faktor<b>${gl?(gw/gl).toFixed(2):w.length?'∞':'–'}</b></div><div>Ø Gewinner<b class="pos">${w.length?sgnMoney(gw/w.length):'–'}</b></div><div>Ø Verlierer<b class="neg">${l.length?sgnMoney(-gl/l.length):'–'}</b></div><div>Ø R pro Trade<b>${Rs.length?(Rs.reduce((a,b)=>a+b,0)/Rs.length).toFixed(2):'–'}</b></div><div>Max. Drawdown<b class="neg">${(dd*100).toFixed(1)}%</b></div><div>Rendite<b class="${PT.bal>=PT.start?'pos':'neg'}">${((PT.bal/PT.start-1)*100).toFixed(2)}%</b></div></div>
   <div class="hint" style="padding:0 16px 16px">Tipp: Teste ein Setup mit mindestens 30 bis 50 Trades. Erst wenn Trefferquote, Profit-Faktor und Ø R positiv sind, hat es einen Vorteil.</div>`;
   b.querySelectorAll('input').forEach(i=>i.onkeydown=e=>e.stopPropagation());
   $('#kLev').onchange=e=>{PT.lev=+e.target.value;savePT()};$('#kRisk').onchange=e=>{const v=num(e.target.value);if(v>0)PT.risk=v;savePT()};$('#kFee').onchange=e=>{const v=num(e.target.value);if(v>=0)PT.fee=v;savePT()};
   $('#kStart').onchange=e=>{const v=num(e.target.value);if(v>0){confirmBox('Startkapital ändern?',`Das Konto wird mit ${money(v)} USD neu gestartet. Positionen, Orders und Verlauf werden gelöscht.`,()=>{Object.assign(PT,{start:v,bal:v,pos:[],ord:[],hist:[]});savePT()},()=>renderBottom())}};
+  $('#kMine').onclick=()=>confirmBox('Wie dein Capital.com-Konto einstellen?','Startkapital 40 USD, Hebel 5, Risiko 2 % pro Trade, Gebühr 0,05 % pro Seite. Gilt für das normale und das Replay-Konto. Positionen, Orders und Verlauf werden gelöscht.',()=>{
+   store.set('crp.myacc',true);const fresh=()=>Object.assign({},MYACC,{pos:[],ord:[],hist:[],seq:1});
+   store.set(R.on?'crp.paper':'crp.paper.replay',fresh());Object.assign(PT,fresh());savePT();
+   $('#qQty').value='1';store.set('crp.qqty','1');toast('Konto steht jetzt wie dein Capital.com-Konto: 40 USD, Hebel 5, 2 % Risiko. Wird gespeichert.','up',5000)});
   $('#kReset').onclick=()=>confirmBox('Konto zurücksetzen?','Positionen, Orders und Verlauf werden gelöscht. Der Kontostand geht zurück aufs Startkapital.',()=>{Object.assign(PT,{bal:PT.start,pos:[],ord:[],hist:[]});savePT()});
  }
  b.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();const p=PT.pos.find(x=>x.key===a.dataset.go);if(p)setSym(p.sym)});
@@ -865,7 +871,7 @@ function drawLuxFvg(){
 /* ---------- Replay ---------- */
 const RSP=[0.5,1,2,3,5,10,20];
 function swapPT(rep){const keep={lev:PT.lev,risk:PT.risk,fee:PT.fee};store.set(rep?'crp.paper':'crp.paper.replay',PT);for(const k of Object.keys(PT))delete PT[k];
- Object.assign(PT,{start:10000,bal:10000,lev:10,risk:1,fee:0.05,pos:[],ord:[],hist:[],seq:1},rep?keep:{},store.get(rep?'crp.paper.replay':'crp.paper',{}));renderAcct();renderBottom();startTickers()}
+ Object.assign(PT,ptDefaults(),{pos:[],ord:[],hist:[],seq:1},rep?keep:{},store.get(rep?'crp.paper.replay':'crp.paper',{}));renderAcct();renderBottom();startTickers()}
 function enterReplay(){
  if(R.on){startPick();return}if(!bars.length)return toast('Noch keine Kursdaten','wa');
  R.on=true;R.full=bars.slice();R.live={[symKey(S.sym)]:lastPx[symKey(S.sym)]};R.idx=0;swapPT(true);TK.open=false;renderTicket();startPick();
