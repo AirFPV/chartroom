@@ -968,7 +968,7 @@ function replayOverlay(){
  if(R.pick){cx.save();cx.fillStyle='rgba(41,98,255,.06)';cx.fillRect(0,0,PW,PH);if(R.mx!=null){const l=Math.round(xToL(R.mx)),x=lToX(l);cx.fillStyle='rgba(19,23,34,.55)';cx.fillRect(x,0,PW-x,PH);cx.strokeStyle='#2962ff';cx.lineWidth=2;cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,PH);cx.stroke();
   const b=R.full[clamp(l,0,R.full.length-1)];lbl('▶ Replay ab hier'+(b?' · '+dtf(b.u,{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):''),x+6,PH-80,'#2962ff','#fff','left')}cx.restore();return}
  if(R.nyU){let j=R.full.findIndex(b=>b.u>=R.nyU);if(j>=0){const xo=lToX(j)-AX.a*.5;if(xo>0&&xo<PW){cx.save();cx.strokeStyle='#f0b90b';cx.lineWidth=1.5;cx.setLineDash([6,4]);cx.beginPath();cx.moveTo(xo,0);cx.lineTo(xo,PH);cx.stroke();cx.restore();
-  const ch=new Intl.DateTimeFormat('de-CH',{timeZone:'Europe/Zurich',hour:'2-digit',minute:'2-digit'}).format(new Date(R.nyU*1000));lbl('🗽 NY-Börse öffnet 09:30 NY = '+ch+' Uhr CH',xo+6,PH-60,'#f0b90b','#000','left')}}}
+  const ch=new Intl.DateTimeFormat('de-CH',{timeZone:'Europe/Zurich',hour:'2-digit',minute:'2-digit'}).format(new Date(R.nyU*1000));lbl('🗽 NY-Börse öffnet 09:30 NY = '+ch+' Uhr CH',xo>PW-320?xo-6:xo+6,PH-60,'#f0b90b','#000',xo>PW-320?'right':'left')}}}
  const x=lToX(bars.length-1)+AX.a*.5+2;if(x<PW){cx.save();cx.strokeStyle='rgba(41,98,255,.55)';cx.setLineDash([4,4]);cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,PH);cx.stroke();cx.restore()}
 }
 function renderReplay(){
