@@ -917,7 +917,7 @@ function startPick(){pause();R.pick=true;if(bars.length!==R.full.length){R.sub=0
 function cancelPick(){R.pick=false;showUpTo(R.idx);renderReplay()}
 function showUpTo(i){bars=R.full.slice(0,i+1);T=bars.map(b=>b.time);setMainData();feedInds();ccache.clear();const b=bars[bars.length-1];R.u=b.u;lastPx[symKey(S.sym)]=b.close;legendValues(null);renderReplay()}
 function setStart(i){
- const n=R.full.length;if(n<30)return toast('Zu wenig Kursdaten für ein Replay','wa');i=clamp(i,20,n-2);R.pick=false;R.idx=i;R.sub=0;
+ const n=R.full.length;if(n<30)return toast('Zu wenig Kursdaten für ein Replay','wa');i=clamp(i,20,n-2);R.pick=false;R.nyU=null;R.idx=i;R.sub=0;
  if(PT.pos.length||PT.ord.length){PT.pos=[];PT.ord=[];savePT()}
  showUpTo(i);onPrice(S.sym,bars[bars.length-1].close,null,null,true);ts.setVisibleLogicalRange({from:i-130,to:i+35});
 }
@@ -930,8 +930,8 @@ async function nyOpenRandom(){
  R.seen=R.seen||[];let pool=c.filter(d=>!R.seen.includes(d));if(!pool.length){R.seen=[];pool=c}
  const ds=pool[Math.floor(Math.random()*pool.length)];R.seen.push(ds);
  if(R.jumping)return;R.jumping=true;$('#nyB').disabled=true;const nb=$('#rNy');if(nb)nb.disabled=true;
- try{const ok=await jumpTo(ds,'09:30','America/New_York');
-  if(ok===false&&R.full.length){const lo=R.full[0].u+86400,inr=c.filter(d=>Date.parse(d+'T14:30:00Z')/1000>lo);if(inr.length)await jumpTo(inr[Math.floor(Math.random()*inr.length)],'09:30','America/New_York')}}
+ try{const ok=await jumpTo(ds,'09:30','America/New_York');if(ok!==false)R.nyU=wallToUTC(ds,'09:30','America/New_York');
+  if(ok===false&&R.full.length){const lo=R.full[0].u+86400,inr=c.filter(d=>Date.parse(d+'T14:30:00Z')/1000>lo);if(inr.length){const d2=inr[Math.floor(Math.random()*inr.length)];if(await jumpTo(d2,'09:30','America/New_York')!==false)R.nyU=wallToUTC(d2,'09:30','America/New_York')}}}
  finally{R.jumping=false;$('#nyB').disabled=false;const nb2=$('#rNy');if(nb2)nb2.disabled=false}}
 function randomStart(){const rr=S.rr||{};
  if(rr.from&&rr.to){const a=Date.parse(rr.from+'T00:00:00Z'),b=Date.parse(rr.to+'T00:00:00Z');if(b>=a){let d,t=0;do{d=new Date(a+Math.floor(Math.random()*((b-a)/86400000+1))*86400000);t++}while((d.getUTCDay()===0||d.getUTCDay()===6)&&rr.wd&&t<30);const ds=d.toISOString().slice(0,10);
@@ -967,6 +967,8 @@ function replayOverlay(){
  if(!R.on)return;
  if(R.pick){cx.save();cx.fillStyle='rgba(41,98,255,.06)';cx.fillRect(0,0,PW,PH);if(R.mx!=null){const l=Math.round(xToL(R.mx)),x=lToX(l);cx.fillStyle='rgba(19,23,34,.55)';cx.fillRect(x,0,PW-x,PH);cx.strokeStyle='#2962ff';cx.lineWidth=2;cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,PH);cx.stroke();
   const b=R.full[clamp(l,0,R.full.length-1)];lbl('▶ Replay ab hier'+(b?' · '+dtf(b.u,{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):''),x+6,PH-80,'#2962ff','#fff','left')}cx.restore();return}
+ if(R.nyU){let j=R.full.findIndex(b=>b.u>=R.nyU);if(j>=0){const xo=lToX(j)-AX.a*.5;if(xo>0&&xo<PW){cx.save();cx.strokeStyle='#f0b90b';cx.lineWidth=1.5;cx.setLineDash([6,4]);cx.beginPath();cx.moveTo(xo,0);cx.lineTo(xo,PH);cx.stroke();cx.restore();
+  const ch=new Intl.DateTimeFormat('de-CH',{timeZone:'Europe/Zurich',hour:'2-digit',minute:'2-digit'}).format(new Date(R.nyU*1000));lbl('🗽 NY-Börse öffnet 09:30 NY = '+ch+' Uhr CH',xo+6,PH-60,'#f0b90b','#000','left')}}}
  const x=lToX(bars.length-1)+AX.a*.5+2;if(x<PW){cx.save();cx.strokeStyle='rgba(41,98,255,.55)';cx.setLineDash([4,4]);cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,PH);cx.stroke();cx.restore()}
 }
 function renderReplay(){
