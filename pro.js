@@ -181,8 +181,10 @@ function tzOffZ(u,z){if(!z||z==='local')return -new Date(u*1000).getTimezoneOffs
  const u0=h*3600,p={};for(const x of new Intl.DateTimeFormat('en-US',{timeZone:z,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(new Date(u0*1000)))p[x.type]=x.value;
  o=Date.UTC(+p.year,+p.month-1,+p.day,+p.hour%24,+p.minute,+p.second)/1000-u0;if(offCache.size>20000)offCache.clear();offCache.set(k,o);return o}
 const tzOff=u=>tzOffZ(u,S.tz);
-const shift=u=>tfS()>=86400?u:u+tzOff(u);
-const unshift=t=>{if(tfS()>=86400)return t;const u1=t-tzOff(t);return t-tzOff(u1)};
+// Zeitumstellung (Herbst): die doppelte Stunde wird auf 2 Stunden gestaucht, damit die Zeiten streng steigend bleiben
+function fbNear(u,r){for(let h=Math.floor((u-r)/3600)*3600+3600;h<=u+r;h+=3600)if(tzOff(h)<tzOff(h-1))return h;return null}
+const shift=u=>{if(tfS()>=86400)return u;if(tzOff(u-3600)>tzOff(u+3600)){const T=fbNear(u,3600);if(T!=null&&u>=T-3600&&u<T+3600){const ob=tzOff(T-1);return T-3600+ob+(u-T+3600)/2}}return u+tzOff(u)};
+const unshift=t=>{if(tfS()>=86400)return t;const u0=t-tzOff(t);const T=fbNear(u0,3*3600);if(T!=null){const ob=tzOff(T-1),L=T-3600+ob;if(t>=L&&t<L+3600)return T-3600+2*(t-L)}const u1=t-tzOff(t);return t-tzOff(u1)};
 function wallToUTC(date,time,z){const[y,m,d]=date.split('-').map(Number),[H,M]=(time||'00:00').split(':').map(Number);const g=Date.UTC(y,m-1,d,H||0,M||0)/1000;const u1=g-tzOffZ(g,z);return g-tzOffZ(u1,z)}
 const dtf=(u,o)=>new Date(u*1000).toLocaleString('de-CH',Object.assign({timeZone:tzName(S.tz)},o));
 const tzShort=()=>S.tz==='local'?'Zürich':S.tz==='America/New_York'?'New York':S.tz==='Europe/London'?'London':S.tz==='Asia/Tokyo'?'Tokio':'UTC';
