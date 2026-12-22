@@ -226,7 +226,8 @@ async function load(){
    rows=tdRows(j.values||[]);strs=(j.values||[]).slice(0,200).map(v=>v.close);hasMore=(j.values||[]).length>=5000;
   }
   if(!rows.length){banner('<p>Keine Daten für dieses Symbol.</p>');return}
-  bars=rows;if(R.on){R.full=rows;R.sub=0;let i=rows.length-1;while(i>0&&rows[i].u>R.u)i--;R.idx=Math.max(i,1);bars=rows.slice(0,R.idx+1)}T=bars.map(b=>b.time);
+  let want=null;bars=rows;if(R.on){want=R.u;R.full=rows;R.sub=0;let i=rows.length-1;while(i>0&&rows[i].u>R.u)i--;R.idx=Math.max(i,1);bars=rows.slice(0,R.idx+1)}T=bars.map(b=>b.time);
+  if(want!=null&&rows[0].u>want)setTimeout(()=>replayCatchUp(want,g),50);
   dec=Math.max(decimalsFrom(strs),sym.k==='forex'?4:2);if(sym.src==='bn')dec=Math.min(dec,decOf(sym,bars[bars.length-1].close)+2);if(sym.k==='stock'||sym.k==='etf'||sym.k==='index')dec=clamp(dec,2,4);else if(sym.k==='forex')dec=Math.min(dec,5);
   mkMain();feedInds();
   ts.setVisibleLogicalRange({from:bars.length-160,to:bars.length+10});
@@ -1029,6 +1030,13 @@ function rangePop(anchor){$$('.pop').forEach(p=>p.remove());const rr=Object.assi
  p.querySelector('#rrS').onclick=()=>{const f=p.querySelector('#rrF').value,t=p.querySelector('#rrT').value;if(f&&t&&t<f)return toast('„Bis“ liegt vor „Von“','wa');S.rr={from:f,to:t,wd:p.querySelector('#rrW').checked,ny:p.querySelector('#rrN').checked,time:p.querySelector('#rrH').value||'09:30'};saveS();p.remove();toast(f&&t?`Zufällig wählt jetzt zwischen ${f} und ${t}`:'Zufällig wählt wieder in allen geladenen Kursen')};
  p.querySelector('#rrX').onclick=()=>{S.rr=null;saveS();p.remove();toast('Zeitraum zurückgesetzt')}}
 function ymd(u){const p={};for(const x of new Intl.DateTimeFormat('en-CA',{timeZone:tzName(S.tz),year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(u*1000)))p[x.type]=x.value;return`${p.year}-${p.month}-${p.day}`}
+// Replay-Zeitpunkt beim Wechsel des Timeframes halten: ältere Kurse nachladen, sonst klar melden
+async function replayCatchUp(target,g){if(!R.on||g!==gen)return;const fmtD=u=>dtf(u,{day:'2-digit',month:'2-digit',year:'numeric'});
+ toast('Lade ältere Kurse für '+fmtD(target)+' …','',4000);let n=0;if(!hasMore&&oldErr>=3){hasMore=true;oldErr=0}
+ while(R.on&&g===gen&&R.full[0].u>target&&hasMore&&n<12){while(loadingOld)await sleep(80);n++;const b0=R.full[0].u;await loadOlder();if(R.full[0].u===b0)await sleep(400)}
+ if(!R.on||g!==gen)return;
+ if(R.full[0].u>target){toast(`Auf diesem Timeframe gibt es Kurse erst ab ${fmtD(R.full[0].u)}. Das Replay steht deshalb dort (nicht am ${fmtD(target)}). Zeichnungen von ${fmtD(target)} siehst du hier nicht.`,'wa',9000);return}
+ let i=R.full.length-1;while(i>0&&R.full[i].u>target)i--;R.idx=i;R.sub=0;showUpTo(i);try{ts.setVisibleLogicalRange({from:i-130,to:i+35})}catch(e){}renderReplay();toast('Replay steht wieder am '+fmtD(R.full[i].u),'',3000)}
 async function jumpTo(date,time,z){
  if(!date)return toast('Bitte zuerst ein Datum wählen','wa');
  if(!R.on){enterReplay();if(!R.on)return}
