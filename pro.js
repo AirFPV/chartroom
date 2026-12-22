@@ -226,7 +226,7 @@ async function load(){
    rows=tdRows(j.values||[]);strs=(j.values||[]).slice(0,200).map(v=>v.close);hasMore=(j.values||[]).length>=5000;
   }
   if(!rows.length){banner('<p>Keine Daten für dieses Symbol.</p>');return}
-  let want=null;bars=rows;if(R.on){want=R.u;R.full=rows;R.sub=0;let i=rows.length-1;while(i>0&&rows[i].u>R.u)i--;R.idx=Math.max(i,1);bars=rows.slice(0,R.idx+1)}T=bars.map(b=>b.time);
+  let want=null;bars=rows;if(R.on){want=R.ue||R.u+1;R.full=rows;R.sub=0;let i=rows.length-1;while(i>0&&rows[i].u+tfS()>want)i--;R.idx=Math.max(i,1);bars=rows.slice(0,R.idx+1)}T=bars.map(b=>b.time);
   if(want!=null&&rows[0].u>want)setTimeout(()=>replayCatchUp(want,g),50);
   dec=Math.max(decimalsFrom(strs),sym.k==='forex'?4:2);if(sym.src==='bn')dec=Math.min(dec,decOf(sym,bars[bars.length-1].close)+2);if(sym.k==='stock'||sym.k==='etf'||sym.k==='index')dec=clamp(dec,2,4);else if(sym.k==='forex')dec=Math.min(dec,5);
   mkMain();feedInds();
@@ -931,7 +931,7 @@ function enterReplay(){
 }
 function startPick(){pause();R.pick=true;if(bars.length!==R.full.length){R.sub=0;bars=R.full.slice();T=bars.map(b=>b.time);setMainData();feedInds();ccache.clear()}renderReplay();toast('Klick in den Chart, wo das Replay starten soll. Oder nimm „Zufällig“.')}
 function cancelPick(){R.pick=false;showUpTo(R.idx);renderReplay()}
-function showUpTo(i){bars=R.full.slice(0,i+1);T=bars.map(b=>b.time);setMainData();feedInds();ccache.clear();const b=bars[bars.length-1];R.u=b.u;lastPx[symKey(S.sym)]=b.close;legendValues(null);renderReplay()}
+function showUpTo(i){bars=R.full.slice(0,i+1);T=bars.map(b=>b.time);setMainData();feedInds();ccache.clear();const b=bars[bars.length-1];R.u=b.u;R.ue=b.u+tfS();lastPx[symKey(S.sym)]=b.close;legendValues(null);renderReplay()}
 function setStart(i){
  const n=R.full.length;if(n<30)return toast('Zu wenig Kursdaten für ein Replay','wa');i=clamp(i,20,n-2);R.pick=false;R.nyU=null;R.idx=i;R.sub=0;
  if(PT.pos.length||PT.ord.length){PT.pos=[];PT.ord=[];savePT()}
@@ -956,7 +956,7 @@ function randomStart(){const rr=S.rr||{};
 function rEnd(){pause();toast('Replay am Ende: Du bist wieder in der Gegenwart angekommen.','wa',5000);renderReplay();return false}
 function pushBar(b,isNew,hi,lo){
  if(isNew){bars.push(b);T.push(b.time);main.update(mainPoint(bars.length-1));feedInds()}else{bars[bars.length-1]=b;main.update(mainPoint(bars.length-1));tickInds()}
- R.u=b.u;onPrice(S.sym,b.close,hi??b.high,lo??b.low,true);
+ R.u=b.u;R.ue=b.u+tfS();onPrice(S.sym,b.close,hi??b.high,lo??b.low,true);
 }
 function stepBar(){
  if(R.pick||!R.on)return false;const nb=R.full[R.idx+1];if(!nb)return rEnd();
@@ -1014,7 +1014,7 @@ function renderReplay(){
  const b=bars[bars.length-1],left=R.full.length-1-R.idx;
  $('#rPick').classList.toggle('on',R.pick);['rBack','rPlay','rStep'].forEach(id=>$('#'+id).disabled=R.pick);
  $('#rPlay').innerHTML=R.play?'<svg viewBox="0 0 28 28" fill="currentColor"><path d="M9 7h3.5v14H9zM15.5 7H19v14h-3.5z"/></svg>':'<svg viewBox="0 0 28 28" fill="currentColor"><path d="M9 6l13 8-13 8z"/></svg>';
- $('#rInfo').textContent=R.pick?'Klick in den Chart …':b?dtf(b.u,{weekday:'short',day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'})+` ${tzShort()} · noch ${left} Kerzen`:'';
+ $('#rInfo').textContent=R.pick?'Klick in den Chart …':b?(tfS()>=86400?new Date(b.u*1000).toLocaleDateString('de-CH',{timeZone:'UTC',weekday:'short',day:'2-digit',month:'2-digit',year:'2-digit'})+` · noch ${left} Kerzen`:dtf(b.u,{weekday:'short',day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'})+` ${tzShort()} · noch ${left} Kerzen`):'';
 }
 function rangePop(anchor){$$('.pop').forEach(p=>p.remove());const rr=Object.assign({from:'',to:'',ny:true,wd:true,time:'09:30'},S.rr||{});const p=document.createElement('div');p.className='pop';const r=anchor.getBoundingClientRect(),cr=cw.getBoundingClientRect();
  p.style.left=Math.max(8,r.left-cr.left-120)+'px';p.style.bottom=(cr.bottom-r.top+8)+'px';p.style.width='280px';
@@ -1036,7 +1036,7 @@ async function replayCatchUp(target,g){if(!R.on||g!==gen)return;const fmtD=u=>dt
  while(R.on&&g===gen&&R.full[0].u>target&&hasMore&&n<12){while(loadingOld)await sleep(80);n++;const b0=R.full[0].u;await loadOlder();if(R.full[0].u===b0)await sleep(400)}
  if(!R.on||g!==gen)return;
  if(R.full[0].u>target){toast(`Auf diesem Timeframe gibt es Kurse erst ab ${fmtD(R.full[0].u)}. Das Replay steht deshalb dort (nicht am ${fmtD(target)}). Zeichnungen von ${fmtD(target)} siehst du hier nicht.`,'wa',9000);return}
- let i=R.full.length-1;while(i>0&&R.full[i].u>target)i--;R.idx=i;R.sub=0;showUpTo(i);try{ts.setVisibleLogicalRange({from:i-130,to:i+35})}catch(e){}renderReplay();toast('Replay steht wieder am '+fmtD(R.full[i].u),'',3000)}
+ let i=R.full.length-1;while(i>0&&R.full[i].u+tfS()>target)i--;R.idx=i;R.sub=0;showUpTo(i);try{ts.setVisibleLogicalRange({from:i-130,to:i+35})}catch(e){}renderReplay();toast('Replay steht wieder am '+fmtD(R.full[i].u),'',3000)}
 async function jumpTo(date,time,z){
  if(!date)return toast('Bitte zuerst ein Datum wählen','wa');
  if(!R.on){enterReplay();if(!R.on)return}
