@@ -192,7 +192,20 @@ const tzShort=()=>S.tz==='local'?'Zürich':S.tz==='America/New_York'?'New York':
 /* ---------- Daten ---------- */
 function useCount(){const d=new Date().toISOString().slice(0,10),u=store.get('crp.tduse',{d,n:0});if(u.d!==d){u.d=d;u.n=0}u.n++;store.set('crp.tduse',u)}
 async function bnFetch(path){let err;for(const h of['https://api.binance.com','https://data-api.binance.vision']){try{const r=await fetch(h+path,{cache:'no-store'});if(r.ok)return await r.json();err=new Error('HTTP '+r.status)}catch(e){err=e}}throw err}
-async function tdFetch(path){useCount();const r=await fetch('https://api.twelvedata.com/'+path+(path.includes('?')?'&':'?')+'apikey='+encodeURIComponent(tdKey),{cache:'no-store'});const j=await r.json();if(j&&j.status==='error')throw Object.assign(new Error(j.message||'Fehler'),{code:j.code});return j}
+// Twelve Data Gratis: 8 Credits pro Minute (1 Credit pro Symbol). Warteschlange statt Fehler.
+const TDQ={h:[]},tdCache=new Map();let tdToastAt=0;
+async function tdWait(cr,prio){for(;;){const now=Date.now();TDQ.h=TDQ.h.filter(x=>now-x.t<61000);const used=TDQ.h.reduce((a,x)=>a+x.c,0),cap=prio?8:5;
+ if(used+cr<=cap){TDQ.h.push({t:now,c:cr});return}
+ const wait=61000-(now-TDQ.h[0].t)+100;if(prio&&now-tdToastAt>8000){tdToastAt=now;toast(`Twelve-Data-Limit (8 pro Minute): lade automatisch in ${Math.ceil(wait/1000)} s …`,'wa',4000)}
+ await new Promise(r=>setTimeout(r,Math.min(wait,1000)))}}
+async function tdFetch(path,o={}){const cr=o.cr||1,prio=!!o.prio;
+ const c=tdCache.get(path);if(c&&Date.now()-c.t<300000)return JSON.parse(c.v);
+ for(let k=0;k<3;k++){await tdWait(cr,prio);useCount();
+  const r=await fetch('https://api.twelvedata.com/'+path+(path.includes('?')?'&':'?')+'apikey='+encodeURIComponent(tdKey),{cache:'no-store'});let j=null;try{j=await r.json()}catch(e){}
+  if(r.status===429||(j&&j.code===429)){TDQ.h.push({t:Date.now(),c:8});continue}
+  if(j&&j.status==='error')throw Object.assign(new Error(j.message||'Fehler'),{code:j.code});
+  if(o.cache)tdCache.set(path,{t:Date.now(),v:JSON.stringify(j)});return j}
+ throw Object.assign(new Error('Limit'),{code:429})}
 const tdTime=s=>Date.parse(s.length<=10?s+'T00:00:00Z':s.replace(' ','T')+'Z')/1000;
 function bnRows(rows){return rows.map(r=>({time:shift(r[0]/1000),u:r[0]/1000,open:+r[1],high:+r[2],low:+r[3],close:+r[4],volume:+r[5]}))}
 function tdRows(vals){return vals.slice().reverse().map(v=>{const u=tdTime(v.datetime);return{time:shift(u),u,open:+v.open,high:+v.high,low:+v.low,close:+v.close,volume:+(v.volume||0)}})}
@@ -209,7 +222,7 @@ async function load(){
   else{
    if(!tdKey){banner(`<p><b>${esc(sym.s)}</b> ist ${KLAB[sym.k]||'ein Wert'} von Twelve Data. Dafür brauchst du deinen Gratis-API-Key.</p><button class="btnp" onclick="document.getElementById('keyBtn').click()">Key eingeben</button>`);return}
    if(!TFS[tf].td){banner('<p>Diese Zeiteinheit gibt es bei Twelve Data nicht. Nimm 1m, 5m, 15m, 30m, 1h, 2h, 4h, 1D oder 1W.</p>');return}
-   const j=await tdFetch(`time_series?symbol=${encodeURIComponent(sym.s)}&interval=${TFS[tf].td}&outputsize=5000&timezone=UTC${sym.ex?'&exchange='+encodeURIComponent(sym.ex):''}`);if(g!==gen)return;
+   const j=await tdFetch(`time_series?symbol=${encodeURIComponent(sym.s)}&interval=${TFS[tf].td}&outputsize=5000&timezone=UTC${sym.ex?'&exchange='+encodeURIComponent(sym.ex):''}`,{prio:true,cache:true});if(g!==gen)return;
    rows=tdRows(j.values||[]);strs=(j.values||[]).slice(0,200).map(v=>v.close);hasMore=(j.values||[]).length>=5000;
   }
   if(!rows.length){banner('<p>Keine Daten für dieses Symbol.</p>');return}
@@ -246,7 +259,7 @@ async function loadOlder(){
  if(loadingOld||!hasMore||!bars.length)return;loadingOld=true;const g=gen,sym=S.sym;
  try{let rows;
   if(sym.src==='bn'){const r=await bnFetch(`/api/v3/klines?symbol=${sym.s}&interval=${TFS[S.tf].bn}&limit=1000&endTime=${bars[0].u*1000-1}`);rows=bnRows(r);hasMore=r.length>=1000}
-  else{const end=new Date(bars[0].u*1000).toISOString().slice(0,19).replace('T',' ');const j=await tdFetch(`time_series?symbol=${encodeURIComponent(sym.s)}&interval=${TFS[S.tf].td}&outputsize=5000&timezone=UTC&end_date=${encodeURIComponent(end)}${sym.ex?'&exchange='+encodeURIComponent(sym.ex):''}`);rows=tdRows(j.values||[]).filter(b=>b.time<bars[0].time);hasMore=rows.length>100}
+  else{const end=new Date(bars[0].u*1000).toISOString().slice(0,19).replace('T',' ');const j=await tdFetch(`time_series?symbol=${encodeURIComponent(sym.s)}&interval=${TFS[S.tf].td}&outputsize=5000&timezone=UTC&end_date=${encodeURIComponent(end)}${sym.ex?'&exchange='+encodeURIComponent(sym.ex):''}`,{prio:true,cache:true});rows=tdRows(j.values||[]).filter(b=>b.time<bars[0].time);hasMore=rows.length>100}
   if(g!==gen||!rows.length){loadingOld=false;return}
   const r=ts.getVisibleLogicalRange();if(R.on){R.full=rows.concat(R.full);R.idx+=rows.length}bars=rows.concat(bars);T=bars.map(b=>b.time);setMainData();feedInds();
   if(r)try{ts.setVisibleLogicalRange({from:r.from+rows.length,to:r.to+rows.length})}catch(e){}
@@ -268,13 +281,13 @@ function startTickers(){
 async function quotes(){
  const td=priceSyms().filter(s=>s.src==='td');
  if(td.length&&tdKey&&!document.hidden){
-  for(let i=0;i<td.length;i+=7){const part=td.slice(i,i+7);
-   try{const j=await tdFetch('quote?symbol='+encodeURIComponent(part.map(s=>s.s).join(',')));const one=part.length===1?{[part[0].s]:j}:j;
+  for(let i=0;i<td.length;i+=4){const part=td.slice(i,i+4);
+   try{const j=await tdFetch('quote?symbol='+encodeURIComponent(part.map(s=>s.s).join(',')),{cr:part.length});const one=part.length===1?{[part[0].s]:j}:j;
     for(const s of part){const q=one[s.s];if(!q||q.status==='error'||q.close==null)continue;prevPx[symKey(s)]=+q.previous_close;if(symKey(s)!==symKey(S.sym)||!bars.length)onPrice(s,+q.close)}}catch(e){}
-   if(i+7<td.length)await new Promise(r=>setTimeout(r,61000));
+
   }
  }
- quoteTimer=setTimeout(quotes,300000);
+ quoteTimer=setTimeout(quotes,600000);
 }
 
 /* ---------- Koordinaten ---------- */
