@@ -1,0 +1,47 @@
+name: ETF-Forschung (V21)
+# Backtest laut bot/etf/PREREG-V21.md. MODE = dev | holdout | info. Ergebnisse im Branch etf-result. Kurse bleiben im Zwischenspeicher.
+on:
+  push:
+    paths: ['bot/etf/MODE']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: etf
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATA: /tmp/etfdata
+      OUT: out
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q numpy==2.2.6 scipy==1.15.3
+      - name: Frühere Ergebnisse laden
+        run: |
+          mkdir -p out
+          if git fetch -q origin etf-result 2>/dev/null; then git --work-tree=out checkout FETCH_HEAD -- . ; git reset -q; fi
+      - id: c
+        uses: actions/cache@v4
+        with:
+          path: /tmp/etfdata
+          key: etf-v21-2026-12-23
+      - if: steps.c.outputs.cache-hit != 'true'
+        run: python bot/etf/fetch.py
+      - run: python bot/etf/test_v21.py
+      - run: set -o pipefail; python bot/etf/v21.py $(cat bot/etf/MODE) | tee out/$(cat bot/etf/MODE).txt
+        shell: bash
+      - name: Ergebnis speichern
+        if: always()
+        run: |
+          cd out
+          git init -q; git checkout -q -b etf-result
+          git config user.name "ETF-Forschung"; git config user.email "actions@users.noreply.github.com"
+          git add -A; git commit -q -m "V21 $(cat ../bot/etf/MODE) $(date -u +%FT%TZ)" || exit 0
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:etf-result
