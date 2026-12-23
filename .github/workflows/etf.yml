@@ -57,7 +57,7 @@ jobs:
       - run: |
           set -o pipefail
           M=$(cat bot/etf/MODE)
-          if [ "$M" = v22 ]; then python bot/etf/v22.py; elif [ "${M#v24}" != "$M" ] || [ "$M" = v25 ] || [ "$M" = v26 ] || [ "$M" = v27 ]; then DATA23=$DATA24 python bot/etf/$M.py; elif [ "$M" = v23info ]; then python bot/etf/v23info.py; elif [ "${M#v23}" != "$M" ]; then python bot/etf/v23.py ${M#v23}; else python bot/etf/v21.py $(cat bot/etf/MODE); fi | tee out/$(cat bot/etf/MODE).txt
+          if [ "$M" = v22 ]; then python bot/etf/v22.py; elif [ "${M#v24}" != "$M" ] || [ "$M" = v25 ] || [ "$M" = v26 ] || [ "$M" = v27 ] || [ "$M" = v28 ]; then DATA23=$DATA24 python bot/etf/$M.py; elif [ "$M" = v23info ]; then python bot/etf/v23info.py; elif [ "${M#v23}" != "$M" ]; then python bot/etf/v23.py ${M#v23}; else python bot/etf/v21.py $(cat bot/etf/MODE); fi | tee out/$(cat bot/etf/MODE).txt
         shell: bash
       - name: Ergebnis speichern
         if: always()
