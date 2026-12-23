@@ -82,11 +82,11 @@ IB = dict(N=3, G=2, C=1)                                    # IBKR: TQQQ (3×), 
 def btcfee(A, D, y=.0025): B = A.copy(); f = np.cumprod(1 - y * D.gap / 365); return B * f
 class Book:
     def __init__(s, D):
-        s.D = D; A = D.A; s.V = {'N': v23.lever(A['N'], IB['N'], D.rf), 'G': v23.lever(A['G'], IB['G'], D.rf), 'C': btcfee(A['C'], D)}
-    def run(s, E, a, b, broker='IBKR', cap=10000., fix=.35, pct=.0002, delay=0, spread=None, fund=.04, small=False):
+        s.D = D; A = D.A; s.V = {'N': v23.lever(A['N'], IB['N'], D.rf), 'G': btcfee(v23.lever(A['G'], IB['G'], D.rf), D, .012), 'C': btcfee(A['C'], D)}
+    def run(s, E, a, b, broker='IBKR', cap=10000., fix=.35, pct=.0002, delay=0, spread=None, fund=.04, small=False, fundC=0., step=None):
         """E: Zielengagements je Markt (Marktwert / Konto), Entscheid am Schluss. IBKR: Hebel-ETFs, Summe der Gewichte ≤ 98 %. CFD: Spread je Seite, (Zins + 4 %) pro Jahr auf N und G, Bitcoin 1:1 ohne Finanzierung."""
         D = s.D; i0, i1 = D.rng(a, b); K = list(E); X = np.array([E[k] for k in K]); n = i1 - i0 + 1; eq = np.empty(n); q = np.zeros(len(K)); cash = cap; cur = np.zeros(len(K)); orders = 0; cost = 0.; expo = np.zeros(len(K)); peakw = 0.; cfd = broker == 'CFD'
-        P = np.array([(D.A[k] if cfd else s.V[k])[[0, 3]] for k in K]); lev = np.array([1. if cfd else IB[k] for k in K]); sp = spread or dict(N=.0001, G=.00025, C=.0015); sp = np.array([sp[k] for k in K]); fin = np.array([k != 'C' for k in K]); entry = np.zeros(len(K)); real = 0.
+        P = np.array([(D.A[k] if cfd else s.V[k])[[0, 3]] for k in K]); lev = np.array([1. if cfd else IB[k] for k in K]); stp = np.array([(step or {}).get(k, 0.) for k in K]); sp = spread or dict(N=.0001, G=.0002, C=.001); sp = np.array([sp[k] for k in K]); fin = np.array([k != 'C' for k in K]); entry = np.zeros(len(K)); real = 0.
         for i in range(i0, i1 + 1):
             O, C = P[:, 0, i], P[:, 1, i]; ok = ~np.isnan(O); t = np.where(ok, X[:, i - 1 - delay], 0.) / lev
             if cfd:                                          # Margin: N, G 5 %, Bitcoin 100 % → Bitcoin höchstens so gross, dass 80 % Margin nicht überschritten werden
@@ -96,10 +96,10 @@ class Book:
                 eqo = cash + np.nansum(np.where(ok, q * (O if not cfd else O - entry), 0))
                 for j in np.argsort(t * eqo - np.where(ok, q * O, 0)):
                     if not ok[j] or abs(t[j] - cur[j]) <= 1e-12: continue
-                    d = t[j] * eqo - q[j] * O[j]
+                    z = t[j] * eqo; z = math.floor(z / stp[j] + 1e-9) * stp[j] if stp[j] else z; d = z - q[j] * O[j]
                     if t[j] > 0 and q[j] > 0 and abs(d) < .02 * eqo: continue
                     if cfd:
-                        c = sp[j] * abs(d); cash += q[j] * (O[j] - entry[j]) - c; q[j] = t[j] * eqo / O[j]; entry[j] = O[j]
+                        c = sp[j] * abs(d); cash += q[j] * (O[j] - entry[j]) - c; q[j] = z / O[j]; entry[j] = O[j]
                     else:
                         c = max(.01, .01 * abs(d)) if small else min(fix, .01 * abs(d)) + pct * abs(d)
                         if d > 0: d = min(d, cash - c)
@@ -109,7 +109,7 @@ class Book:
                 cur = t.copy()
             v = cash + np.nansum(np.where(ok, q * ((C - entry) if cfd else C), 0))
             if cfd:
-                f = np.nansum(np.where(ok & fin, q * C, 0)) * (D.rf[i] + fund) / 360 * (D.gap[i + 1] if i + 1 < D.n else 1); cash -= f; v -= f; cost += f
+                f = np.nansum(np.where(ok & fin, q * C, 0)) * (D.rf[i] + fund) / 360 * (D.gap[i + 1] if i + 1 < D.n else 1) + np.nansum(np.where(ok & ~fin, q * C, 0)) * fundC / 365 * (D.gap[i + 1] if i + 1 < D.n else 1); cash -= f; v -= f; cost += f
             eq[i - i0] = max(v, 0.); g = np.where(ok, q * C, 0) / max(v, 1e-9) * lev; expo += g; peakw = max(peakw, g.sum())
             if v <= 0: eq[i - i0:] = 0; break
         r = metrics(eq, cap, D, i0, i1); r.update(orders=orders, cost=cost, expo=expo / n, peak=peakw); return r
