@@ -58,3 +58,21 @@ def sleeve(e, A, D, close=False, cost=.0003):               # Überrendite eines
 def st(x):
     x = np.asarray(x); eq = np.cumprod(1 + x); pk = np.maximum.accumulate(np.concatenate([[1], eq])); dd = (np.concatenate([[1], eq]) / pk - 1).min(); y = len(x) / 252
     return dict(CAGR=eq[-1] ** (1 / y) - 1 if eq[-1] > 0 else -1, DD=dd, SR=x.mean() / x.std() * math.sqrt(252) if x.std() else 0, vol=x.std() * math.sqrt(252))
+def dip_state(A, ent, maxt=20, aus=70):                     # beliebiger Einstieg, Ausstieg RSI(2) > aus oder Zeit
+    r = v23.rsi(A[3]); e = np.zeros(A.shape[1]); on = False; k = 0
+    for i in range(A.shape[1]):
+        if on:
+            k += 1
+            if r[i] > aus or k >= maxt: on = False
+        elif ent[i]: on = True; k = 0
+        e[i] = on
+    return e
+def dip_mix(A, sma=200):                                    # Mittel aus vier üblichen Rücksetzer-Definitionen (mittlere Schwellen), nur über SMA
+    E, _, _, _, _ = v23.signals(A); up = A[3] > v23.sma(A[3], sma); return np.mean([dip_state(A, E[k] & up) for k in (('ibs', 1), ('rsi', 1), ('dn', 1), ('bb', 0))], 0)
+def trend_mix(A, L=(50, 100, 150, 200)): return np.mean([trend(A, n) for n in L], 0)
+def sized(e, A, target, cap, n=20):                         # Engagement nach Volatilität; während eines Trades nur neu setzen, wenn > 20 % Abweichung
+    v = vol(A, n); w = np.where(np.isnan(v) | (v <= 0), 0, np.minimum(cap, target / np.maximum(np.nan_to_num(v, nan=9), 1e-9))); t = np.asarray(e) * w; o = np.zeros(len(t)); c = 0.
+    for i in range(len(t)):
+        if t[i] == 0 or c == 0 or abs(t[i] - c) > .2 * c: c = t[i]
+        o[i] = c
+    return o
