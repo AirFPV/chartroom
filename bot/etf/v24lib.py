@@ -76,3 +76,47 @@ def sized(e, A, target, cap, n=20):                         # Engagement nach Vo
         if t[i] == 0 or c == 0 or abs(t[i] - c) > .2 * c: c = t[i]
         o[i] = c
     return o
+
+# ---------- Konto-Simulation mit echten Produkten ----------
+IB = dict(N=3, G=2, C=1)                                    # IBKR: TQQQ (3×), UGL (2×), Bitcoin-ETF (1×)
+def btcfee(A, D, y=.0025): B = A.copy(); f = np.cumprod(1 - y * D.gap / 365); return B * f
+class Book:
+    def __init__(s, D):
+        s.D = D; A = D.A; s.V = {'N': v23.lever(A['N'], IB['N'], D.rf), 'G': v23.lever(A['G'], IB['G'], D.rf), 'C': btcfee(A['C'], D)}
+    def run(s, E, a, b, broker='IBKR', cap=10000., fix=.35, pct=.0002, delay=0, spread=None, fund=.04, small=False):
+        """E: Zielengagements je Markt (Marktwert / Konto), Entscheid am Schluss. IBKR: Hebel-ETFs, Summe der Gewichte ≤ 98 %. CFD: Spread je Seite, (Zins + 4 %) pro Jahr auf N und G, Bitcoin 1:1 ohne Finanzierung."""
+        D = s.D; i0, i1 = D.rng(a, b); K = list(E); X = np.array([E[k] for k in K]); n = i1 - i0 + 1; eq = np.empty(n); q = np.zeros(len(K)); cash = cap; cur = np.zeros(len(K)); orders = 0; cost = 0.; expo = np.zeros(len(K)); peakw = 0.; cfd = broker == 'CFD'
+        P = np.array([(D.A[k] if cfd else s.V[k])[[0, 3]] for k in K]); lev = np.array([1. if cfd else IB[k] for k in K]); sp = spread or dict(N=.0001, G=.00025, C=.0015); sp = np.array([sp[k] for k in K]); fin = np.array([k != 'C' for k in K]); entry = np.zeros(len(K)); real = 0.
+        for i in range(i0, i1 + 1):
+            O, C = P[:, 0, i], P[:, 1, i]; ok = ~np.isnan(O); t = np.where(ok, X[:, i - 1 - delay], 0.) / lev
+            if cfd:                                          # Margin: N, G 5 %, Bitcoin 100 % → Bitcoin höchstens so gross, dass 80 % Margin nicht überschritten werden
+                m = t @ np.where(fin, .05, 1.); t = t * min(1, .8 / m) if m > .8 else t
+            else: w = t.sum(); t = t * min(1, .98 / w) if w > .98 else t
+            if i == i0 or np.any(np.abs(t - cur) > 1e-12):
+                eqo = cash + np.nansum(np.where(ok, q * (O if not cfd else O - entry), 0))
+                for j in np.argsort(t * eqo - np.where(ok, q * O, 0)):
+                    if not ok[j] or abs(t[j] - cur[j]) <= 1e-12: continue
+                    d = t[j] * eqo - q[j] * O[j]
+                    if t[j] > 0 and q[j] > 0 and abs(d) < .02 * eqo: continue
+                    if cfd:
+                        c = sp[j] * abs(d); cash += q[j] * (O[j] - entry[j]) - c; q[j] = t[j] * eqo / O[j]; entry[j] = O[j]
+                    else:
+                        c = max(.01, .01 * abs(d)) if small else min(fix, .01 * abs(d)) + pct * abs(d)
+                        if d > 0: d = min(d, cash - c)
+                        if d < 0 and t[j] == 0: d = -q[j] * O[j]
+                        q[j] = 0. if t[j] == 0 else q[j] + d / O[j]; cash -= d + c
+                    cost += c; orders += 1
+                cur = t.copy()
+            v = cash + np.nansum(np.where(ok, q * ((C - entry) if cfd else C), 0))
+            if cfd:
+                f = np.nansum(np.where(ok & fin, q * C, 0)) * (D.rf[i] + fund) / 360 * (D.gap[i + 1] if i + 1 < D.n else 1); cash -= f; v -= f; cost += f
+            eq[i - i0] = max(v, 0.); g = np.where(ok, q * C, 0) / max(v, 1e-9) * lev; expo += g; peakw = max(peakw, g.sum())
+            if v <= 0: eq[i - i0:] = 0; break
+        r = metrics(eq, cap, D, i0, i1); r.update(orders=orders, cost=cost, expo=expo / n, peak=peakw); return r
+def metrics(eq, cap, D, i0, i1):
+    v = np.concatenate([[cap], eq]); y = (D.day[i1] - D.day[i0]).days / 365.25; pk = np.maximum.accumulate(v); x = v[1:] / np.maximum(v[:-1], 1e-9) - 1; J = {}; p = cap; u = m = 0
+    for z in v / pk - 1: u = u + 1 if z < 0 else 0; m = max(m, u)
+    for i, e in zip(range(i0, i1 + 1), eq): J.setdefault(D.cal[i][:4], [p, e])[1] = e; p = e
+    return dict(CAGR=(max(v[-1], 1e-9) / cap) ** (1 / y) - 1, DD=(v / pk - 1).min(), SR=x.mean() / x.std() * math.sqrt(252) if x.std() else 0, vol=x.std() * math.sqrt(252), jahre={k: a[1] / a[0] - 1 for k, a in J.items()}, uw=m, eq=eq, x=x)
+def book_signals(D, tN=.20, tG=.20, tC=.20, nmix=2., capN=3., capG=2., capC=1.):   # drei Bausteine, Ziel-Volatilität je Baustein; N doppelt, weil im Mittel nur etwa die Hälfte der Teilsignale aktiv ist
+    A = D.A; return {'N': sized(dip_mix(A['N']), A['N'], tN * nmix, capN), 'G': sized(trend_mix(A['G']), A['G'], tG, capG), 'C': sized(trend_mix(A['C']), A['C'], tC, capC)}
