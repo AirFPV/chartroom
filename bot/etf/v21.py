@@ -107,7 +107,7 @@ def sim(name, M, d0, d1, capital=1000., fix=.35, pct=.0002, delay=0, small=False
                 x = dv[a]; full = tg.get(a, 0.) == 0 and q[a] > 0
                 if not full and abs(x) < .005 * V: continue
                 if x > 0:
-                    x = min(x, (cash / 1.01 if small else (cash - fix) / (1 + pct)))
+                    x = min(x, (min(cash / 1.01, cash - .01) if small else (cash - fix) / (1 + pct)))
                     if x <= 0: continue
                 c = fee(abs(x)); q[a] = 0. if full else q[a] + x / O[a]; cash -= x + c; cost += c; orders += 1
                 if q[a] > 0 and a not in op: op[a] = (M.days[i], O[a])
