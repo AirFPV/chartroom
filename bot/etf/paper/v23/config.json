@@ -1,0 +1,14 @@
+{
+ "version": "v23",
+ "name": "V23 (Rücksetzer Nasdaq 2×, QLD)",
+ "frozen": "2026-12-23",
+ "signal": "QQQ",
+ "sym": "QLD",
+ "kapital": 10000,
+ "sma": 200,
+ "spanne": 0.3,
+ "rsiAus": 70,
+ "ziel": 0.04,
+ "maxTage": 20,
+ "kosten": { "fix": 0.35, "prozent": 0.0002 }
+}
