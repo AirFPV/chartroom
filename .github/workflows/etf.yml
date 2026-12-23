@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -q numpy==2.2.6 scipy==1.15.3 numba==0.61.2
+      - run: pip install -q numpy==2.2.6 scipy==1.15.3 numba==0.61.2 openpyxl==3.1.5
       - name: Frühere Ergebnisse laden
         run: |
           mkdir -p out
