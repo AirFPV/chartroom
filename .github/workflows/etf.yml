@@ -16,6 +16,7 @@ jobs:
     env:
       DATA: /tmp/etfdata
       DATA23: /tmp/etfdata23
+      DATA24: /tmp/etfdata24
       OUT: out
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
@@ -44,10 +45,19 @@ jobs:
       - if: steps.c23.outputs.cache-hit != 'true'
         run: python bot/etf/v23.py fetch
       - run: python bot/etf/test_v23.py
+      - id: c24
+        uses: actions/cache@v4
+        with:
+          path: /tmp/etfdata24
+          key: etf-v24-2026-12-23
+      - if: steps.c24.outputs.cache-hit != 'true'
+        env:
+          DATA23: /tmp/etfdata24
+        run: cd bot/etf && python -c "import v24lib, v23; v23.SYMS = v24lib.SYMS; v23.fetch()"
       - run: |
           set -o pipefail
           M=$(cat bot/etf/MODE)
-          if [ "$M" = v22 ]; then python bot/etf/v22.py; elif [ "$M" = v23info ]; then python bot/etf/v23info.py; elif [ "${M#v23}" != "$M" ]; then python bot/etf/v23.py ${M#v23}; else python bot/etf/v21.py $(cat bot/etf/MODE); fi | tee out/$(cat bot/etf/MODE).txt
+          if [ "$M" = v22 ]; then python bot/etf/v22.py; elif [ "${M#v24}" != "$M" ]; then DATA23=$DATA24 python bot/etf/$M.py; elif [ "$M" = v23info ]; then python bot/etf/v23info.py; elif [ "${M#v23}" != "$M" ]; then python bot/etf/v23.py ${M#v23}; else python bot/etf/v21.py $(cat bot/etf/MODE); fi | tee out/$(cat bot/etf/MODE).txt
         shell: bash
       - name: Ergebnis speichern
         if: always()
