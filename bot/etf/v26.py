@@ -2,20 +2,18 @@
 import json, time, urllib.request, urllib.parse, numpy as np, v23, v24lib as L
 Q = {'N': '("nasdaq" OR "stock market") sourcelang:english', 'G': '("gold price" OR "gold prices") sourcelang:english', 'C': 'bitcoin sourcelang:english'}
 def gd(q, mode, y):
-    u = 'https://api.gdeltproject.org/api/v2/doc/doc?' + urllib.parse.urlencode(dict(query=q, mode=mode, format='json', startdatetime=f'{y}0101000000', enddatetime=f'{y}1231235959' if y < 2026 else '20261222235959'))
-    for k in range(10):
+    u = 'https://api.gdeltproject.org/api/v2/doc/doc?' + urllib.parse.urlencode(dict(query=q, mode=mode, format='json', startdatetime='20170101000000', enddatetime='20261222235959'))
+    for k in range(14):
         try:
             t = urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=90).read().decode('utf8', 'replace'); j = json.loads(t); return {f"{x['date'][:4]}-{x['date'][4:6]}-{x['date'][6:8]}": x['value'] for x in j['timeline'][0]['data']}
-        except Exception as e: print('  ', y, mode, str(e)[:90], (t[:80] if 't' in dir() else ''), flush=True); time.sleep(12 + 8 * k)
+        except Exception as e: print('  ', y, mode, str(e)[:90], (t[:80] if 't' in dir() else ''), flush=True); time.sleep(45 + 10 * k)
     raise SystemExit('GDELT nicht erreichbar')
-f = v23.DATA / 'gdelt.json'; X = json.loads(f.read_text()) if f.exists() else {}
+L.OUT.mkdir(parents=True, exist_ok=True); f = L.OUT / 'v26_gdelt.json'; X = json.loads(f.read_text()) if f.exists() else {}
 for k, q in Q.items():
     for m in ('timelinetone', 'timelinevol'):
         if k + m in X: continue
-        z = {}
-        for y in range(2017, 2027): z.update(gd(q, m, y)); time.sleep(6)
+        z = gd(q, m, 'alle'); time.sleep(30)
         X[k + m] = z; f.write_text(json.dumps(X)); print(k, m, len(z), min(z), max(z), flush=True)
-json.dump(X, open(L.OUT / 'v26_gdelt.json', 'w'))
 D = L.Data(); B = L.Book(D); E = L.book_signals(D); n = D.n
 def zs(k, m):
     r = X[k + m]; a = np.array([r.get(d, np.nan) for d in D.cal], float); o = np.full(n, np.nan); s = np.array([np.nanmean(a[i - 2:i + 1]) if i > 2 and np.isfinite(a[i - 2:i + 1]).any() else np.nan for i in range(n)])
