@@ -59,7 +59,9 @@ Basis: 10'000 USD, 0,35 USD + 0,02 % je Order.
 | DAX 2000–2026 | −0,6 % | 65,6 % | −78 % |
 | Nikkei 2000–2026 | 0,6 % | 61,6 % | −72 % |
 
-Die Regel funktioniert also nur am Nasdaq und nur seit etwa 2000. Das spricht gegen ein allgemeingültiges Muster. Bei den drei Indizes sind Eröffnungskurse ungenau und Dividenden fehlen teils, der Vergleich ist deshalb grob.
+Auf dem S&P 500 (2×) brachte dieselbe Regel 13,9 % pro Jahr in der Auswahl, aber nur 3,9 % in der Prüfung. Überzeugend ist sie also nur am Nasdaq seit 2000. Das spricht gegen ein allgemeingültiges Muster.
+
+Ohne Hebel (QQQ 1×, Ziel 2 %) bringt V23 6,9 % pro Jahr in der Prüfung und 13,2 % in der Auswahl, bei 21 % Rückgang. Der Mehrertrag stammt demnach vor allem aus dem Hebel. Bei den drei Indizes sind Eröffnungskurse ungenau und Dividenden fehlen teils, der Vergleich ist deshalb grob.
 
 ## 7. Die anderen Spuren
 
