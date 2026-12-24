@@ -1,0 +1,80 @@
+^NDX 2004-01-02 2026-12-23 5781
+ASML.AS 2004-01-01 2026-12-24 5895
+ASM.AS 2004-01-01 2026-12-24 5895
+BESI.AS 2004-01-01 2026-12-24 5895
+SAP.DE 2004-01-01 2026-12-23 5852
+IFX.DE 2004-01-01 2026-12-23 5852
+
+Europa
+  2005-2015: Korrelation Nasdaq gestern mit Sprung 0.44, mit Eröffnung→Schluss 0.01
+    Nasdaq > 0     n  1493 | Sprung +0.332% | handelbar brutto +0.027% (t +0.8) | nach Kosten -0.073% (t -2.2), Treffer 48%
+    Nasdaq > +1 %  n   467 | Sprung +0.561% | handelbar brutto +0.002% (t +0.0) | nach Kosten -0.098% (t -1.4), Treffer 48%
+    Nasdaq <= 0    n  1252 | Sprung -0.227% | handelbar brutto -0.043% (t -1.1) | nach Kosten -0.143% (t -3.5), Treffer 46%
+  2016-2026: Korrelation Nasdaq gestern mit Sprung 0.32, mit Eröffnung→Schluss -0.08
+    Nasdaq > 0     n  1531 | Sprung +0.348% | handelbar brutto -0.047% (t -1.2) | nach Kosten -0.147% (t -3.8), Treffer 47%
+    Nasdaq > +1 %  n   547 | Sprung +0.626% | handelbar brutto -0.115% (t -1.5) | nach Kosten -0.215% (t -2.9), Treffer 46%
+    Nasdaq <= 0    n  1205 | Sprung -0.233% | handelbar brutto +0.107% (t +2.2) | nach Kosten +0.007% (t +0.2), Treffer 50%
+  BESTANDEN: False
+8035.T 2004-01-01 2026-12-24 5687
+6857.T 2004-01-01 2026-12-24 5687
+6758.T 2004-01-01 2026-12-24 5687
+9984.T 2004-01-01 2026-12-24 5687
+
+Japan
+  2005-2015: Korrelation Nasdaq gestern mit Sprung 0.50, mit Eröffnung→Schluss 0.23
+    Nasdaq > 0     n  1430 | Sprung +0.580% | handelbar brutto +0.081% (t +2.1) | nach Kosten -0.019% (t -0.5), Treffer 45%
+    Nasdaq > +1 %  n   448 | Sprung +1.081% | handelbar brutto +0.307% (t +3.7) | nach Kosten +0.207% (t +2.5), Treffer 47%
+    Nasdaq <= 0    n  1203 | Sprung -0.543% | handelbar brutto -0.172% (t -3.5) | nach Kosten -0.272% (t -5.5), Treffer 44%
+  2016-2026: Korrelation Nasdaq gestern mit Sprung 0.64, mit Eröffnung→Schluss -0.13
+    Nasdaq > 0     n  1471 | Sprung +0.848% | handelbar brutto -0.041% (t -1.2) | nach Kosten -0.141% (t -4.1), Treffer 44%
+    Nasdaq > +1 %  n   520 | Sprung +1.518% | handelbar brutto -0.150% (t -2.3) | nach Kosten -0.250% (t -3.9), Treffer 41%
+    Nasdaq <= 0    n  1138 | Sprung -0.860% | handelbar brutto +0.151% (t +3.5) | nach Kosten +0.051% (t +1.2), Treffer 52%
+  BESTANDEN: False
+AAPL 2004-01-02 2026-12-23 5781
+MSFT 2004-01-02 2026-12-23 5781
+NVDA 2004-01-02 2026-12-23 5781
+AMD 2004-01-02 2026-12-23 5781
+INTC 2004-01-02 2026-12-23 5781
+
+USA
+  2005-2015: Korrelation Nasdaq gestern mit Sprung -0.03, mit Eröffnung→Schluss -0.04
+    Nasdaq > 0     n  1509 | Sprung +0.067% | handelbar brutto -0.023% (t -0.6) | nach Kosten -0.123% (t -3.3), Treffer 48%
+    Nasdaq > +1 %  n   469 | Sprung +0.013% | handelbar brutto -0.104% (t -1.4) | nach Kosten -0.204% (t -2.7), Treffer 46%
+    Nasdaq <= 0    n  1260 | Sprung +0.091% | handelbar brutto -0.012% (t -0.2) | nach Kosten -0.112% (t -2.4), Treffer 46%
+  2016-2026: Korrelation Nasdaq gestern mit Sprung -0.09, mit Eröffnung→Schluss -0.09
+    Nasdaq > 0     n  1547 | Sprung +0.058% | handelbar brutto -0.012% (t -0.3) | nach Kosten -0.112% (t -2.9), Treffer 48%
+    Nasdaq > +1 %  n   549 | Sprung +0.023% | handelbar brutto -0.051% (t -0.7) | nach Kosten -0.151% (t -2.1), Treffer 47%
+    Nasdaq <= 0    n  1213 | Sprung +0.125% | handelbar brutto +0.152% (t +3.0) | nach Kosten +0.052% (t +1.0), Treffer 51%
+  BESTANDEN: False
+QQQ 2004-01-02 2026-12-23 5781
+PSQ 2006-06-21 2026-12-23 5160
+GLD 2004-11-18 2026-12-23 5559
+TLT 2004-01-02 2026-12-23 5781
+UUP 2007-03-01 2026-12-23 4987
+
+GEGENLÄUFER ab 2007-03-01
+  QQQ allein  15.8%/J, Rückgang  53%, Sharpe 0.77
+  PSQ: Korrelation -0.99; 50/50 mit QQQ   0.2%/J, Rückgang  15%, Sharpe 0.11
+  GLD: Korrelation +0.07; 50/50 mit QQQ  13.0%/J, Rückgang  34%, Sharpe 0.90
+  TLT: Korrelation -0.25; 50/50 mit QQQ   9.8%/J, Rückgang  34%, Sharpe 0.86
+  UUP: Korrelation -0.15; 50/50 mit QQQ   9.4%/J, Rückgang  25%, Sharpe 0.86
+
+PAARE
+KO 2004-01-02 2026-12-23 5781
+PEP 2004-01-02 2026-12-23 5781
+  KO/PEP: 2005-2015   1.4%/J, Rückgang  15%, Sharpe 0.29 | 2016-2026  -3.4%/J, Rückgang  34%, Sharpe -0.54
+V 2008-03-19 2026-12-23 4722
+MA 2006-05-25 2026-12-23 5178
+  V/MA: 2005-2015   4.5%/J, Rückgang  12%, Sharpe 0.56 | 2016-2026   0.8%/J, Rückgang   9%, Sharpe 0.19
+XOM 2004-01-02 2026-12-23 5781
+CVX 2004-01-02 2026-12-23 5781
+  XOM/CVX: 2005-2015   1.6%/J, Rückgang  13%, Sharpe 0.35 | 2016-2026   0.8%/J, Rückgang  13%, Sharpe 0.16
+QQQ 2004-01-02 2026-12-23 5781
+SPY 2004-01-02 2026-12-23 5781
+  QQQ/SPY: 2005-2015  -0.7%/J, Rückgang  12%, Sharpe -0.19 | 2016-2026  -0.8%/J, Rückgang  15%, Sharpe -0.22
+GLD 2004-11-18 2026-12-23 5559
+GDX 2006-05-22 2026-12-23 5181
+  GLD/GDX: 2005-2015   4.3%/J, Rückgang  30%, Sharpe 0.40 | 2016-2026   3.8%/J, Rückgang  25%, Sharpe 0.39
+  alle fünf 2005-2015   2.2%/J, Rückgang   7%, Sharpe 0.65
+  alle fünf 2016-2026   0.4%/J, Rückgang   7%, Sharpe 0.14
+  BESTANDEN: False

@@ -1,0 +1,23 @@
+Überrendite über Geldmarkt, Engagement 1×, Kosten 0,03 % je Umsatz
+                                                 2000-2007               2008-2015               2016-2026               2000-2026
+Halten Nasdaq                       SR -0.12  -9.7%/ -84%  SR  0.58  11.1%/ -51%  SR  0.77  16.0%/ -36%  SR  0.36   6.3%/ -84%
+Halten S&P                          SR  0.00  -1.6%/ -52%  SR  0.38   6.2%/ -53%  SR  0.71  11.6%/ -34%  SR  0.40   5.9%/ -60%
+Rücksetzer Nasdaq (V23-Signal)      SR  0.65  10.6%/ -24%  SR  0.53   5.9%/ -17%  SR  0.75  10.5%/ -20%  SR  0.65   9.1%/ -24%
+Rücksetzer Nasdaq ohne SMA          SR  0.42   8.4%/ -58%  SR  0.78  13.5%/ -29%  SR  0.82  14.3%/ -20%  SR  0.63  12.3%/ -58%
+Rücksetzer S&P                      SR  0.17   1.1%/ -10%  SR  0.33   2.9%/ -16%  SR  0.51   4.7%/ -15%  SR  0.36   3.1%/ -20%
+Monatswechsel Nasdaq                SR  0.23   2.5%/ -34%  SR  0.25   1.9%/ -25%  SR  0.39   3.3%/ -15%  SR  0.28   2.6%/ -39%
+Monatswechsel S&P                   SR  0.32   2.1%/ -19%  SR  0.16   1.1%/ -17%  SR  0.32   2.1%/ -11%  SR  0.27   1.8%/ -19%
+Trend Nasdaq                        SR -0.01  -2.2%/ -55%  SR  0.54   7.0%/ -23%  SR  0.74  11.7%/ -23%  SR  0.43   6.0%/ -55%
+Trend Gold                          SR  0.56   7.4%/ -25%  SR  0.30   3.3%/ -34%  SR  0.51   6.5%/ -30%  SR  0.46   5.8%/ -34%
+Halten Gold                         SR  0.75  11.2%/ -22%  SR  0.22   2.4%/ -46%  SR  0.59   8.9%/ -37%  SR  0.50   7.6%/ -46%
+Trend Anleihen                      SR  0.34   2.6%/ -20%  SR  0.26   2.6%/ -25%  SR -0.21  -2.7%/ -52%  SR  0.09   0.4%/ -52%
+Halten Anleihen                     SR  0.59   5.4%/ -16%  SR  0.48   6.6%/ -27%  SR -0.14  -3.1%/ -55%  SR  0.23   2.2%/ -55%
+Trend Bitcoin                       SR  0.00   0.0%/   0%  SR  0.46   5.0%/ -24%  SR  1.12  59.0%/ -66%  SR  0.75  22.5%/ -66%
+
+Korrelation 2000–2026: ['Rücksetzer Nasdaq (V23-Signal)', 'Monatswechsel Nasdaq', 'Trend Nasdaq', 'Trend Gold', 'Trend Anleihen', 'Trend Bitcoin']
+[[ 1.    0.2   0.69  0.02 -0.18  0.05]
+ [ 0.2   1.    0.29 -0.02 -0.13  0.02]
+ [ 0.69  0.29  1.    0.05 -0.16  0.07]
+ [ 0.02 -0.02  0.05  1.    0.14  0.04]
+ [-0.18 -0.13 -0.16  0.14  1.   -0.  ]
+ [ 0.05  0.02  0.07  0.04 -0.    1.  ]]

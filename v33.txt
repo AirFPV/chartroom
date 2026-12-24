@@ -1,0 +1,42 @@
+
+1h
+ NQ=F 2024-08-05 bis 2026-12-24, 614 Tage
+   Ziel M:  544 Trades, Treffer  31%, brutto +0.05 R, netto -0.01 R (t -0.1), Härtetest -0.14 R | Summe -7 R, Rückgang 47 R, längste Verlustserie 15, Chance/Risiko Median 3.8 | Long +0.00 Short -0.03
+   Ziel G:  559 Trades, Treffer  27%, brutto +0.12 R, netto +0.06 R (t +0.5), Härtetest -0.07 R | Summe +32 R, Rückgang 58 R, längste Verlustserie 16, Chance/Risiko Median 7.3 | Long +0.24 Short -0.08
+ ES=F 2024-08-05 bis 2026-12-24, 614 Tage
+   Ziel M:  559 Trades, Treffer  31%, brutto +0.08 R, netto -0.02 R (t -0.2), Härtetest -0.22 R | Summe -10 R, Rückgang 97 R, längste Verlustserie 14, Chance/Risiko Median 4.0 | Long +0.00 Short -0.04
+   Ziel G:  572 Trades, Treffer  27%, brutto +0.11 R, netto +0.01 R (t +0.1), Härtetest -0.20 R | Summe +4 R, Rückgang 87 R, längste Verlustserie 18, Chance/Risiko Median 7.7 | Long +0.11 Short -0.08
+ YM=F 2024-08-05 bis 2026-12-24, 614 Tage
+   Ziel M:  518 Trades, Treffer  27%, brutto -0.03 R, netto -0.13 R (t -1.3), Härtetest -0.32 R | Summe -66 R, Rückgang 84 R, längste Verlustserie 15, Chance/Risiko Median 4.2 | Long -0.11 Short -0.14
+   Ziel G:  533 Trades, Treffer  24%, brutto -0.02 R, netto -0.11 R (t -1.0), Härtetest -0.30 R | Summe -59 R, Rückgang 85 R, längste Verlustserie 17, Chance/Risiko Median 7.7 | Long -0.16 Short -0.07
+ RTY=F 2024-08-05 bis 2026-12-24, 614 Tage
+   Ziel M:  518 Trades, Treffer  32%, brutto +0.09 R, netto +0.03 R (t +0.3), Härtetest -0.08 R | Summe +17 R, Rückgang 43 R, längste Verlustserie 12, Chance/Risiko Median 3.5 | Long +0.08 Short -0.01
+   Ziel G:  539 Trades, Treffer  27%, brutto +0.06 R, netto +0.01 R (t +0.1), Härtetest -0.11 R | Summe +4 R, Rückgang 56 R, längste Verlustserie 12, Chance/Risiko Median 6.6 | Long -0.02 Short +0.04
+ GC=F 2024-08-05 bis 2026-12-24, 613 Tage
+   Ziel M:  545 Trades, Treffer  34%, brutto +0.02 R, netto -0.03 R (t -0.3), Härtetest -0.12 R | Summe -14 R, Rückgang 31 R, längste Verlustserie 13, Chance/Risiko Median 3.3 | Long -0.06 Short +0.00
+   Ziel G:  554 Trades, Treffer  30%, brutto +0.01 R, netto -0.03 R (t -0.4), Härtetest -0.13 R | Summe -19 R, Rückgang 55 R, längste Verlustserie 14, Chance/Risiko Median 6.3 | Long +0.02 Short -0.08
+ CL=F 2024-08-05 bis 2026-12-24, 613 Tage
+   Ziel M:  528 Trades, Treffer  30%, brutto -0.02 R, netto -0.05 R (t -0.5), Härtetest -0.11 R | Summe -27 R, Rückgang 89 R, längste Verlustserie 14, Chance/Risiko Median 3.4 | Long -0.14 Short +0.03
+   Ziel G:  535 Trades, Treffer  24%, brutto -0.13 R, netto -0.16 R (t -1.7), Härtetest -0.22 R | Summe -85 R, Rückgang 140 R, längste Verlustserie 18, Chance/Risiko Median 6.5 | Long -0.26 Short -0.07
+
+15m
+ NQ=F 2026-10-15 bis 2026-12-24, 51 Tage
+   Ziel M:   47 Trades, Treffer  17%, brutto -0.28 R, netto -0.34 R (t -1.3), Härtetest -0.45 R | Summe -16 R, Rückgang 19 R, längste Verlustserie 9, Chance/Risiko Median 5.4 | Long -0.71 Short +0.13
+   Ziel G:   47 Trades, Treffer  13%, brutto -0.29 R, netto -0.34 R (t -1.1), Härtetest -0.46 R | Summe -16 R, Rückgang 22 R, längste Verlustserie 14, Chance/Risiko Median 10.4 | Long -0.53 Short -0.12
+ ES=F 2026-10-15 bis 2026-12-24, 51 Tage
+   Ziel M:   48 Trades, Treffer  23%, brutto +0.11 R, netto +0.00 R (t +0.0), Härtetest -0.22 R | Summe +0 R, Rückgang 13 R, längste Verlustserie 7, Chance/Risiko Median 5.7 | Long -0.46 Short +0.55
+   Ziel G:   48 Trades, Treffer  21%, brutto +0.47 R, netto +0.36 R (t +0.5), Härtetest +0.14 R | Summe +17 R, Rückgang 12 R, längste Verlustserie 10, Chance/Risiko Median 11.3 | Long -0.68 Short +1.60
+ YM=F 2026-10-15 bis 2026-12-24, 51 Tage
+   Ziel M:   50 Trades, Treffer  16%, brutto +0.73 R, netto +0.59 R (t +0.5), Härtetest +0.31 R | Summe +30 R, Rückgang 30 R, längste Verlustserie 22, Chance/Risiko Median 9.2 | Long -0.68 Short +1.87
+   Ziel G:   50 Trades, Treffer  12%, brutto +1.13 R, netto +0.99 R (t +0.7), Härtetest +0.70 R | Summe +49 R, Rückgang 29 R, längste Verlustserie 22, Chance/Risiko Median 18.3 | Long -0.89 Short +2.87
+ RTY=F 2026-10-15 bis 2026-12-24, 51 Tage
+   Ziel M:   48 Trades, Treffer  17%, brutto -0.21 R, netto -0.29 R (t -0.7), Härtetest -0.46 R | Summe -14 R, Rückgang 26 R, längste Verlustserie 15, Chance/Risiko Median 5.7 | Long -0.01 Short -0.65
+   Ziel G:   48 Trades, Treffer  12%, brutto -0.53 R, netto -0.61 R (t -3.0), Härtetest -0.78 R | Summe -30 R, Rückgang 30 R, längste Verlustserie 15, Chance/Risiko Median 10.8 | Long -0.65 Short -0.57
+ GC=F 2026-10-15 bis 2026-12-24, 51 Tage
+   Ziel M:   46 Trades, Treffer  17%, brutto -0.38 R, netto -0.45 R (t -2.0), Härtetest -0.60 R | Summe -21 R, Rückgang 26 R, längste Verlustserie 11, Chance/Risiko Median 6.6 | Long -0.87 Short +0.27
+   Ziel G:   46 Trades, Treffer  13%, brutto -0.46 R, netto -0.53 R (t -2.5), Härtetest -0.68 R | Summe -25 R, Rückgang 30 R, längste Verlustserie 11, Chance/Risiko Median 13.4 | Long -0.87 Short +0.04
+ CL=F 2026-10-15 bis 2026-12-24, 51 Tage
+   Ziel M:   45 Trades, Treffer  22%, brutto -0.20 R, netto -0.25 R (t -1.0), Härtetest -0.37 R | Summe -11 R, Rückgang 18 R, längste Verlustserie 12, Chance/Risiko Median 5.3 | Long +0.01 Short -0.53
+   Ziel G:   45 Trades, Treffer  11%, brutto -0.60 R, netto -0.65 R (t -3.5), Härtetest -0.77 R | Summe -29 R, Rückgang 33 R, längste Verlustserie 17, Chance/Risiko Median 10.6 | Long -0.59 Short -0.73
+BESTANDEN Ziel M False
+BESTANDEN Ziel G False

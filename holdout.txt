@@ -1,0 +1,81 @@
+Halten  2000-2015 Basis  CAGR   1.56%  DD  -82.96%  Sharpe  0.20  Calmar  0.02  QQQ/Gold/Anl 100/ 0/ 0%  Orders    1  Kosten    0.55  schl. Jahr  -41.7%
+Halten  2000-2015 Stress CAGR   1.83%  DD  -82.96%  Sharpe  0.21  Calmar  0.02  QQQ/Gold/Anl 100/ 0/ 0%  Orders    1  Kosten    1.70  schl. Jahr  -41.7%
+Halten  2000-2015 Zins   CAGR   1.56%  DD  -82.96%  Sharpe  0.20  Calmar  0.02  QQQ/Gold/Anl 100/ 0/ 0%  Orders    1  Kosten    0.55  schl. Jahr  -41.7%
+Halten  2000-2015 50USD  CAGR   1.50%  DD  -82.96%  Sharpe  0.20  Calmar  0.02  QQQ/Gold/Anl 100/ 0/ 0%  Orders    1  Kosten    0.50  schl. Jahr  -41.7%
+Halten  2000-2007 Basis  CAGR  -7.36%  DD  -82.96%  Sharpe -0.05  Calmar -0.09  QQQ/Gold/Anl 100/ 0/ 0%  Orders    1  Kosten    0.55  schl. Jahr  -39.3%
+Halten  2000-2007 Stress CAGR  -6.86%  DD  -82.96%  Sharpe -0.03  Calmar -0.08  QQQ/Gold/Anl 100/ 0/ 0%  Orders    1  Kosten    1.70  schl. Jahr  -37.4%
+Halten  2000-2007 Zins   CAGR  -7.36%  DD  -82.96%  Sharpe -0.05  Calmar -0.09  QQQ/Gold/Anl 100/ 0/ 0%  Orders    1  Kosten    0.55  schl. Jahr  -39.3%
+Halten  2000-2007 50USD  CAGR  -7.47%  DD  -82.96%  Sharpe -0.05  Calmar -0.09  QQQ/Gold/Anl 100/ 0/ 0%  Orders    1  Kosten    0.50  schl. Jahr  -39.9%
+Halten  2008-2015 Basis  CAGR  11.31%  DD  -50.07%  Sharpe  0.59  Calmar  0.23  QQQ/Gold/Anl 100/ 0/ 0%  Orders    1  Kosten    0.55  schl. Jahr  -41.8%
+Halten  2008-2015 Stress CAGR  11.53%  DD  -49.40%  Sharpe  0.60  Calmar  0.23  QQQ/Gold/Anl 100/ 0/ 0%  Orders    1  Kosten    1.70  schl. Jahr  -40.9%
+Halten  2008-2015 Zins   CAGR  11.31%  DD  -50.07%  Sharpe  0.59  Calmar  0.23  QQQ/Gold/Anl 100/ 0/ 0%  Orders    1  Kosten    0.55  schl. Jahr  -41.8%
+Halten  2008-2015 50USD  CAGR  11.18%  DD  -50.53%  Sharpe  0.58  Calmar  0.22  QQQ/Gold/Anl 100/ 0/ 0%  Orders    1  Kosten    0.50  schl. Jahr  -42.4%
+Halten  2000-2026 Basis  CAGR   8.20%  DD  -82.96%  Sharpe  0.43  Calmar  0.10  QQQ/Gold/Anl 100/ 0/ 0%  Orders    1  Kosten    0.55  schl. Jahr  -41.7%
+Halten  2000-2026 Stress CAGR   8.38%  DD  -82.96%  Sharpe  0.43  Calmar  0.10  QQQ/Gold/Anl 100/ 0/ 0%  Orders    1  Kosten    1.70  schl. Jahr  -41.7%
+Halten  2000-2026 Zins   CAGR   8.20%  DD  -82.96%  Sharpe  0.43  Calmar  0.10  QQQ/Gold/Anl 100/ 0/ 0%  Orders    1  Kosten    0.55  schl. Jahr  -41.7%
+Halten  2000-2026 50USD  CAGR   8.17%  DD  -82.96%  Sharpe  0.43  Calmar  0.10  QQQ/Gold/Anl 100/ 0/ 0%  Orders    1  Kosten    0.50  schl. Jahr  -41.7%
+V13     2000-2015 Basis  CAGR   2.95%  DD  -54.58%  Sharpe  0.25  Calmar  0.05  QQQ/Gold/Anl  68/ 0/ 0%  Orders  127  Kosten   67.26  schl. Jahr  -23.9%
+V13     2000-2015 Stress CAGR   2.97%  DD  -48.20%  Sharpe  0.26  Calmar  0.06  QQQ/Gold/Anl  68/ 0/ 0%  Orders  127  Kosten  209.85  schl. Jahr  -19.4%
+V13     2000-2015 Zins   CAGR   3.69%  DD  -51.14%  Sharpe  0.30  Calmar  0.07  QQQ/Gold/Anl  68/ 0/ 0%  Orders  127  Kosten   69.48  schl. Jahr  -22.2%
+V13     2000-2015 50USD  CAGR  -4.45%  DD  -72.03%  Sharpe -0.17  Calmar -0.06  QQQ/Gold/Anl  68/ 0/ 0%  Orders  127  Kosten   31.31  schl. Jahr  -32.0%
+V13     2000-2007 Basis  CAGR  -0.65%  DD  -54.58%  Sharpe  0.07  Calmar -0.01  QQQ/Gold/Anl  58/ 0/ 0%  Orders   59  Kosten   29.19  schl. Jahr  -23.9%
+V13     2000-2007 Stress CAGR   0.79%  DD  -48.20%  Sharpe  0.14  Calmar  0.02  QQQ/Gold/Anl  58/ 0/ 0%  Orders   59  Kosten   90.31  schl. Jahr  -13.1%
+V13     2000-2007 Zins   CAGR   0.62%  DD  -51.14%  Sharpe  0.13  Calmar  0.01  QQQ/Gold/Anl  58/ 0/ 0%  Orders   59  Kosten   29.70  schl. Jahr  -22.2%
+V13     2000-2007 50USD  CAGR  -7.25%  DD  -65.63%  Sharpe -0.28  Calmar -0.11  QQQ/Gold/Anl  58/ 0/ 0%  Orders   59  Kosten   16.49  schl. Jahr  -32.0%
+V13     2008-2015 Basis  CAGR   6.68%  DD  -20.33%  Sharpe  0.52  Calmar  0.33  QQQ/Gold/Anl  77/ 0/ 0%  Orders   69  Kosten   39.37  schl. Jahr  -10.6%
+V13     2008-2015 Stress CAGR   5.36%  DD  -26.49%  Sharpe  0.43  Calmar  0.20  QQQ/Gold/Anl  77/ 0/ 0%  Orders   69  Kosten  117.72  schl. Jahr  -19.4%
+V13     2008-2015 Zins   CAGR   6.83%  DD  -20.31%  Sharpe  0.53  Calmar  0.34  QQQ/Gold/Anl  77/ 0/ 0%  Orders   69  Kosten   39.52  schl. Jahr  -10.4%
+V13     2008-2015 50USD  CAGR  -1.70%  DD  -41.81%  Sharpe -0.04  Calmar -0.04  QQQ/Gold/Anl  77/ 0/ 0%  Orders   69  Kosten   27.22  schl. Jahr  -24.5%
+V13     2000-2026 Basis  CAGR   7.80%  DD  -54.58%  Sharpe  0.53  Calmar  0.14  QQQ/Gold/Anl  73/ 0/ 0%  Orders  176  Kosten  115.62  schl. Jahr  -23.9%
+V13     2000-2026 Stress CAGR   7.74%  DD  -48.20%  Sharpe  0.52  Calmar  0.16  QQQ/Gold/Anl  73/ 0/ 0%  Orders  176  Kosten  404.29  schl. Jahr  -19.4%
+V13     2000-2026 Zins   CAGR   8.45%  DD  -51.14%  Sharpe  0.56  Calmar  0.17  QQQ/Gold/Anl  73/ 0/ 0%  Orders  176  Kosten  122.37  schl. Jahr  -22.2%
+V13     2000-2026 50USD  CAGR   1.35%  DD  -72.03%  Sharpe  0.16  Calmar  0.02  QQQ/Gold/Anl  73/ 0/ 0%  Orders  176  Kosten   48.93  schl. Jahr  -32.0%
+Drittel 2000-2015 Basis  CAGR    nan%  DD     nan%  Sharpe   nan  Calmar   nan  QQQ/Gold/Anl nan/nan/nan%  Orders    3  Kosten    1.25  schl. Jahr    nan%
+Drittel 2000-2015 Stress CAGR    nan%  DD     nan%  Sharpe   nan  Calmar   nan  QQQ/Gold/Anl nan/nan/nan%  Orders    3  Kosten    3.10  schl. Jahr    nan%
+Drittel 2000-2015 Zins   CAGR    nan%  DD     nan%  Sharpe   nan  Calmar   nan  QQQ/Gold/Anl nan/nan/nan%  Orders    3  Kosten    1.25  schl. Jahr    nan%
+Drittel 2000-2015 50USD  CAGR    nan%  DD     nan%  Sharpe   nan  Calmar   nan  QQQ/Gold/Anl nan/nan/nan%  Orders    3  Kosten    0.50  schl. Jahr    nan%
+Drittel 2000-2007 Basis  CAGR    nan%  DD     nan%  Sharpe   nan  Calmar   nan  QQQ/Gold/Anl nan/nan/nan%  Orders    3  Kosten    1.25  schl. Jahr    nan%
+Drittel 2000-2007 Stress CAGR    nan%  DD     nan%  Sharpe   nan  Calmar   nan  QQQ/Gold/Anl nan/nan/nan%  Orders    3  Kosten    3.10  schl. Jahr    nan%
+Drittel 2000-2007 Zins   CAGR    nan%  DD     nan%  Sharpe   nan  Calmar   nan  QQQ/Gold/Anl nan/nan/nan%  Orders    3  Kosten    1.25  schl. Jahr    nan%
+Drittel 2000-2007 50USD  CAGR    nan%  DD     nan%  Sharpe   nan  Calmar   nan  QQQ/Gold/Anl nan/nan/nan%  Orders    3  Kosten    0.50  schl. Jahr    nan%
+Drittel 2008-2015 Basis  CAGR   6.78%  DD  -20.15%  Sharpe  0.72  Calmar  0.34  QQQ/Gold/Anl  31/36/32%  Orders    3  Kosten    1.25  schl. Jahr   -6.9%
+Drittel 2008-2015 Stress CAGR   6.79%  DD  -20.34%  Sharpe  0.72  Calmar  0.33  QQQ/Gold/Anl  32/36/32%  Orders    3  Kosten    3.10  schl. Jahr   -7.6%
+Drittel 2008-2015 Zins   CAGR   6.78%  DD  -20.15%  Sharpe  0.72  Calmar  0.34  QQQ/Gold/Anl  31/36/32%  Orders    3  Kosten    1.25  schl. Jahr   -6.9%
+Drittel 2008-2015 50USD  CAGR   6.67%  DD  -20.36%  Sharpe  0.70  Calmar  0.33  QQQ/Gold/Anl  32/37/32%  Orders    3  Kosten    0.50  schl. Jahr   -7.9%
+Drittel 2000-2026 Basis  CAGR    nan%  DD     nan%  Sharpe   nan  Calmar   nan  QQQ/Gold/Anl nan/nan/nan%  Orders    3  Kosten    1.25  schl. Jahr    nan%
+Drittel 2000-2026 Stress CAGR    nan%  DD     nan%  Sharpe   nan  Calmar   nan  QQQ/Gold/Anl nan/nan/nan%  Orders    3  Kosten    3.10  schl. Jahr    nan%
+Drittel 2000-2026 Zins   CAGR    nan%  DD     nan%  Sharpe   nan  Calmar   nan  QQQ/Gold/Anl nan/nan/nan%  Orders    3  Kosten    1.25  schl. Jahr    nan%
+Drittel 2000-2026 50USD  CAGR    nan%  DD     nan%  Sharpe   nan  Calmar   nan  QQQ/Gold/Anl nan/nan/nan%  Orders    3  Kosten    0.50  schl. Jahr    nan%
+H1      2000-2015 Basis  CAGR   4.37%  DD  -33.93%  Sharpe  0.38  Calmar  0.13  QQQ/Gold/Anl  63/ 0/ 0%  Orders  159  Kosten   79.53  schl. Jahr  -15.8%
+H1      2000-2015 Stress CAGR   3.70%  DD  -31.90%  Sharpe  0.34  Calmar  0.12  QQQ/Gold/Anl  63/ 0/ 0%  Orders  159  Kosten  223.66  schl. Jahr  -17.2%
+H1      2000-2015 Zins   CAGR   5.29%  DD  -27.85%  Sharpe  0.45  Calmar  0.19  QQQ/Gold/Anl  63/ 0/ 0%  Orders  159  Kosten   82.63  schl. Jahr  -12.2%
+H1      2000-2015 50USD  CAGR  -2.06%  DD  -52.81%  Sharpe -0.08  Calmar -0.04  QQQ/Gold/Anl  63/ 0/ 0%  Orders  159  Kosten   35.48  schl. Jahr  -22.7%
+H1      2000-2007 Basis  CAGR   1.54%  DD  -33.93%  Sharpe  0.18  Calmar  0.05  QQQ/Gold/Anl  51/ 0/ 0%  Orders   80  Kosten   36.21  schl. Jahr  -15.8%
+H1      2000-2007 Stress CAGR   1.44%  DD  -31.90%  Sharpe  0.17  Calmar  0.05  QQQ/Gold/Anl  51/ 0/ 0%  Orders   80  Kosten   98.22  schl. Jahr  -11.6%
+H1      2000-2007 Zins   CAGR   3.17%  DD  -27.85%  Sharpe  0.30  Calmar  0.11  QQQ/Gold/Anl  51/ 0/ 0%  Orders   80  Kosten   36.98  schl. Jahr  -12.2%
+H1      2000-2007 50USD  CAGR  -3.85%  DD  -45.00%  Sharpe -0.22  Calmar -0.09  QQQ/Gold/Anl  51/ 0/ 0%  Orders   80  Kosten   16.66  schl. Jahr  -20.5%
+H1      2008-2015 Basis  CAGR   7.17%  DD  -18.07%  Sharpe  0.57  Calmar  0.40  QQQ/Gold/Anl  74/ 0/ 0%  Orders   80  Kosten   41.99  schl. Jahr  -10.6%
+H1      2008-2015 Stress CAGR   6.10%  DD  -22.80%  Sharpe  0.50  Calmar  0.27  QQQ/Gold/Anl  74/ 0/ 0%  Orders   80  Kosten  120.12  schl. Jahr  -16.4%
+H1      2008-2015 Zins   CAGR   7.33%  DD  -18.07%  Sharpe  0.58  Calmar  0.41  QQQ/Gold/Anl  74/ 0/ 0%  Orders   80  Kosten   42.13  schl. Jahr   -9.7%
+H1      2008-2015 50USD  CAGR  -0.42%  DD  -35.99%  Sharpe  0.04  Calmar -0.01  QQQ/Gold/Anl  75/ 0/ 0%  Orders   80  Kosten   25.91  schl. Jahr  -23.8%
+H1      2000-2026 Basis  CAGR   8.03%  DD  -33.93%  Sharpe  0.61  Calmar  0.24  QQQ/Gold/Anl  68/ 0/ 0%  Orders  255  Kosten  147.35  schl. Jahr  -15.8%
+H1      2000-2026 Stress CAGR   7.48%  DD  -31.90%  Sharpe  0.58  Calmar  0.23  QQQ/Gold/Anl  68/ 0/ 0%  Orders  255  Kosten  445.28  schl. Jahr  -17.2%
+H1      2000-2026 Zins   CAGR   8.82%  DD  -27.85%  Sharpe  0.67  Calmar  0.32  QQQ/Gold/Anl  68/ 0/ 0%  Orders  255  Kosten  156.57  schl. Jahr  -12.2%
+H1      2000-2026 50USD  CAGR   2.28%  DD  -52.81%  Sharpe  0.23  Calmar  0.04  QQQ/Gold/Anl  68/ 0/ 0%  Orders  255  Kosten   58.92  schl. Jahr  -22.7%
+B       2000-2015 Basis  CAGR   3.91%  DD  -28.39%  Sharpe  0.36  Calmar  0.14  QQQ/Gold/Anl  62/ 0/ 0%  Orders  181  Kosten   76.67  schl. Jahr  -16.9%
+B       2000-2015 Stress CAGR   4.33%  DD  -27.80%  Sharpe  0.39  Calmar  0.16  QQQ/Gold/Anl  62/ 0/ 0%  Orders  181  Kosten  193.75  schl. Jahr  -17.9%
+B       2000-2015 Zins   CAGR   4.84%  DD  -23.32%  Sharpe  0.42  Calmar  0.21  QQQ/Gold/Anl  62/ 0/ 0%  Orders  181  Kosten   78.40  schl. Jahr  -16.8%
+B       2000-2015 50USD  CAGR   0.56%  DD  -31.90%  Sharpe  0.11  Calmar  0.02  QQQ/Gold/Anl  62/ 0/ 0%  Orders  181  Kosten   25.30  schl. Jahr  -22.9%
+B       2000-2007 Basis  CAGR   1.31%  DD  -28.39%  Sharpe  0.16  Calmar  0.05  QQQ/Gold/Anl  51/ 0/ 0%  Orders   96  Kosten   38.69  schl. Jahr  -15.5%
+B       2000-2007 Stress CAGR   1.78%  DD  -27.80%  Sharpe  0.20  Calmar  0.06  QQQ/Gold/Anl  51/ 0/ 0%  Orders   96  Kosten   93.79  schl. Jahr  -10.4%
+B       2000-2007 Zins   CAGR   2.96%  DD  -21.88%  Sharpe  0.29  Calmar  0.14  QQQ/Gold/Anl  51/ 0/ 0%  Orders   96  Kosten   39.18  schl. Jahr  -11.8%
+B       2000-2007 50USD  CAGR  -1.66%  DD  -31.90%  Sharpe -0.06  Calmar -0.05  QQQ/Gold/Anl  51/ 0/ 0%  Orders   96  Kosten   11.33  schl. Jahr  -18.3%
+B       2008-2015 Basis  CAGR   6.49%  DD  -23.39%  Sharpe  0.54  Calmar  0.28  QQQ/Gold/Anl  74/ 0/ 0%  Orders   86  Kosten   37.68  schl. Jahr  -16.9%
+B       2008-2015 Stress CAGR   7.02%  DD  -24.54%  Sharpe  0.57  Calmar  0.29  QQQ/Gold/Anl  74/ 0/ 0%  Orders   86  Kosten   96.65  schl. Jahr  -18.0%
+B       2008-2015 Zins   CAGR   6.64%  DD  -23.39%  Sharpe  0.55  Calmar  0.28  QQQ/Gold/Anl  74/ 0/ 0%  Orders   86  Kosten   37.75  schl. Jahr  -16.9%
+B       2008-2015 50USD  CAGR   2.64%  DD  -28.97%  Sharpe  0.26  Calmar  0.09  QQQ/Gold/Anl  74/ 0/ 0%  Orders   86  Kosten   16.27  schl. Jahr  -22.9%
+B       2000-2026 Basis  CAGR   7.83%  DD  -28.39%  Sharpe  0.62  Calmar  0.28  QQQ/Gold/Anl  68/ 0/ 0%  Orders  300  Kosten  143.05  schl. Jahr  -16.9%
+B       2000-2026 Stress CAGR   8.11%  DD  -27.80%  Sharpe  0.63  Calmar  0.29  QQQ/Gold/Anl  68/ 0/ 0%  Orders  299  Kosten  409.14  schl. Jahr  -17.9%
+B       2000-2026 Zins   CAGR   8.64%  DD  -23.32%  Sharpe  0.67  Calmar  0.37  QQQ/Gold/Anl  68/ 0/ 0%  Orders  300  Kosten  149.45  schl. Jahr  -16.8%
+B       2000-2026 50USD  CAGR   4.57%  DD  -31.90%  Sharpe  0.39  Calmar  0.14  QQQ/Gold/Anl  68/ 0/ 0%  Orders  300  Kosten   55.66  schl. Jahr  -22.9%
+Urteil {"Gewinner": "B", "Pruefung": {"CAGR": false, "Sharpe": false, "DD": true, "Stress": true}, "bestanden": false}

@@ -1,0 +1,16 @@
+GC=F 1d 2004-01-05 2026-12-24 5774
+DX-Y.NYB 1d 2004-01-02 2026-12-24 5795
+1d 5772 Kerzen | Korrelation der Renditen -0.39 | Anteil Korrelation(20) < 0: 82 % | Dollar gestern → Gold heute -0.051
+  A 2005-2015:   82 Trades, Treffer  37%, Schnitt +0.03 R (t +0.2), Summe +3 R
+  A 2016-2026:   54 Trades, Treffer  35%, Schnitt -0.02 R (t -0.1), Summe -1 R
+  B 2005-2015:   66 Trades, Treffer  38%, Schnitt +0.07 R (t +0.4), Summe +4 R
+  B 2016-2026:   45 Trades, Treffer  38%, Schnitt +0.05 R (t +0.2), Summe +2 R
+  C 2005-2015: nur 2 Trades
+  C 2016-2026: nur 1 Trades
+BESTANDEN: False
+GC=F 1h 2024-08-04 22 2026-12-24 04 13734
+DX-Y.NYB 1h 2024-08-04 21 2026-12-24 04 14291
+1h 13714 Kerzen | Korrelation der Renditen -0.36 | Anteil Korrelation(20) < 0: 75 % | Dollar gestern → Gold heute -0.003
+  A letzte 2 Jahre:  259 Trades, Treffer  34%, Schnitt -0.14 R (t -1.7), Summe -37 R
+  B letzte 2 Jahre:  188 Trades, Treffer  31%, Schnitt -0.24 R (t -2.5), Summe -45 R
+  C letzte 2 Jahre:   16 Trades, Treffer  19%, Schnitt -0.76 R (t -3.3), Summe -12 R

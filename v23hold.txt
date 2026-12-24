@@ -1,0 +1,72 @@
+
+Hebel-Nachbildung gegen echte ETFs:
+TQQQ seit 2010-02-12: echt 39.3 %/J, nachgebildet 39.6 %/J, Korrelation 0.9991
+QLD seit 2006-06-22: echt 23.9 %/J, nachgebildet 24.2 %/J, Korrelation 0.9961
+UPRO seit 2009-06-26: echt 30.9 %/J, nachgebildet 31.4 %/J, Korrelation 0.9983
+SSO seit 2006-06-22: echt 15.0 %/J, nachgebildet 15.2 %/J, Korrelation 0.9959
+
+Spur1: QQQ 2×: Schluss in den untersten 30 % der Tagesspanne, nur über SMA200; raus: RSI(2) > 70, Ziel 4 %, max. 20 Tage
+  Prüfung     ganz      Basis   2000-01-03–2015-12-31  CAGR   12.4%  Treffer  70.5%  Trades  390  DD  -39.3%  Sharpe 0.56  Ø Gewinn 2.3%  Ø Verlust -3.6%
+  Prüfung     ganz      Stress  2000-01-03–2015-12-31  CAGR    8.7%  Treffer  68.8%  Trades  327  DD  -58.0%  Sharpe 0.45  Ø Gewinn 2.7%  Ø Verlust -4.2%
+  Prüfung     ganz      50USD   2000-01-03–2015-12-31  CAGR  -44.9%  Treffer  37.0%  Trades  319  DD -100.0%  Sharpe -1.38  Ø Gewinn 1.5%  Ø Verlust -4.8%
+  Prüfung     1. Hälfte Basis   2000-01-03–2007-12-31  CAGR   13.8%  Treffer  67.6%  Trades  185  DD  -38.7%  Sharpe 0.58  Ø Gewinn 2.6%  Ø Verlust -3.6%
+  Prüfung     2. Hälfte Basis   2008-01-02–2015-12-31  CAGR   10.4%  Treffer  72.8%  Trades  206  DD  -32.9%  Sharpe 0.52  Ø Gewinn 2.0%  Ø Verlust -3.7%
+  Entwicklung ganz      Basis   2016-01-04–2026-12-22  CAGR   26.1%  Treffer  73.7%  Trades  300  DD  -24.2%  Sharpe 1.06  Ø Gewinn 2.4%  Ø Verlust -3.3%
+  Entwicklung ganz      Stress  2016-01-04–2026-12-22  CAGR    5.5%  Treffer  66.3%  Trades  246  DD  -35.2%  Sharpe 0.34  Ø Gewinn 2.4%  Ø Verlust -3.8%
+  Entwicklung ganz      50USD   2016-01-04–2026-12-22  CAGR  -26.2%  Treffer  41.7%  Trades  300  DD  -96.6%  Sharpe -1.09  Ø Gewinn 1.5%  Ø Verlust -2.8%
+  Entwicklung 1. Hälfte Basis   2016-01-04–2020-12-31  CAGR   34.0%  Treffer  78.3%  Trades  143  DD  -24.2%  Sharpe 1.27  Ø Gewinn 2.3%  Ø Verlust -3.4%
+  Entwicklung 2. Hälfte Basis   2021-01-04–2026-12-22  CAGR   19.6%  Treffer  69.4%  Trades  157  DD  -21.9%  Sharpe 0.86  Ø Gewinn 2.5%  Ø Verlust -3.2%
+
+Spur2: QQQ: Schluss in den untersten 30 % der Tagesspanne; raus: RSI(2) > 70, max. 20 Tage
+  Prüfung     ganz      Basis   2000-01-03–2015-12-31  CAGR   12.3%  Treffer  69.1%  Trades  534  DD  -55.0%  Sharpe 0.59  Ø Gewinn 1.8%  Ø Verlust -2.7%
+  Prüfung     ganz      Stress  2000-01-03–2015-12-31  CAGR    8.2%  Treffer  65.2%  Trades  440  DD  -39.8%  Sharpe 0.45  Ø Gewinn 2.0%  Ø Verlust -2.8%
+  Prüfung     ganz      50USD   2000-01-03–2015-12-31  CAGR  -78.6%  Treffer  23.4%  Trades  290  DD -100.0%  Sharpe -1.38  Ø Gewinn 2.3%  Ø Verlust -4.5%
+  Prüfung     1. Hälfte Basis   2000-01-03–2007-12-31  CAGR   10.3%  Treffer  65.1%  Trades  272  DD  -55.0%  Sharpe 0.48  Ø Gewinn 2.2%  Ø Verlust -3.1%
+  Prüfung     2. Hälfte Basis   2008-01-02–2015-12-31  CAGR   13.5%  Treffer  72.9%  Trades  262  DD  -29.3%  Sharpe 0.78  Ø Gewinn 1.4%  Ø Verlust -2.1%
+  Entwicklung ganz      Basis   2016-01-04–2026-12-22  CAGR   16.4%  Treffer  71.5%  Trades  361  DD  -19.9%  Sharpe 0.92  Ø Gewinn 1.5%  Ø Verlust -2.0%
+  Entwicklung ganz      Stress  2016-01-04–2026-12-22  CAGR    4.4%  Treffer  63.0%  Trades  289  DD  -25.0%  Sharpe 0.33  Ø Gewinn 1.5%  Ø Verlust -2.1%
+  Entwicklung ganz      50USD   2016-01-04–2026-12-22  CAGR  -56.3%  Treffer  18.3%  Trades  328  DD -100.0%  Sharpe -2.25  Ø Gewinn 1.0%  Ø Verlust -3.2%
+  Entwicklung 1. Hälfte Basis   2016-01-04–2020-12-31  CAGR   23.2%  Treffer  77.8%  Trades  162  DD  -19.9%  Sharpe 1.22  Ø Gewinn 1.4%  Ø Verlust -2.0%
+  Entwicklung 2. Hälfte Basis   2021-01-04–2026-12-22  CAGR   10.8%  Treffer  66.3%  Trades  199  DD  -19.9%  Sharpe 0.66  Ø Gewinn 1.5%  Ø Verlust -2.0%
+
+--- Information: alle Varianten in beiden Zeiträumen ---
+12712 Varianten, 27 s
+12712 Varianten, 18 s
+ETFs {"varianten": 10992, "entwicklung": 421, "pruefung": 118, "beide": 3, "median_CAGR_pruefung_der_entwicklungstreffer": 0.08243974839541357, "bester_CAGR_pruefung": 0.4720656208916614, "bester_CAGR_pruefung_mit70": 0.4720656208916614}
+   QQQ 3×: RSI(2) < 20; raus: Schluss > Vortageshoch, Ziel 9 %, max. 10 Tage                                                CAGR   25.2%  Treffer  72.9%  Trades  214  DD  -44.8%  Sharpe 0.77  Stress    9.7%  investiert  27%
+     Prüfung: CAGR   25.8%  Treffer  70.8%  Trades  346  DD  -65.5%  Sharpe 0.68  Stress   27.1%  investiert  32%
+   QQQ 3×: Schluss in den untersten 20 % der Tagesspanne; raus: Schluss > Vortageshoch, Ziel 9 %, max. 20 Tage              CAGR   35.5%  Treffer  70.5%  Trades  292  DD  -57.0%  Sharpe 0.90  Stress   13.2%  investiert  38%
+     Prüfung: CAGR   26.7%  Treffer  70.2%  Trades  456  DD  -91.6%  Sharpe 0.68  Stress    9.2%  investiert  43%
+   QQQ 3×: Schluss in den untersten 20 % der Tagesspanne; raus: Schluss > Vortageshoch, Ziel 6 %, max. 20 Tage              CAGR   37.4%  Treffer  71.7%  Trades  300  DD  -56.0%  Sharpe 0.95  Stress    8.4%  investiert  37%
+     Prüfung: CAGR   25.2%  Treffer  72.7%  Trades  479  DD  -88.5%  Sharpe 0.67  Stress    9.7%  investiert  42%
+  Beste ohne Hebel nach schwächerer CAGR beider Zeiträume, Treffer ≥ 70 % in beiden:
+   QQQ: Schluss in den untersten 20 % der Tagesspanne; raus: Schluss > Vortageshoch, Ziel 3 %, max. 20 Tage                 CAGR   12.9%  Treffer  73.2%  Trades  291  DD  -21.5%  Sharpe 0.88  Stress    3.7%  investiert  38%
+     Prüfung: CAGR   12.7%  Treffer  71.6%  Trades  455  DD  -42.8%  Sharpe 0.66  Stress    3.4%  investiert  44%
+   QQQ: Schluss in den untersten 20 % der Tagesspanne; raus: RSI(2) > 70, max. 20 Tage                                      CAGR   15.1%  Treffer  71.5%  Trades  281  DD  -18.5%  Sharpe 0.91  Stress    6.3%  investiert  39%
+     Prüfung: CAGR   12.1%  Treffer  70.4%  Trades  432  DD  -49.7%  Sharpe 0.60  Stress   10.4%  investiert  46%
+   QQQ: Schluss in den untersten 20 % der Tagesspanne; raus: Schluss > Vortageshoch, Ziel 3 %, max. 10 Tage                 CAGR   12.4%  Treffer  73.1%  Trades  294  DD  -22.7%  Sharpe 0.85  Stress    3.7%  investiert  37%
+     Prüfung: CAGR   11.8%  Treffer  71.4%  Trades  458  DD  -43.6%  Sharpe 0.63  Stress    3.3%  investiert  43%
+   QQQ: Schluss in den untersten 20 % der Tagesspanne; raus: RSI(2) > 70, max. 10 Tage                                      CAGR   13.3%  Treffer  71.1%  Trades  284  DD  -18.0%  Sharpe 0.83  Stress    6.5%  investiert  38%
+     Prüfung: CAGR   11.4%  Treffer  70.2%  Trades  443  DD  -51.2%  Sharpe 0.58  Stress   10.2%  investiert  45%
+   QQQ: Schluss in den untersten 20 % der Tagesspanne; raus: RSI(2) > 70, Ziel 3 %, max. 20 Tage                            CAGR   13.2%  Treffer  71.4%  Trades  283  DD  -18.5%  Sharpe 0.84  Stress    6.3%  investiert  39%
+     Prüfung: CAGR   11.0%  Treffer  71.7%  Trades  445  DD  -58.1%  Sharpe 0.58  Stress    7.7%  investiert  45%
+Bitcoin {"varianten": 1720, "entwicklung": 0, "pruefung": 19, "beide": 0, "median_CAGR_pruefung_der_entwicklungstreffer": null, "bester_CAGR_pruefung": 1.3305714916249638, "bester_CAGR_pruefung_mit70": 1.3305714916249638}
+  Beste ohne Hebel nach schwächerer CAGR beider Zeiträume, Treffer ≥ 70 % in beiden:
+   BTC: über SMA150, Gewinnmitnahme 5 %, Stopp keiner                                                                       CAGR   24.9%  Treffer  77.9%  Trades  145  DD  -50.3%  Sharpe 0.75  Stress    8.0%  investiert  57%
+     Prüfung: CAGR   87.8%  Treffer  92.4%  Trades   92  DD  -61.2%  Sharpe 1.37  Stress   47.7%  investiert  68%
+   BTC: über SMA100, Gewinnmitnahme 5 %, Stopp keiner                                                                       CAGR   24.9%  Treffer  72.6%  Trades  179  DD  -49.2%  Sharpe 0.76  Stress    7.3%  investiert  57%
+     Prüfung: CAGR   36.2%  Treffer  81.8%  Trades  121  DD  -62.2%  Sharpe 0.85  Stress   18.8%  investiert  61%
+   BTC: über SMA200, Gewinnmitnahme 5 %, Stopp keiner                                                                       CAGR   15.8%  Treffer  77.5%  Trades  138  DD  -67.5%  Sharpe 0.56  Stress    2.0%  investiert  57%
+     Prüfung: CAGR   71.2%  Treffer  92.3%  Trades   91  DD  -71.8%  Sharpe 1.19  Stress   46.9%  investiert  68%
+   BTC: über SMA150, Gewinnmitnahme 3 %, Stopp keiner                                                                       CAGR   12.0%  Treffer  83.8%  Trades  197  DD  -55.5%  Sharpe 0.49  Stress   -0.4%  investiert  57%
+     Prüfung: CAGR   58.4%  Treffer  95.2%  Trades  126  DD  -60.1%  Sharpe 1.09  Stress   23.3%  investiert  68%
+   BTC: über SMA250, Gewinnmitnahme 5 %, Stopp keiner                                                                       CAGR   11.8%  Treffer  77.3%  Trades  150  DD  -67.2%  Sharpe 0.48  Stress   -0.2%  investiert  63%
+     Prüfung: CAGR   80.8%  Treffer  94.0%  Trades   84  DD  -64.3%  Sharpe 1.27  Stress   45.1%  investiert  70%
+
+--- Information: Gewinner auf fremden Märkten ---
+^NDX   Spur1 1986-10-01–1999-12-31 CAGR   -4.9%  Treffer  66.5%  Trades 376  DD  -90.2%
+^NDX   Spur2 1986-10-01–1999-12-31 CAGR    2.5%  Treffer  65.7%  Trades 434  DD  -65.7%
+^GDAXI Spur1 2000-01-03–2026-12-22 CAGR   -0.6%  Treffer  65.6%  Trades 627  DD  -78.2%
+^GDAXI Spur2 2000-01-03–2026-12-22 CAGR   -1.2%  Treffer  65.3%  Trades 855  DD  -72.8%
+^N225  Spur1 2000-01-04–2026-12-22 CAGR    0.6%  Treffer  61.6%  Trades 606  DD  -71.7%
+^N225  Spur2 2000-01-04–2026-12-22 CAGR    3.6%  Treffer  61.4%  Trades 931  DD  -55.2%

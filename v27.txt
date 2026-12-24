@@ -1,0 +1,57 @@
+DIA 1998-01-20 2026-12-23 7277
+EEM 2003-04-14 2026-12-23 5962
+EWJ 1996-03-18 2026-12-23 7742
+EWG 1996-03-18 2026-12-23 7742
+EWU 1996-03-18 2026-12-23 7742
+EWQ 1996-03-18 2026-12-23 7742
+EWH 1996-03-18 2026-12-23 7742
+EWA 1996-03-18 2026-12-23 7742
+EWC 1996-03-18 2026-12-23 7742
+EWZ 2000-07-14 2026-12-23 6650
+EWY 2000-05-12 2026-12-23 6693
+EWL 1996-03-18 2026-12-23 7742
+FXI 2004-10-08 2026-12-23 5587
+IEF 2002-07-30 2026-12-23 6140
+IYR 2000-06-19 2026-12-23 6668
+SLV 2006-04-28 2026-12-23 5196
+USO 2006-04-10 2026-12-23 5209
+UNG 2007-04-18 2026-12-23 4953
+DBC 2006-02-06 2026-12-23 5253
+DBA 2007-01-05 2026-12-23 5023
+CPER 2011-11-15 2026-12-23 3797
+FXE 2005-12-12 2026-12-23 5290
+FXB 2006-06-26 2026-12-23 5156
+FXY 2007-02-13 2026-12-23 4997
+FXA 2006-06-26 2026-12-23 5156
+FXF 2006-06-26 2026-12-23 5156
+ETH-USD 2017-11-09 2026-12-23 3332
+LTC-USD 2014-09-17 2026-12-23 4481
+XRP-USD 2017-11-09 2026-12-23 3332
+BNB-USD 2017-11-09 2026-12-23 3332
+ADA-USD 2017-11-09 2026-12-23 3332
+DOGE-USD 2017-11-09 2026-12-23 3332
+BCH-USD 2017-11-09 2026-12-23 3332
+LINK-USD 2017-11-09 2026-12-23 3332
+XLM-USD 2017-11-09 2026-12-23 3332
+TRX-USD 2017-11-09 2026-12-23 3332
+ETC-USD 2017-11-09 2026-12-23 3332
+EOS-USD 2017-11-09 2026-12-23 3332
+175 Bausteine
+                                                             2005-2015                 2016-2026                 2005-2026
+QQQ halten                                      10.7% DD  -53% SR 0.59    18.7% DD  -35% SR 0.87    14.6% DD  -53% SR 0.74
+S&P 500 halten                                   7.0% DD  -55% SR 0.44    14.2% DD  -34% SR 0.83    10.5% DD  -55% SR 0.62
+L0 alle gleich                                   0.2% DD  -49% SR 0.14    -5.3% DD  -69% SR -0.10    -2.6% DD  -76% SR 0.02
+L1 lernt                                         1.8% DD  -51% SR 0.20     3.9% DD  -53% SR 0.28     2.8% DD  -60% SR 0.24
+L2 lernt + Unabhängigkeit (Haupt)                3.0% DD  -49% SR 0.24     3.6% DD  -50% SR 0.27     3.3% DD  -56% SR 0.26
+BESTANDEN: False
+Ø Engagement 1.98 max 7.57
+Jahre {2005: 7.7, 2006: 48.4, 2007: 0.6, 2008: -25.4, 2009: 41.9, 2010: 15.2, 2011: -6.1, 2012: 26.0, 2013: -6.9, 2014: -23.2, 2015: -16.7, 2016: -15.9, 2017: 65.4, 2018: -33.0, 2019: 22.4, 2020: 26.2, 2021: 10.5, 2022: -27.4, 2023: 7.9, 2024: 0.2, 2025: 24.6, 2026: -5.2} | Jahre im Plus 13 von 22 | Monate im Plus 52 %, schlechtester -24.4
+Trefferquote je Handelsphase {np.str_('Rücksetzer'): '76% von 4243', np.str_('Winter'): '56% von 275', np.str_('Trend'): '15% von 1756', np.str_('12-Monats-Trend'): '17% von 103', np.str_('Monatswechsel'): '52% von 2463', np.str_('Halten'): '23% von 82', np.str_('Stark gegen schwach'): '0% von 1'} gesamt 55 %
+Risikoanteil je Strategie in %:
+   2005 {np.str_('Rücksetzer'): 16, np.str_('Monatswechsel'): 31, np.str_('Winter'): 14, np.str_('Trend'): 14, np.str_('Halten'): 10, np.str_('12-Monats-Trend'): 14, np.str_('Stark gegen schwach'): 0}
+   2010 {np.str_('Rücksetzer'): 16, np.str_('Monatswechsel'): 23, np.str_('Winter'): 13, np.str_('Trend'): 21, np.str_('Halten'): 16, np.str_('12-Monats-Trend'): 12, np.str_('Stark gegen schwach'): 0}
+   2015 {np.str_('Rücksetzer'): 21, np.str_('Monatswechsel'): 19, np.str_('Winter'): 13, np.str_('Trend'): 17, np.str_('Halten'): 14, np.str_('12-Monats-Trend'): 16, np.str_('Stark gegen schwach'): 0}
+   2020 {np.str_('Rücksetzer'): 20, np.str_('Monatswechsel'): 17, np.str_('Winter'): 12, np.str_('Trend'): 26, np.str_('Halten'): 14, np.str_('12-Monats-Trend'): 13, np.str_('Stark gegen schwach'): 0}
+   2026 {np.str_('Rücksetzer'): 18, np.str_('Monatswechsel'): 14, np.str_('Winter'): 14, np.str_('Trend'): 26, np.str_('Halten'): 18, np.str_('12-Monats-Trend'): 10, np.str_('Stark gegen schwach'): 0}
+grösste Bausteine heute [('Trend', 'BTC-USD', 4.3), ('Trend', 'GLD', 3.7), ('Monatswechsel', 'EWZ', 3.5), ('Rücksetzer', 'QQQ', 3.5), ('Rücksetzer', 'SPY', 2.9), ('Rücksetzer', 'EWU', 2.8), ('12-Monats-Trend', 'EWY', 2.6), ('Monatswechsel', 'EWC', 2.5), ('Rücksetzer', 'EWZ', 2.5), ('Halten', 'BTC-USD', 2.4), ('Rücksetzer', 'EWG', 2.4), ('Halten', 'TRX-USD', 2.4)]
+L2 doppelte Finanzierungskosten (Näherung)      -4.2% DD  -63% SR -0.04    -5.3% DD  -68% SR -0.07    -4.8% DD  -84% SR -0.05

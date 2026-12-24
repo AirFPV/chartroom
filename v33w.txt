@@ -1,0 +1,50 @@
+NQ=F
+  Tag 2026-12-21 92 Kerzen, Eröffnung 28195.0 zuletzt 28171.0 | Box 28153.25 27371.0
+  Tag 2026-12-22 92 Kerzen, Eröffnung 28165.5 zuletzt 27882.25 | Box 28342.25 27972.5
+  Tag 2026-12-23 92 Kerzen, Eröffnung 27889.5 zuletzt 28198.5 | Box 28278.0 27577.75
+  Tag 2026-12-24 24 Kerzen, Eröffnung 28217.75 zuletzt 28152.0 | Box 28205.0 27585.0
+  Ziel M 2026-12-21 Short -1.09 R
+  Ziel M 2026-12-22 Long -1.11 R
+  Ziel M 2026-12-24 Short +0.81 R
+  Ziel G 2026-12-21 Short -1.09 R
+  Ziel G 2026-12-22 Long -1.11 R
+  Ziel G 2026-12-24 Short +0.81 R
+ES=F
+  Tag 2026-12-21 92 Kerzen, Eröffnung 7383.25 zuletzt 7416.0 | Box 7383.75 7218.5
+  Tag 2026-12-22 92 Kerzen, Eröffnung 7415.0 zuletzt 7390.75 | Box 7434.5 7354.5
+  Tag 2026-12-23 92 Kerzen, Eröffnung 7391.5 zuletzt 7453.25 | Box 7431.25 7344.25
+  Tag 2026-12-24 24 Kerzen, Eröffnung 7454.75 zuletzt 7454.75 | Box 7455.0 7353.75
+  Ziel M 2026-12-21 Short -1.17 R
+  Ziel M 2026-12-22 Long +2.27 R
+  Ziel M 2026-12-23 Short -1.37 R
+  Ziel M 2026-12-24 Short +0.64 R
+  Ziel G 2026-12-21 Short -1.17 R
+  Ziel G 2026-12-22 Long +2.27 R
+  Ziel G 2026-12-23 Short -1.37 R
+  Ziel G 2026-12-24 Short +0.64 R
+YM=F
+  Tag 2026-12-21 92 Kerzen, Eröffnung 50049.0 zuletzt 50232.0 | Box 50245.0 49224.0
+  Tag 2026-12-22 92 Kerzen, Eröffnung 50214.0 zuletzt 50198.0 | Box 50334.0 49897.0
+  Tag 2026-12-23 92 Kerzen, Eröffnung 50207.0 zuletzt 50564.0 | Box 50394.0 49986.0
+  Tag 2026-12-24 24 Kerzen, Eröffnung 50557.0 zuletzt 50645.0 | Box 50588.0 50117.0
+  Ziel M 2026-12-21 Short -1.23 R
+  Ziel M 2026-12-22 Short -1.39 R
+  Ziel M 2026-12-23 Short -1.12 R
+  Ziel M 2026-12-24 Short -1.17 R
+  Ziel G 2026-12-21 Short -1.23 R
+  Ziel G 2026-12-22 Short -1.39 R
+  Ziel G 2026-12-23 Short -1.12 R
+  Ziel G 2026-12-24 Short -1.17 R
+GC=F
+  Tag 2026-12-21 92 Kerzen, Eröffnung 3682.800048828125 zuletzt 3634.60009765625 | Box 3731.800048828125 3644.199951171875
+  Tag 2026-12-22 92 Kerzen, Eröffnung 3635.60009765625 zuletzt 3615.800048828125 | Box 3708.0 3628.800048828125
+  Tag 2026-12-23 92 Kerzen, Eröffnung 3618.39990234375 zuletzt 3641.39990234375 | Box 3646.39990234375 3583.89990234375
+  Tag 2026-12-24 24 Kerzen, Eröffnung 3641.300048828125 zuletzt 3657.5 | Box 3642.199951171875 3581.60009765625
+  Ziel M 2026-12-21 Long -1.07 R
+  Ziel M 2026-12-22 Long -1.14 R
+  Ziel M 2026-12-23 Long +2.49 R
+  Ziel M 2026-12-24 Short -1.10 R
+  Ziel G 2026-12-21 Long -1.07 R
+  Ziel G 2026-12-22 Long -1.14 R
+  Ziel G 2026-12-23 Long +5.26 R
+  Ziel G 2026-12-24 Short -1.10 R

@@ -1,0 +1,12 @@
+Links ['/wp-content/uploads/news_sentiment_data.xlsx?2026-12-23']
+Fed 17137 1980-01-01 2026-12-20 | Fear&Greed 3244 2018-02-01 2026-12-23
+                                      2000-2012                  2013-2026                  2000-2026
+V24 CFD                 16.5% DD  -36% SR 0.738    41.1% DD  -34% SR 1.246    28.7% DD  -36% SR 1.027
+N1 CFD                  16.6% DD  -36% SR 0.796    38.1% DD  -32% SR 1.214    27.3% DD  -36% SR 1.034
+N2 CFD                  16.2% DD  -36% SR 0.756    40.5% DD  -32% SR 1.262    28.3% DD  -36% SR 1.045
+V24 IBKR                16.9% DD  -20% SR 0.949    34.4% DD  -22% SR 1.440    25.8% DD  -22% SR 1.227
+N1 IBKR                 16.1% DD  -18% SR 0.993    32.5% DD  -22% SR 1.420    24.5% DD  -22% SR 1.237
+N2 IBKR                 16.0% DD  -18% SR 0.951    34.1% DD  -22% SR 1.464    25.2% DD  -22% SR 1.243
+N1: Sharpe in beiden Hälften höher: False, besser als 71 % der Zufallskontrollen {'N': '18% der Tage gebremst', 'G': '26% der Tage gebremst', 'C': '7% der Tage gebremst'}
+N2: Sharpe in beiden Hälften höher: True, besser als 86 % der Zufallskontrollen {'N': '0% der Tage gebremst', 'G': '26% der Tage gebremst', 'C': '7% der Tage gebremst'}
+ÜBERNOMMEN: keine

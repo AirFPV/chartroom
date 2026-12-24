@@ -1,0 +1,28 @@
+
+Hebel-Nachbildung gegen echte ETFs:
+TQQQ seit 2010-02-12: echt 39.3 %/J, nachgebildet 39.6 %/J, Korrelation 0.9991
+QLD seit 2006-06-22: echt 23.9 %/J, nachgebildet 24.2 %/J, Korrelation 0.9961
+UPRO seit 2009-06-26: echt 30.9 %/J, nachgebildet 31.4 %/J, Korrelation 0.9983
+SSO seit 2006-06-22: echt 15.0 %/J, nachgebildet 15.2 %/J, Korrelation 0.9959
+12712 Varianten, 28 s
+Spur 1: 401 zulässig, davon 2 mit Rückgang ≤ 25 %. Spur 2: 1268. Spur 3: 0.
+
+Spur1 (Nachbar-Median cal):
+  0.937  QQQ 2×: Schluss in den untersten 30 % der Tagesspanne, nur über SMA200; raus: RSI(2) > 70, Ziel 4 %, max. 20 Tage        CAGR   26.1%  Treffer  73.7%  Trades  300  DD  -24.2%  Sharpe 1.06  Stress    5.5%  investiert  37%
+  0.863  QQQ 2×: Schluss in den untersten 30 % der Tagesspanne, nur über SMA200; raus: Schluss > Vortageshoch, Ziel 4 %, max. 20 Tage CAGR   25.3%  Treffer  73.8%  Trades  298  DD  -22.8%  Sharpe 1.04  Stress    3.5%  investiert  37%
+
+Spur2 (Nachbar-Median CAGR):
+  0.157  QQQ: Schluss in den untersten 30 % der Tagesspanne; raus: RSI(2) > 70, max. 20 Tage                                      CAGR   16.4%  Treffer  71.5%  Trades  361  DD  -19.9%  Sharpe 0.92  Stress    4.4%  investiert  47%
+  0.155  QQQ: Schluss in den untersten 30 % der Tagesspanne; raus: RSI(2) > 70, Ziel 5 %, max. 20 Tage                            CAGR   16.4%  Treffer  71.5%  Trades  361  DD  -19.9%  Sharpe 0.93  Stress    7.8%  investiert  47%
+  0.152  QQQ: Schluss in den untersten 30 % der Tagesspanne; raus: RSI(2) > 70, Ziel 3 %, max. 20 Tage                            CAGR   15.5%  Treffer  71.3%  Trades  366  DD  -20.7%  Sharpe 0.90  Stress    4.6%  investiert  48%
+  0.151  QQQ: Schluss in den untersten 20 % der Tagesspanne; raus: RSI(2) > 70, max. 20 Tage                                      CAGR   15.1%  Treffer  71.5%  Trades  281  DD  -18.5%  Sharpe 0.91  Stress    6.3%  investiert  39%
+  0.151  QQQ: Schluss in den untersten 10 % der Tagesspanne; raus: RSI(2) > 70, Ziel 5 %, max. 20 Tage                            CAGR   15.7%  Treffer  71.6%  Trades  190  DD  -14.9%  Sharpe 1.11  Stress   10.4%  investiert  26%
+  0.151  QQQ: Schluss in den untersten 30 % der Tagesspanne; raus: RSI(2) > 70, Ziel 5 %, max. 10 Tage                            CAGR   16.1%  Treffer  71.5%  Trades  369  DD  -19.9%  Sharpe 0.93  Stress    6.2%  investiert  47%
+  0.149  QQQ: Schluss in den untersten 30 % der Tagesspanne; raus: RSI(2) > 70, max. 10 Tage                                      CAGR   16.7%  Treffer  71.5%  Trades  369  DD  -19.9%  Sharpe 0.95  Stress    2.5%  investiert  47%
+  0.149  QQQ: RSI(2) < 30; raus: Schluss > Vortageshoch, Ziel 5 %, max. 10 Tage                                                   CAGR   16.0%  Treffer  74.2%  Trades  283  DD  -19.9%  Sharpe 1.05  Stress    4.3%  investiert  36%
+
+Spur3 (Nachbar-Median cal):
+
+Alle Varianten: Treffer ≥ 70 %: 6492 | CAGR ≥ 25 %: 605 | beides: 421
+
+AUSWAHL {"Spur1": {"g": ["R", "QQQ", 2, "ibs", 2, 1, 2, 1, 1, 0], "regel": "QQQ 2×: Schluss in den untersten 30 % der Tagesspanne, nur über SMA200; raus: RSI(2) > 70, Ziel 4 %, max. 20 Tage"}, "Spur2": {"g": ["R", "QQQ", 1, "ibs", 2, 0, 2, 0, 1, 0], "regel": "QQQ: Schluss in den untersten 30 % der Tagesspanne; raus: RSI(2) > 70, max. 20 Tage"}, "Spur3": null}

@@ -1,0 +1,33 @@
+{
+ "Spur1": {
+  "g": [
+   "R",
+   "QQQ",
+   2,
+   "ibs",
+   2,
+   1,
+   2,
+   1,
+   1,
+   0
+  ],
+  "regel": "QQQ 2×: Schluss in den untersten 30 % der Tagesspanne, nur über SMA200; raus: RSI(2) > 70, Ziel 4 %, max. 20 Tage"
+ },
+ "Spur2": {
+  "g": [
+   "R",
+   "QQQ",
+   1,
+   "ibs",
+   2,
+   0,
+   2,
+   0,
+   1,
+   0
+  ],
+  "regel": "QQQ: Schluss in den untersten 30 % der Tagesspanne; raus: RSI(2) > 70, max. 20 Tage"
+ },
+ "Spur3": null
+}

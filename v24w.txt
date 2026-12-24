@@ -1,0 +1,85 @@
+SI=F 2000-08-30 2026-12-23 6606
+HG=F 2000-08-30 2026-12-23 6609
+PL=F 1997-10-29 2026-12-23 6632
+CL=F 2000-08-23 2026-12-23 6613
+NG=F 2000-08-30 2026-12-23 6610
+ZC=F 2000-07-17 2026-12-23 6616
+ZW=F 2000-07-17 2026-12-23 6628
+ZS=F 2000-09-15 2026-12-23 6608
+KC=F 2000-01-03 2026-12-23 6764
+SB=F 2000-03-01 2026-12-23 6727
+CT=F 2000-01-03 2026-12-23 6766
+EURUSD=X 2003-12-01 2026-12-23 5984
+GBPUSD=X 2003-12-01 2026-12-23 5996
+JPY=X 1996-10-30 2026-12-23 7818
+AUDUSD=X 2006-05-16 2026-12-23 5360
+CHF=X 2003-09-17 2026-12-23 6050
+EEM 2003-04-14 2026-12-23 5962
+VNQ 2004-09-29 2026-12-23 5594
+^FTSE 1985-01-02 2026-12-23 10604
+^HSI 1986-12-31 2026-12-21 9866
+^FCHI 1990-03-01 2026-12-23 9351
+XLK 1998-12-22 2026-12-23 7043
+SMH 2000-06-05 2026-12-23 6678
+ETH-USD 2017-11-09 2026-12-23 3332
+LTC-USD 2014-09-17 2026-12-23 4481
+XRP-USD 2017-11-09 2026-12-23 3332
+BNB-USD 2017-11-09 2026-12-23 3332
+ADA-USD 2017-11-09 2026-12-23 3332
+DOGE-USD 2017-11-09 2026-12-23 3332
+BCH-USD 2017-11-09 2026-12-23 3332
+LINK-USD 2017-11-09 2026-12-23 3332
+XLM-USD 2017-11-09 2026-12-23 3332
+TRX-USD 2017-11-09 2026-12-23 3332
+ETC-USD 2017-11-09 2026-12-23 3332
+EOS-USD 2017-11-09 2026-12-23 3332
+
+Trend-Mix (SMA 50–200, nur Long, Sharpe über Geldmarkt) auf anderen Rohstoffen, Währungen, Fonds – Vergleich Gold
+  HG=F 0.33, EEM 0.29, SI=F 0.29, SB=F 0.22, ZS=F 0.22, CT=F 0.21, VNQ 0.19, NG=F 0.18, KC=F 0.15, PL=F 0.12, CL=F 0.11, ZC=F 0.08, ZW=F -0.02, EURUSD=X -0.07, JPY=X -0.12, AUDUSD=X -0.19, GBPUSD=X -0.33, CHF=X -0.53
+  Median 0.13, Mittel 0.06, positiv 12/18 | gewählter Markt 0.59
+
+Rücksetzer-Mix auf anderen Aktienmärkten – Vergleich Nasdaq
+  SMH 0.58, XLK 0.57, SPY 0.55, IWM 0.33, EFA 0.17, ^HSI 0.17, ^FCHI 0.11, EEM 0.11, ^FTSE 0.07, ^GDAXI 0.03, ^N225 -0.03
+  Median 0.17, Mittel 0.24, positiv 10/11 | gewählter Markt 0.60
+
+Trend-Mix auf anderen Coins – Vergleich Bitcoin (heutige Coins, Pleiten fehlen!)
+  BNB-USD 1.04, TRX-USD 0.93, ETH-USD 0.90, ADA-USD 0.86, LINK-USD 0.70, DOGE-USD 0.67, LTC-USD 0.56, XRP-USD 0.53, XLM-USD 0.44, ETC-USD 0.39, EOS-USD 0.35, BCH-USD 0.31
+  Median 0.62, Mittel 0.64, positiv 12/12 | gewählter Markt 1.44
+
+IBKR, k = 0.75
+  Basis                                                  18.0% DD  -19% SR 1.03   17.6% DD  -22% SR 0.96   39.4% DD  -18% SR 1.54   26.3% DD  -22% SR 1.25
+  1 Tag Verzug                                           15.8% DD  -18% SR 0.93   20.3% DD  -18% SR 1.10   36.9% DD  -23% SR 1.44   25.5% DD  -23% SR 1.21
+  dreifache Kosten                                       16.7% DD  -19% SR 0.97   16.0% DD  -22% SR 0.89   37.7% DD  -19% SR 1.49   25.0% DD  -22% SR 1.20
+  Vola aus 10 Tagen                                      20.3% DD  -22% SR 1.11   19.1% DD  -21% SR 1.00   39.0% DD  -22% SR 1.49   27.4% DD  -22% SR 1.25
+  Vola aus 60 Tagen                                      17.1% DD  -19% SR 0.99   16.1% DD  -20% SR 0.89   38.8% DD  -21% SR 1.49   25.2% DD  -21% SR 1.19
+  Trendlängen 30/60/120/240                              18.6% DD  -19% SR 1.05   19.1% DD  -19% SR 1.04   41.2% DD  -21% SR 1.60   27.6% DD  -21% SR 1.30
+  Trend nur SMA200                                       20.0% DD  -20% SR 1.09   20.5% DD  -21% SR 1.05   35.7% DD  -26% SR 1.39   26.4% DD  -26% SR 1.21
+  Rücksetzer: nur V23-Signal                             13.7% DD  -22% SR 0.84   13.3% DD  -31% SR 0.81   40.8% DD  -19% SR 1.63   24.0% DD  -31% SR 1.20
+  Rücksetzer-Filter SMA100                               18.3% DD  -18% SR 1.08   17.3% DD  -18% SR 1.00   39.6% DD  -21% SR 1.57   26.3% DD  -21% SR 1.29
+  Rücksetzer-Filter SMA250                               20.2% DD  -19% SR 1.11   20.2% DD  -22% SR 1.05   39.5% DD  -19% SR 1.52   27.8% DD  -22% SR 1.28
+  Startkapital 50 USD                                    -0.7% DD  -49% SR 0.05   -4.1% DD  -58% SR -0.13   12.4% DD  -42% SR 0.62    2.8% DD  -67% SR 0.24
+  Startkapital 200 USD                                    5.7% DD  -32% SR 0.41    2.4% DD  -40% SR 0.22   29.5% DD  -23% SR 1.22   17.8% DD  -32% SR 0.91
+  Startkapital 500 USD                                   13.3% DD  -21% SR 0.80   11.6% DD  -24% SR 0.68   35.7% DD  -20% SR 1.42   24.0% DD  -22% SR 1.16
+  Startkapital 2000 USD                                  17.1% DD  -19% SR 0.99   16.4% DD  -22% SR 0.91   38.7% DD  -19% SR 1.51   25.9% DD  -22% SR 1.23
+
+CFD, k = 1.0
+  Basis                                                  16.4% DD  -36% SR 0.75   17.5% DD  -32% SR 0.76   47.5% DD  -34% SR 1.33   28.5% DD  -36% SR 1.02
+  1 Tag Verzug                                           13.3% DD  -38% SR 0.64   21.5% DD  -25% SR 0.91   44.3% DD  -32% SR 1.26   27.7% DD  -38% SR 1.00
+  dreifache Kosten                                       14.3% DD  -38% SR 0.68   15.0% DD  -32% SR 0.68   42.9% DD  -34% SR 1.23   25.4% DD  -38% SR 0.93
+  auch Bitcoin mit Finanzierung wie Index + 10 %/J       13.3% DD  -38% SR 0.64   14.9% DD  -32% SR 0.67   43.6% DD  -34% SR 1.25   25.3% DD  -38% SR 0.93
+  Vola aus 10 Tagen                                      17.0% DD  -38% SR 0.76   18.0% DD  -30% SR 0.77   46.3% DD  -31% SR 1.29   28.5% DD  -38% SR 1.01
+  Vola aus 60 Tagen                                      14.8% DD  -36% SR 0.69   17.0% DD  -28% SR 0.74   46.6% DD  -34% SR 1.26   27.4% DD  -36% SR 0.97
+  Trendlängen 30/60/120/240                              17.0% DD  -35% SR 0.78   18.1% DD  -29% SR 0.79   48.3% DD  -30% SR 1.36   29.2% DD  -35% SR 1.05
+  Trend nur SMA200                                       18.1% DD  -39% SR 0.79   20.8% DD  -29% SR 0.85   42.6% DD  -40% SR 1.19   28.3% DD  -40% SR 0.99
+  Rücksetzer: nur V23-Signal                             11.8% DD  -34% SR 0.61   11.2% DD  -43% SR 0.59   50.2% DD  -29% SR 1.45   25.8% DD  -43% SR 1.00
+  Rücksetzer-Filter SMA100                               17.5% DD  -29% SR 0.83   17.4% DD  -23% SR 0.82   47.1% DD  -34% SR 1.35   28.7% DD  -34% SR 1.07
+  Rücksetzer-Filter SMA250                               18.7% DD  -33% SR 0.83   20.2% DD  -32% SR 0.84   47.1% DD  -34% SR 1.31   30.0% DD  -34% SR 1.05
+  Startkapital 50 USD                                    16.4% DD  -36% SR 0.75   17.5% DD  -32% SR 0.76   47.5% DD  -34% SR 1.33   28.5% DD  -36% SR 1.02
+  Startkapital 200 USD                                   16.4% DD  -36% SR 0.75   17.5% DD  -32% SR 0.76   47.5% DD  -34% SR 1.33   28.5% DD  -36% SR 1.02
+  Startkapital 500 USD                                   16.4% DD  -36% SR 0.75   17.5% DD  -32% SR 0.76   47.5% DD  -34% SR 1.33   28.5% DD  -36% SR 1.02
+  Startkapital 2000 USD                                  16.4% DD  -36% SR 0.75   17.5% DD  -32% SR 0.76   47.5% DD  -34% SR 1.33   28.5% DD  -36% SR 1.02
+
+IBKR k=0.75 Jahre {'2000': np.float64(8.0), '2001': np.float64(2.5), '2002': np.float64(30.4), '2003': np.float64(44.8), '2004': np.float64(5.2), '2005': np.float64(2.4), '2006': np.float64(23.0), '2007': np.float64(35.2), '2008': np.float64(-14.6), '2009': np.float64(37.3), '2010': np.float64(24.6), '2011': np.float64(25.9), '2012': np.float64(15.8), '2013': np.float64(17.0), '2014': np.float64(11.1), '2015': np.float64(35.3), '2016': np.float64(60.7), '2017': np.float64(124.0), '2018': np.float64(-3.1), '2019': np.float64(43.9), '2020': np.float64(95.0), '2021': np.float64(8.1), '2022': np.float64(-7.3), '2023': np.float64(38.2), '2024': np.float64(70.0), '2025': np.float64(62.7), '2026': np.float64(2.5)} unter Höchststand max. Tage 424
+CFD k=1 Jahre {'2000': np.float64(13.3), '2001': np.float64(-0.8), '2002': np.float64(32.4), '2003': np.float64(55.4), '2004': np.float64(2.7), '2005': np.float64(-16.5), '2006': np.float64(23.4), '2007': np.float64(37.3), '2008': np.float64(-22.4), '2009': np.float64(45.1), '2010': np.float64(29.5), '2011': np.float64(28.1), '2012': np.float64(14.9), '2013': np.float64(20.7), '2014': np.float64(9.6), '2015': np.float64(29.1), '2016': np.float64(68.3), '2017': np.float64(201.1), '2018': np.float64(-10.3), '2019': np.float64(55.1), '2020': np.float64(140.2), '2021': np.float64(6.4), '2022': np.float64(-13.9), '2023': np.float64(45.3), '2024': np.float64(85.3), '2025': np.float64(70.4), '2026': np.float64(-1.1)} 442
+IBKR 10-Jahres-Bootstrap CAGR 5/50/95 %: [13.7 26.3 40.3] P(≥25 %) 0.56 P(<0) 0.0 DD Median/95 % [-26. -39.] | bei halbem Vorteil: Median 12.4 P(≥25 %) 0.05
+CFD 10-Jahres-Bootstrap CAGR 5/50/95 %: [10.9 28.5 49.1] P(≥25 %) 0.62 P(<0) 0.001 DD Median/95 % [-39. -58.] | bei halbem Vorteil: Median 13.3 P(≥25 %) 0.14

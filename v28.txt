@@ -1,0 +1,54 @@
+DIA 1998-01-20 2026-12-23 7277
+EEM 2003-04-14 2026-12-23 5962
+EWJ 1996-03-18 2026-12-23 7742
+EWG 1996-03-18 2026-12-23 7742
+EWU 1996-03-18 2026-12-23 7742
+EWQ 1996-03-18 2026-12-23 7742
+EWH 1996-03-18 2026-12-23 7742
+EWA 1996-03-18 2026-12-23 7742
+EWC 1996-03-18 2026-12-23 7742
+EWZ 2000-07-14 2026-12-23 6650
+EWY 2000-05-12 2026-12-23 6693
+EWL 1996-03-18 2026-12-23 7742
+FXI 2004-10-08 2026-12-23 5587
+IEF 2002-07-30 2026-12-23 6140
+IYR 2000-06-19 2026-12-23 6668
+SLV 2006-04-28 2026-12-23 5196
+USO 2006-04-10 2026-12-23 5209
+UNG 2007-04-18 2026-12-23 4953
+DBC 2006-02-06 2026-12-23 5253
+DBA 2007-01-05 2026-12-23 5023
+CPER 2011-11-15 2026-12-23 3797
+FXE 2005-12-12 2026-12-23 5290
+FXB 2006-06-26 2026-12-23 5156
+FXY 2007-02-13 2026-12-23 4997
+FXA 2006-06-26 2026-12-23 5156
+FXF 2006-06-26 2026-12-23 5156
+ETH-USD 2017-11-09 2026-12-23 3332
+LTC-USD 2014-09-17 2026-12-23 4481
+XRP-USD 2017-11-09 2026-12-23 3332
+BNB-USD 2017-11-09 2026-12-23 3332
+ADA-USD 2017-11-09 2026-12-23 3332
+DOGE-USD 2017-11-09 2026-12-23 3332
+BCH-USD 2017-11-09 2026-12-23 3332
+LINK-USD 2017-11-09 2026-12-23 3332
+XLM-USD 2017-11-09 2026-12-23 3332
+TRX-USD 2017-11-09 2026-12-23 3332
+ETC-USD 2017-11-09 2026-12-23 3332
+EOS-USD 2017-11-09 2026-12-23 3332
+141 Bausteine
+                                                             2005-2015                 2016-2026                 2005-2026
+QQQ halten                                      10.7% DD  -53% SR 0.59    18.7% DD  -35% SR 0.87    14.6% DD  -53% SR 0.74
+S&P 500 halten                                   7.0% DD  -55% SR 0.44    14.2% DD  -34% SR 0.83    10.5% DD  -55% SR 0.62
+V28 lernt, ohne Hebel                            3.9% DD  -13% SR 0.70     3.7% DD  -11% SR 0.73     3.8% DD  -13% SR 0.71
+BESTANDEN: False
+Ø Engagement 0.47 max 1.39
+Jahre {2005: 4.9, 2006: 13.0, 2007: 3.3, 2008: -7.8, 2009: 12.0, 2010: 9.9, 2011: 4.0, 2012: 7.9, 2013: -0.0, 2014: -0.4, 2015: -2.0, 2016: 2.0, 2017: 11.1, 2018: -3.8, 2019: 7.9, 2020: 6.3, 2021: 4.0, 2022: -7.3, 2023: 8.4, 2024: 3.8, 2025: 9.3, 2026: 0.7} | Jahre im Plus 16 von 22 | Monate im Plus 58 %, schlechtester -4.4
+Trefferquote je Handelsphase {np.str_('Rücksetzer'): '79% von 4039', np.str_('Monatswechsel'): '54% von 2582', np.str_('Winter'): '66% von 272', np.str_('Halten'): '43% von 72', np.str_('Trend'): '17% von 2086'} gesamt 57 %
+Risikoanteil je Strategie in %:
+   2005 {np.str_('Rücksetzer'): 19, np.str_('Monatswechsel'): 36, np.str_('Winter'): 17, np.str_('Trend'): 18, np.str_('Halten'): 10}
+   2010 {np.str_('Rücksetzer'): 16, np.str_('Monatswechsel'): 25, np.str_('Winter'): 14, np.str_('Trend'): 23, np.str_('Halten'): 23}
+   2015 {np.str_('Rücksetzer'): 21, np.str_('Monatswechsel'): 20, np.str_('Winter'): 14, np.str_('Trend'): 23, np.str_('Halten'): 23}
+   2020 {np.str_('Rücksetzer'): 17, np.str_('Monatswechsel'): 17, np.str_('Winter'): 15, np.str_('Trend'): 27, np.str_('Halten'): 24}
+   2026 {np.str_('Rücksetzer'): 16, np.str_('Monatswechsel'): 14, np.str_('Winter'): 14, np.str_('Trend'): 32, np.str_('Halten'): 24}
+grösste Bausteine heute [('Trend', 'BTC-USD', 4.4), ('Trend', 'GLD', 3.8), ('Monatswechsel', 'EWZ', 3.1), ('Halten', 'IEF', 2.9), ('Rücksetzer', 'SPY', 2.9), ('Rücksetzer', 'QQQ', 2.9), ('Trend', 'IEF', 2.9), ('Halten', 'GLD', 2.8), ('Rücksetzer', 'EWG', 2.7), ('Halten', 'TRX-USD', 2.5), ('Halten', 'FXF', 2.5), ('Rücksetzer', 'EWU', 2.4)]
