@@ -1,0 +1,74 @@
+{
+ "at": "2026-12-25T08:01:20.991Z",
+ "versions": {
+  "v20-h1": {
+   "name": "V20-H1 (QQQ über SMA200, Vola-Ziel 20 %)",
+   "start": "2026-12-23T14:26:02.326Z",
+   "konto": 10000,
+   "rendite": 0,
+   "rueckgang": 0,
+   "trades": 0,
+   "offen": [],
+   "letzterTag": "2026-12-24",
+   "geplant": null,
+   "regime": {
+    "schluss": 680.8400268554688,
+    "sma200": 688.553,
+    "vola": 0.2848,
+    "ziel": 0
+   }
+  },
+  "v23": {
+   "name": "V23 (Rücksetzer Nasdaq 2×, QLD)",
+   "start": "2026-12-23T17:00:00.328Z",
+   "konto": 10000,
+   "rendite": 0,
+   "rueckgang": 0,
+   "trades": 0,
+   "trefferquote": null,
+   "offen": [],
+   "letzterTag": "2026-12-24",
+   "geplant": null,
+   "regime": {
+    "qqq": 680.84,
+    "sma200": 686.6288,
+    "lage": 0.4661,
+    "rsi2": 80.6
+   }
+  },
+  "v24-ibkr": {
+   "name": "V24 IBKR (Nasdaq + Gold + Bitcoin)",
+   "start": "2026-12-23T17:22:34.690Z",
+   "konto": 10000,
+   "rendite": 0,
+   "rueckgang": 0,
+   "trades": 0,
+   "trefferquote": null,
+   "offen": [],
+   "letzterTag": "2026-12-24",
+   "zielEngagement": {
+    "N": 0,
+    "G": 0,
+    "C": 0
+   },
+   "kosten": 0
+  },
+  "v24-cfd": {
+   "name": "V24 Capital.com (Nasdaq + Gold + Bitcoin)",
+   "start": "2026-12-23T17:22:35.873Z",
+   "konto": 10000,
+   "rendite": 0,
+   "rueckgang": 0,
+   "trades": 0,
+   "trefferquote": null,
+   "offen": [],
+   "letzterTag": "2026-12-24",
+   "zielEngagement": {
+    "N": 0,
+    "G": 0,
+    "C": 0
+   },
+   "kosten": 0
+  }
+ }
+}
