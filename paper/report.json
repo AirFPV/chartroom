@@ -1,0 +1,254 @@
+{
+ "at": "2027-01-02T16:38:09.086Z",
+ "costs": {
+  "monthlyCHF": 0,
+  "basis": "Stand 6.12.2026: GitHub Actions (öffentliches Repository) 0 CHF, GitHub Pages 0 CHF, öffentliche MQTT-Broker 0 CHF, Binance-Kursdaten/Archiv 0 CHF, geplante Aufgabe läuft im bestehenden Claude-Abo (keine Zusatzkosten). Börsengebühren, Slippage und Funding sind bereits in den Ergebnissen enthalten.",
+  "scenariosCHFperMonth": [
+   5,
+   20
+  ],
+  "scenarioNote": "Annahme für einen späteren eigenen Server/Datendienst: 5 CHF (kleiner Cloud-Server) bzw. 20 CHF pro Monat (Server + bezahlter Datendienst)."
+ },
+ "bots": {
+  "legacy-1.0": {
+   "start": "2026-12-05T23:50:29.064Z",
+   "tage": 29,
+   "konto": 10000,
+   "renditeVorKosten": 0,
+   "renditeNachKosten": 0,
+   "kostenCHF": 0,
+   "szenarien": [
+    {
+     "chfProMonat": 5,
+     "renditeNachKosten": -0.0004458003203957617,
+     "kostenProJahrInProzentDesKapitals": 0.006
+    },
+    {
+     "chfProMonat": 20,
+     "renditeNachKosten": -0.0017832012815830467,
+     "kostenProJahrInProzentDesKapitals": 0.024
+    }
+   ],
+   "hoechststand": 10000,
+   "gesamtRueckgang": 0,
+   "laengsteVerlustphaseTage": 0,
+   "verlustphaseVon": null,
+   "verlustphaseBis": null,
+   "tageMitPosition": 0,
+   "investiertMittel": 0,
+   "trades": 0,
+   "notAusAusloesungen": 0,
+   "hinweis": "weniger als ein Jahr – keine Jahresrendite ausgewiesen"
+  },
+  "v2-1.0": {
+   "start": "2026-12-05T23:50:29.064Z",
+   "tage": 29,
+   "konto": 9884.81,
+   "renditeVorKosten": -0.011519000000000057,
+   "renditeNachKosten": -0.011519000000000057,
+   "kostenCHF": 0,
+   "szenarien": [
+    {
+     "chfProMonat": 5,
+     "renditeNachKosten": -0.011964800320395819,
+     "kostenProJahrInProzentDesKapitals": 0.006
+    },
+    {
+     "chfProMonat": 20,
+     "renditeNachKosten": -0.013302201281583104,
+     "kostenProJahrInProzentDesKapitals": 0.024
+    }
+   ],
+   "hoechststand": 10000,
+   "gesamtRueckgang": 0.017374,
+   "laengsteVerlustphaseTage": 27,
+   "verlustphaseVon": "2026-12-05",
+   "verlustphaseBis": "2027-01-02",
+   "tageMitPosition": 29,
+   "investiertMittel": 0.09713793103448275,
+   "trades": 2,
+   "notAusAusloesungen": 0,
+   "hinweis": "weniger als ein Jahr – keine Jahresrendite ausgewiesen"
+  },
+  "r1-0": {
+   "start": "2026-12-06T00:52:55.314Z",
+   "tage": 28,
+   "konto": 9943.7,
+   "renditeVorKosten": -0.005629999999999913,
+   "renditeNachKosten": -0.005629999999999913,
+   "kostenCHF": 0,
+   "szenarien": [
+    {
+     "chfProMonat": 5,
+     "renditeNachKosten": -0.006075088794139982,
+     "kostenProJahrInProzentDesKapitals": 0.006
+    },
+    {
+     "chfProMonat": 20,
+     "renditeNachKosten": -0.0074103551765599684,
+     "kostenProJahrInProzentDesKapitals": 0.024
+    }
+   ],
+   "hoechststand": 10034.98,
+   "gesamtRueckgang": 0.01455799999999996,
+   "laengsteVerlustphaseTage": 15,
+   "verlustphaseVon": "2026-12-06",
+   "verlustphaseBis": "2026-12-21",
+   "tageMitPosition": 23,
+   "investiertMittel": 0.06824999999999999,
+   "trades": 3,
+   "notAusAusloesungen": 0,
+   "hinweis": "weniger als ein Jahr – keine Jahresrendite ausgewiesen"
+  },
+  "k1-0": {
+   "start": "2026-12-06T10:06:14.706Z",
+   "tage": 28,
+   "konto": 9932.59,
+   "renditeVorKosten": -0.006740999999999997,
+   "renditeNachKosten": -0.006740999999999997,
+   "kostenCHF": 0,
+   "szenarien": [
+    {
+     "chfProMonat": 5,
+     "renditeNachKosten": -0.007179773536149181,
+     "kostenProJahrInProzentDesKapitals": 0.006
+    },
+    {
+     "chfProMonat": 20,
+     "renditeNachKosten": -0.008496094144596622,
+     "kostenProJahrInProzentDesKapitals": 0.024
+    }
+   ],
+   "hoechststand": 10000,
+   "gesamtRueckgang": 0.008079999999999976,
+   "laengsteVerlustphaseTage": 27,
+   "verlustphaseVon": "2026-12-06",
+   "verlustphaseBis": "2027-01-02",
+   "tageMitPosition": 28,
+   "investiertMittel": 0.04235714285714288,
+   "trades": 2,
+   "notAusAusloesungen": 0,
+   "hinweis": "weniger als ein Jahr – keine Jahresrendite ausgewiesen"
+  },
+  "v20-h1": {
+   "start": "2026-12-23T14:26:02.326Z",
+   "tage": 7,
+   "konto": 10000,
+   "renditeVorKosten": 0,
+   "renditeNachKosten": 0,
+   "kostenCHF": 0,
+   "szenarien": [
+    {
+     "chfProMonat": 5,
+     "renditeNachKosten": -0.00013831225818117243,
+     "kostenProJahrInProzentDesKapitals": 0.006
+    },
+    {
+     "chfProMonat": 20,
+     "renditeNachKosten": -0.0005532490327244677,
+     "kostenProJahrInProzentDesKapitals": 0.024
+    }
+   ],
+   "hoechststand": 10000,
+   "gesamtRueckgang": 0,
+   "laengsteVerlustphaseTage": 0,
+   "verlustphaseVon": null,
+   "verlustphaseBis": null,
+   "tageMitPosition": 0,
+   "investiertMittel": 0,
+   "trades": 0,
+   "notAusAusloesungen": 0,
+   "hinweis": "weniger als ein Jahr – keine Jahresrendite ausgewiesen"
+  },
+  "v23": {
+   "start": "2026-12-23T17:00:00.328Z",
+   "tage": 7,
+   "konto": 10000,
+   "renditeVorKosten": 0,
+   "renditeNachKosten": 0,
+   "kostenCHF": 0,
+   "szenarien": [
+    {
+     "chfProMonat": 5,
+     "renditeNachKosten": -0.00013655461853123718,
+     "kostenProJahrInProzentDesKapitals": 0.006
+    },
+    {
+     "chfProMonat": 20,
+     "renditeNachKosten": -0.0005462184741247267,
+     "kostenProJahrInProzentDesKapitals": 0.024
+    }
+   ],
+   "hoechststand": 10000,
+   "gesamtRueckgang": 0,
+   "laengsteVerlustphaseTage": 0,
+   "verlustphaseVon": null,
+   "verlustphaseBis": null,
+   "tageMitPosition": 0,
+   "investiertMittel": 0,
+   "trades": 0,
+   "notAusAusloesungen": 0,
+   "hinweis": "weniger als ein Jahr – keine Jahresrendite ausgewiesen"
+  },
+  "v24-ibkr": {
+   "start": "2026-12-23T17:22:34.690Z",
+   "tage": 7,
+   "konto": 10000,
+   "renditeVorKosten": 0,
+   "renditeNachKosten": 0,
+   "kostenCHF": 0,
+   "szenarien": [
+    {
+     "chfProMonat": 5,
+     "renditeNachKosten": -0.00014113502473356299,
+     "kostenProJahrInProzentDesKapitals": 0.006
+    },
+    {
+     "chfProMonat": 20,
+     "renditeNachKosten": -0.000564540098934585,
+     "kostenProJahrInProzentDesKapitals": 0.024
+    }
+   ],
+   "hoechststand": 10000,
+   "gesamtRueckgang": 0,
+   "laengsteVerlustphaseTage": 0,
+   "verlustphaseVon": null,
+   "verlustphaseBis": null,
+   "tageMitPosition": 0,
+   "investiertMittel": 0,
+   "trades": 0,
+   "notAusAusloesungen": 0,
+   "hinweis": "weniger als ein Jahr – keine Jahresrendite ausgewiesen"
+  },
+  "v24-cfd": {
+   "start": "2026-12-23T17:22:35.873Z",
+   "tage": 7,
+   "konto": 10000,
+   "renditeVorKosten": 0,
+   "renditeNachKosten": 0,
+   "kostenCHF": 0,
+   "szenarien": [
+    {
+     "chfProMonat": 5,
+     "renditeNachKosten": -0.00014113500399548506,
+     "kostenProJahrInProzentDesKapitals": 0.006
+    },
+    {
+     "chfProMonat": 20,
+     "renditeNachKosten": -0.0005645400159817182,
+     "kostenProJahrInProzentDesKapitals": 0.024
+    }
+   ],
+   "hoechststand": 10000,
+   "gesamtRueckgang": 0,
+   "laengsteVerlustphaseTage": 0,
+   "verlustphaseVon": null,
+   "verlustphaseBis": null,
+   "tageMitPosition": 0,
+   "investiertMittel": 0,
+   "trades": 0,
+   "notAusAusloesungen": 0,
+   "hinweis": "weniger als ein Jahr – keine Jahresrendite ausgewiesen"
+  }
+ }
+}

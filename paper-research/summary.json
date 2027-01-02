@@ -1,0 +1,44 @@
+{
+ "at": "2027-01-02T16:38:04.009Z",
+ "versions": {
+  "r1-0": {
+   "name": "Forschung r1-0 (v2 + Not-Aus mit Neustart, historische Coin-Auswahl)",
+   "start": "2026-12-06T00:52:55.314Z",
+   "konto": 9972.24,
+   "rendite": -0.0028,
+   "realisiert": 9848.48,
+   "trades": 3,
+   "gewinner": 0,
+   "R": -3.03,
+   "offen": [
+    {
+     "sym": "NEARUSDT",
+     "side": -1,
+     "e": 2.495,
+     "sl": 2.94886447
+    },
+    {
+     "sym": "ONDOUSDT",
+     "side": -1,
+     "e": 0.202,
+     "sl": 0.1692072
+    },
+    {
+     "sym": "FETUSDT",
+     "side": -1,
+     "e": 0.0753,
+     "sl": 0.08579455
+    },
+    {
+     "sym": "STRKUSDT",
+     "side": 1,
+     "e": 0.08243,
+     "sl": 0.06951291
+    }
+   ],
+   "notAus": false,
+   "rueckgangTageswert": 0.0075,
+   "auswahl": "2027-01"
+  }
+ }
+}
